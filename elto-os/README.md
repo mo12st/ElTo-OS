@@ -38,7 +38,7 @@ Four wallpapers ship with the identity:
 
 ## Theme concepts
 
-Eight switchable system-wide packs are planned: ElTo Flow, ElTo Classic, Retro 95, 95, Aero, Retro Aero, Y2K and Mono. The visual target covers the logo, boot splash, login, colors, icons, wallpaper, window chrome and panels.
+Nine switchable system-wide packs are planned: ElTo Classic (default), ElTo Flow, Retro 95, 95, Aero, Retro Aero, Y2K, Mono and Unix. The visual target covers the logo, boot splash, login, colors, icons, wallpaper, window chrome and panels.
 
 **All images below are concept art, not working themes or VM screenshots.** Flow and Classic are shown above. The revised retro-future studies below include the Aero glass v4 update. System-wide switching, reduced-motion controls and per-theme Zen Browser styling remain planned until implemented and VM-tested. Static frost artwork is not proof of live blur or equal performance on weaker hardware.
 
@@ -58,9 +58,19 @@ Classic is the default ElTo identity; Flow is optional. Unix adds a terminal-ins
 | :---: | :---: |
 | ![Classic default desktop concept v5](branding/themes/concept-v5/desktops/classic-desktop-v5.png) | ![Retro 95 desktop concept v5](branding/themes/concept-v5/desktops/retro95-desktop-v5.png) |
 
+| Aero revised concept v5 | Retro Aero revised concept v5 |
+| :---: | :---: |
+| ![Aero desktop concept v5](branding/themes/concept-v5/desktops/aero-desktop-v5.png) | ![Retro Aero desktop concept v5](branding/themes/concept-v5/desktops/retroaero-desktop-v5.png) |
+
+![Y2K desktop concept v5](branding/themes/concept-v5/desktops/y2k-desktop-v5.png)
+
 ![Unix terminal-inspired desktop concept v5](branding/themes/concept-v5/desktops/unix-desktop-v5.png)
 
 ![Nine lock-screen concept studies v5, not running lock screens](branding/themes/concept-v5/concepts/lock-studies-v5.jpg)
+
+![Nine login concept studies v5, not running login screens](branding/themes/concept-v5/concepts/login-studies-v5.jpg)
+
+[Unix preferences concept](branding/themes/concept-v5/interactions/unix-preferences-v5.png)
 
 A Theme Manager is planned to list these packs and apply their supported desktop, lock/login, boot, color, icon, wallpaper and Zen settings. Completion requires VM tests, safe reset and partial-failure handling. See [milestone M3](MILESTONES.md#m3-plasma-desktop-presets).
 
