@@ -72,6 +72,10 @@ Classic is the default ElTo identity; Flow is optional. Unix adds a terminal-ins
 
 [Unix preferences concept](branding/themes/concept-v5/interactions/unix-preferences-v5.png)
 
+![Theme Manager v5 static concept with Classic default and nine theme choices](branding/themes/concept-v5/interactions/theme-manager-v5.png)
+
+[Current v5 theme specification](branding/themes/concept-v5/THEME-SPEC-v5.md). This supersedes conflicting older concept rules, not their historical assets.
+
 A Theme Manager is planned to list these packs and apply their supported desktop, lock/login, boot, color, icon, wallpaper and Zen settings. Completion requires VM tests, safe reset and partial-failure handling. See [milestone M3](MILESTONES.md#m3-plasma-desktop-presets).
 
 ### Boot and login studies
