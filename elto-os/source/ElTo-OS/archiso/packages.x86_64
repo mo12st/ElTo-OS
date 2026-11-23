@@ -75,6 +75,7 @@ mangohud
 memtest86+
 mesa
 mkinitcpio
+mkinitcpio-archiso
 nano
 neovim
 networkmanager

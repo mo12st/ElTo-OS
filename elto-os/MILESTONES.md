@@ -11,7 +11,7 @@ Status: private development preview. No public release or spending is authorized
 
 ## M1. Maintainable source and release evidence
 
-- Editable source import complete: all 164 original file entries match archive digests and executable bits under source/ElTo-OS; original archive retained for provenance. CI now copies this tree. Runtime compatibility patches are still isolated in CI and should move into reviewed source next.
+- Editable source import complete: all 164 original file entries match archive digests and executable bits under source/ElTo-OS; original archive retained for provenance. CI now copies this tree. Build5 compatibility fixes are now in editable masters/sync scripts as well; CI retains idempotent checks. Source checks pass, but the editable-source image needs a new build and VM proof.
 - Record package manifest, tool versions, SHA256, changelog, build instructions and known issues.
 - Keep Arch repositories and pacman behavior compatible. AUR is opt-in and reviewed, never unattended.
 - No telemetry, forced updates or unnecessary background services.

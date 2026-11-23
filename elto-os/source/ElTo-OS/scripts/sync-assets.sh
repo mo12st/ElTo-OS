@@ -63,4 +63,15 @@ install -Dm644 "$ROOT/elto-welcome/org.elto.Welcome.desktop"           "$A/usr/s
 install -Dm644 "$ROOT/elto-updater/org.elto.Updater.desktop"           "$A/usr/share/applications/org.elto.Updater.desktop"
 install -Dm644 "$ROOT/elto-control-center/org.elto.ControlCenter.desktop" "$A/usr/share/applications/org.elto.ControlCenter.desktop"
 
+# Live-only service defaults, previously applied only by CI (build5).
+# These links are inside the ISO profile, never the build host's /etc.
+live="$A/etc"
+mkdir -p "$live/systemd/system/multi-user.target.wants"
+ln -sfn /usr/lib/systemd/system/graphical.target "$live/systemd/system/default.target"
+ln -sfn /usr/lib/systemd/system/sddm.service "$live/systemd/system/display-manager.service"
+ln -sfn /etc/systemd/system/elto-liveuser.service "$live/systemd/system/multi-user.target.wants/elto-liveuser.service"
+ln -sfn /usr/lib/systemd/system/NetworkManager.service "$live/systemd/system/multi-user.target.wants/NetworkManager.service"
+ln -sfn /dev/null "$live/systemd/system/systemd-firstboot.service"
+ln -sfn /usr/share/zoneinfo/UTC "$live/localtime"
+
 echo 'Assets synced into archiso/airootfs.'

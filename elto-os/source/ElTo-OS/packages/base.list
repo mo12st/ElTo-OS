@@ -39,3 +39,6 @@ zram-generator
 arch-install-scripts
 pacman-contrib
 plymouth
+
+# Required live-image initramfs hooks, proven by build5.
+mkinitcpio-archiso
