@@ -39,6 +39,7 @@ Status: private development preview. No public release or spending is authorized
 - Optional real Hyprland session is separate future work, not a renamed Plasma shell.
 - Test multi-monitor, scaling, keyboard navigation, accessibility and power behavior in their supported scope.
 - Optional Dock and Desktop Presets live here, avoid forking upstream components.
+- Later theme packs: Retro 95, Mono, Aero and Y2K. Each is system-wide and switchable, covering logo, boot splash, login, colors, icons and wallpaper. Design assets alone do not prove integration; verify each transition and reset in a disposable VM.
 
 ## M4. Diagnostics and applications
 
