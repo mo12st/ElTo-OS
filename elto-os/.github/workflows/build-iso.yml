@@ -23,23 +23,11 @@ jobs:
           df -h /
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Restore verified source files
+      - name: Validate editable source boundary
         run: |
-          python3 - <<'PYCODE'
-          import base64, hashlib, json, pathlib, zlib
-          encoded = ''.join(p.read_text().strip() for p in sorted(pathlib.Path('source-parts').glob('part*.b64')))
-          entries, blobs = json.loads(zlib.decompress(base64.b64decode(encoded)))
-          root = pathlib.Path('source').resolve()
-          for name, digest, mode in entries:
-              target = (root / name).resolve()
-              assert target.is_relative_to(root), name
-              data = base64.b64decode(blobs[digest])
-              assert hashlib.sha256(data).hexdigest() == digest, name
-              target.parent.mkdir(parents=True, exist_ok=True)
-              target.write_bytes(data)
-              target.chmod(mode & 0o777)
-          print('Restored', len(entries), 'verified files')
-          PYCODE
+          test -f source/ElTo-OS/archiso/profiledef.sh
+          test -f source/ElTo-OS/scripts/build.sh
+          test -f source/ElTo-OS/SOURCE-PROVENANCE.md
       - name: Build in a privileged Arch Linux container
         run: |
           set -euo pipefail
