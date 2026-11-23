@@ -1,0 +1,61 @@
+name: Build ElTo OS ISO
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: elto-iso-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Build in a privileged Arch Linux container
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          docker run --rm --privileged \
+            -v "$PWD:/workspace" \
+            -w /workspace \
+            archlinux:base-devel \
+            bash -euxo pipefail -c '
+              pacman -Syu --noconfirm archlinux-keyring archiso python unzip
+              unzip -q elto-source.zip -d /tmp/elto-source
+              cd /tmp/elto-source/ElTo-OS
+              chmod +x scripts/*.sh
+              bash scripts/make-packages.sh
+              bash scripts/sync-assets.sh
+              python scripts/test-source.py
+              python scripts/validate-source.py
+              python scripts/check-packages-offline.py
+              bash scripts/build.sh 2>&1 | tee /workspace/output/build.log
+              cp out/*.iso out/SHA256SUMS /workspace/output/
+              pacman -Q > /workspace/output/build-packages.txt
+              chown -R '"$(id -u):$(id -g)"' /workspace/output
+            '
+      - name: Upload ISO and checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: elto-os-iso-${{ github.run_number }}
+          path: |
+            output/*.iso
+            output/SHA256SUMS
+            output/build-packages.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: elto-build-log-${{ github.run_number }}
+          path: output/build.log
+          if-no-files-found: ignore
+          retention-days: 3
