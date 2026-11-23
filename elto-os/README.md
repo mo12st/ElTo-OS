@@ -50,6 +50,20 @@ Eight switchable system-wide packs are planned: ElTo Flow, ElTo Classic, Retro 9
 | Y2K concept | Mono concept |
 | ![Y2K revised desktop concept](branding/themes/concept-v3/desktops/y2k-desktop-v3.png) | ![Mono desktop concept](branding/themes/concept-v1/desktops/mono-desktop.png) |
 
+### Latest concept studies, v5
+
+Classic is the default ElTo identity; Flow is optional. Unix adds a terminal-inspired ninth planned pack. These are new design references, not installed themes or working UI.
+
+| Classic default concept | Retro 95 revised concept |
+| :---: | :---: |
+| ![Classic default desktop concept v5](branding/themes/concept-v5/desktops/classic-desktop-v5.png) | ![Retro 95 desktop concept v5](branding/themes/concept-v5/desktops/retro95-desktop-v5.png) |
+
+![Unix terminal-inspired desktop concept v5](branding/themes/concept-v5/desktops/unix-desktop-v5.png)
+
+![Nine lock-screen concept studies v5, not running lock screens](branding/themes/concept-v5/concepts/lock-studies-v5.jpg)
+
+A Theme Manager is planned to list these packs and apply their supported desktop, lock/login, boot, color, icon, wallpaper and Zen settings. Completion requires VM tests, safe reset and partial-failure handling. See [milestone M3](MILESTONES.md#m3-plasma-desktop-presets).
+
 ### Boot and login studies
 
 Earlier concept grids, preserved as design history. The revised per-theme studies are in [concept v3](branding/themes/concept-v3/concepts).
