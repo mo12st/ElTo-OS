@@ -40,7 +40,10 @@ Status: private development preview. No public release or spending is authorized
 - Optional real Hyprland session is separate future work, not a renamed Plasma shell.
 - Test multi-monitor, scaling, keyboard navigation, accessibility and power behavior in their supported scope.
 - Optional Dock and Desktop Presets live here, avoid forking upstream components.
-- Later theme packs: Retro 95, Mono, Aero and Y2K. Each is system-wide and switchable, covering logo, boot splash, login, colors, icons and wallpaper. Design assets alone do not prove integration; verify each transition and reset in a disposable VM.
+- Classic is the default ElTo identity theme. Flow remains an optional preset.
+- Theme Manager: list available packs with previews and one-click apply across desktop, lock/login, boot, colors, icons, wallpaper and Zen chrome. Separate per-user changes from privileged system changes, request authentication only when needed, preserve prior configuration and provide a safe reset. No claim of atomic switching until failure/recovery tests pass.
+- Theme Manager gate: disposable-VM proof for each supported pack, partial failure, cancel, restore, reboot/login consistency, reduced motion and low-effects mode; browser security and personal profiles remain intact.
+- Later theme packs include Retro 95, 95, Mono, Aero, Retro Aero, Y2K and Unix (terminal-inspired, green/amber options). Each is system-wide and switchable, covering logo, boot splash, login, colors, icons and wallpaper. Design assets alone do not prove integration; verify each transition and reset in a disposable VM.
 
 ## M4. Diagnostics and applications
 
