@@ -18,15 +18,7 @@ Quietly Different: calm, minimal, technical without cyberpunk cliches, personal 
 
 ![Brand board: logo sizes, palette, typography, mascot and desktop modes](branding/v2/brandboard.png)
 
-Two desktop modes are planned: **Classic** (light, familiar panel layout) and **ElTo Flow** (dark glass, minimal bar and dock).
-
-| Classic (light) concept | ElTo Flow (glass) concept |
-| :---: | :---: |
-| ![Classic light desktop concept art with welcome app](branding/v2/mockup-desktop-classic.png) | ![ElTo Flow dark glass desktop concept art](branding/v2/mockup-desktop-flow.png) |
-
-| Lock screen concept |
-| :---: |
-| ![Lock screen concept art: glass sign-in card over the shell wallpaper](branding/v2/mockup-lockscreen.png) |
+Classic is the default identity; Flow is optional. Current theme studies are below.
 
 Four wallpapers ship with the identity:
 
@@ -40,15 +32,7 @@ Four wallpapers ship with the identity:
 
 Nine switchable system-wide packs are planned: ElTo Classic (default), ElTo Flow, Retro 95, 95, Aero, Retro Aero, Y2K, Mono and Unix. The visual target covers the logo, boot splash, login, colors, icons, wallpaper, window chrome and panels.
 
-**All images below are concept art, not working themes or VM screenshots.** Flow and Classic are shown above. The revised retro-future studies below include the Aero glass v4 update. System-wide switching, reduced-motion controls and per-theme Zen Browser styling remain planned until implemented and VM-tested. Static frost artwork is not proof of live blur or equal performance on weaker hardware.
-
-| Retro 95 concept | 95 concept |
-| :---: | :---: |
-| ![Retro 95 revised desktop concept](branding/themes/concept-v3/desktops/retro95-desktop-v3.png) | ![95 desktop concept](branding/themes/concept-v1/desktops/95-desktop.png) |
-| Aero glass v4 concept | Retro Aero concept |
-| ![Aero glass revised desktop concept](branding/themes/concept-v3/desktops/aero-desktop-v3.png) | ![Retro Aero revised desktop concept](branding/themes/concept-v3/desktops/retroaero-desktop-v3.png) |
-| Y2K concept | Mono concept |
-| ![Y2K revised desktop concept](branding/themes/concept-v3/desktops/y2k-desktop-v3.png) | ![Mono desktop concept](branding/themes/concept-v1/desktops/mono-desktop.png) |
+**All images below are concept art, not working themes or VM screenshots.** System-wide switching and app styling remain planned until implemented and VM-tested. Static frost is not proof of live blur or equal performance on weaker hardware.
 
 ### Latest concept studies, v5
 
@@ -74,7 +58,7 @@ Classic is the default ElTo identity; Flow is optional. Unix adds a terminal-ins
 
 ![Theme Manager v5 static concept with Classic default and nine theme choices](branding/themes/concept-v5/interactions/theme-manager-v5.png)
 
-[Current v5 theme specification](branding/themes/concept-v5/THEME-SPEC-v5.md). This supersedes conflicting older concept rules, not their historical assets.
+[Current v5 theme specification](branding/themes/concept-v5/THEME-SPEC-v5.md). Superseded theme designs were removed from the current tree; Git history is retained.
 
 ![Nine app identity concept boards v5, not running applications](branding/themes/concept-v5/apps-overview-v5.jpg)
 
@@ -82,15 +66,11 @@ Classic is the default ElTo identity; Flow is optional. Unix adds a terminal-ins
 
 A Theme Manager is planned to list these packs and apply their supported desktop, lock/login, boot, color, icon, wallpaper and Zen settings. Completion requires VM tests, safe reset and partial-failure handling. See [milestone M3](MILESTONES.md#m3-plasma-desktop-presets).
 
-### Boot and login studies
+### Boot studies
 
-Earlier concept grids, preserved as design history. The revised per-theme studies are in [concept v3](branding/themes/concept-v3/concepts).
+[Classic boot keyframe](branding/themes/concept-v5/concepts/classic-boot-v5.png) · [Unix boot keyframe](branding/themes/concept-v5/concepts/unix-boot-v5.png)
 
-![Earlier boot splash concept grid, not a boot screenshot](branding/themes/concept-v1/concepts/boot-grid.png)
-
-![Earlier login concept grid, not a running login screen](branding/themes/concept-v1/concepts/login-grid.png)
-
-[Theme specification, Zen styling limits and Aero performance modes](branding/themes/concept-v3/THEME-SPEC-v3.md) · [Design archive and checksums](branding/themes/README.md)
+These are still artwork, not measured boot progress. Flow, faithful 95 and Mono have new lock/login/app studies but no new standalone desktop/preferences/boot scenes in v5. [Current design sources and checksums](branding/themes/README.md).
 
 ## Project status
 
@@ -98,7 +78,7 @@ Earlier concept grids, preserved as design history. The revised per-theme studie
 | :--- | :--- |
 | ISO build | [Build #5 passed](https://github.com/mo12st/ElTo-OS/actions/runs/45268957932) and produced a real ISO artifact. Build #4 repaired the archiso initramfs hook; build #5 adds live-session service initialization fixes. |
 | Source checks | 37 source tests, source validation, and official-repository package-name checks passed in that build. |
-| UEFI live boot | **Plasma reached.** [Test #3](https://github.com/mo12st/ElTo-OS/actions/runs/45278535782) booted build #5 in QEMU/OVMF with no hard disk. Actual screenshots show the Plasma panel and ElTo Welcome at 90, 180 and 300 seconds. [Verified screenshot archive](https://github.com/mo12st/ElTo-OS/actions/runs/45278535782/artifacts/14869830776). Later captures show inactive display output; wake/launcher interaction is not yet verified. The desktop still uses earlier styling, not the Flow concept above. |
+| UEFI live boot | **Plasma reached.** [Test #3](https://github.com/mo12st/ElTo-OS/actions/runs/45278535782) booted build #5 in QEMU/OVMF with no hard disk. Actual screenshots show the Plasma panel and ElTo Welcome at 90, 180 and 300 seconds. [Verified screenshot archive](https://github.com/mo12st/ElTo-OS/actions/runs/45278535782/artifacts/14869830776). Later captures show inactive display output; wake/launcher interaction is not yet verified. The desktop still uses earlier styling, not these theme concepts. |
 | Physical hardware | Not tested. Graphics, Wi-Fi, Bluetooth, suspend and sound are not certified. |
 | Installation | Calamares configuration skeleton only. Calamares is **not included in this first ISO**. No installation has been verified. |
 | Recovery | Btrfs/Snapper/GRUB recovery design only. Bootable rollback is not implemented or verified. |
