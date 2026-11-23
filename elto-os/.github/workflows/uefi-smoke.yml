@@ -1,0 +1,81 @@
+name: ElTo UEFI smoke test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  boot-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Reclaim disposable disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /opt/az
+          sudo docker image prune -af
+      - name: Download built ISO
+        uses: actions/download-artifact@v4
+        with:
+          name: elto-os-iso-3
+          path: iso
+          github-token: ${{ github.token }}
+          run-id: 45234707509
+      - name: Verify ISO checksum
+        run: cd iso && sha256sum -c SHA256SUMS
+      - name: Install VM tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf
+      - name: Boot read-only ISO with UEFI and capture evidence
+        timeout-minutes: 13
+        run: |
+          mkdir -p evidence
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/elto-vars.fd
+          accel=tcg
+          if [ -c /dev/kvm ]; then accel=kvm; fi
+          echo "Acceleration: $accel" | tee evidence/runner.txt
+          df -h / >> evidence/runner.txt
+          sudo qemu-system-x86_64 \
+            -machine q35,accel=$accel -cpu max -smp 2 -m 4096 \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+            -drive if=pflash,format=raw,file=/tmp/elto-vars.fd \
+            -cdrom "$(find iso -name '*.iso' -print -quit)" -boot d \
+            -nic user,model=virtio-net-pci -vga virtio \
+            -display none -serial file:evidence/serial.log \
+            -qmp unix:/tmp/elto-qmp.sock,server=on,wait=off \
+            -no-reboot >evidence/qemu.log 2>&1 &
+          qemu_pid=$!
+          trap 'sudo kill "$qemu_pid" 2>/dev/null || true' EXIT
+          sudo python3 - <<'PY'
+          import socket,json,time,pathlib
+          path='/tmp/elto-qmp.sock'
+          for _ in range(40):
+              if pathlib.Path(path).exists(): break
+              time.sleep(0.5)
+          s=socket.socket(socket.AF_UNIX);s.connect(path);f=s.makefile('rwb',buffering=0)
+          def receive():
+              while True:
+                  obj=json.loads(f.readline())
+                  if 'event' not in obj:return obj
+          receive()
+          def command(name,arguments=None):
+              f.write((json.dumps({'execute':name,'arguments':arguments or {}})+'\n').encode());return receive()
+          command('qmp_capabilities')
+          start=time.monotonic()
+          for when in [30,90,180,300,480,660]:
+              time.sleep(max(0,start+when-time.monotonic()))
+              result=command('screendump',{'filename':str(pathlib.Path('evidence/boot-%03d.ppm'%when).resolve())})
+              print(when,result,flush=True)
+          command('quit')
+          PY
+          sudo chown -R "$(id -u):$(id -g)" evidence
+      - name: Upload VM evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: elto-uefi-evidence
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Record test boundary
+        if: always()
+        run: |
+          echo 'UEFI read-only ISO boot, no virtual hard disk attached. Screenshots need human inspection. A green job does not itself prove Plasma reached the desktop. No installation or physical hardware test.' >> "$GITHUB_STEP_SUMMARY"
