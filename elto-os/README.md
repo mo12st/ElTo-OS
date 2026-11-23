@@ -40,9 +40,9 @@ Four wallpapers ship with the identity:
 
 | Area | Current evidence |
 | :--- | :--- |
-| ISO build | [Build #4 passed](https://github.com/mo12st/ElTo-OS/actions/runs/45250346996). A 3.2 GB ISO artifact was produced; the archiso initramfs hook now builds successfully. |
+| ISO build | [Build #5 passed](https://github.com/mo12st/ElTo-OS/actions/runs/45268957932) and produced a real ISO artifact. Build #4 repaired the archiso initramfs hook; build #5 adds live-session service initialization fixes. |
 | Source checks | 37 source tests, source validation, and official-repository package-name checks passed in that build. |
-| UEFI live boot | [Bounded QEMU/OVMF test](https://github.com/mo12st/ElTo-OS/actions/runs/45246707362) launched. **Failed to reach Plasma.** UEFI/GRUB starts, then initramfs drops to an emergency shell because the real root cannot be mounted. Build #4 fixes the missing initramfs-hook dependency. [Test #2](https://github.com/mo12st/ElTo-OS/actions/runs/45258316521) reaches systemd but is blocked by interactive first-boot timezone setup, not Plasma. [Build #5](https://github.com/mo12st/ElTo-OS/actions/runs/45268957932) is running with live-session service initialization fixes. Desktop success remains unproven. |
+| UEFI live boot | [Bounded QEMU/OVMF test](https://github.com/mo12st/ElTo-OS/actions/runs/45246707362) launched. **Failed to reach Plasma.** UEFI/GRUB starts, then initramfs drops to an emergency shell because the real root cannot be mounted. Build #4 fixes the missing initramfs-hook dependency. [Test #2](https://github.com/mo12st/ElTo-OS/actions/runs/45258316521) reaches systemd but is blocked by interactive first-boot timezone setup, not Plasma. [Build #5](https://github.com/mo12st/ElTo-OS/actions/runs/45268957932) passed with live-session service initialization fixes. [Test #3](https://github.com/mo12st/ElTo-OS/actions/runs/45278535782) is testing that exact ISO. Desktop success remains unproven pending screenshot inspection. |
 | Physical hardware | Not tested. Graphics, Wi-Fi, Bluetooth, suspend and sound are not certified. |
 | Installation | Calamares configuration skeleton only. Calamares is **not included in this first ISO**. No installation has been verified. |
 | Recovery | Btrfs/Snapper/GRUB recovery design only. Bootable rollback is not implemented or verified. |
@@ -79,7 +79,7 @@ The selected applications include Firefox, Dolphin, Konsole, Kate, Ark, Okular, 
 3. Download the `elto-os-iso-*` artifact while signed in with repository access.
 4. Extract it, then verify the ISO with `sha256sum -c SHA256SUMS` from the extracted directory.
 
-[Successful build #4](https://github.com/mo12st/ElTo-OS/actions/runs/45250346996) · [ISO artifact](https://github.com/mo12st/ElTo-OS/actions/runs/45250346996/artifacts/14856044548) · [Build log artifact](https://github.com/mo12st/ElTo-OS/actions/runs/45250346996/artifacts/14855209599)
+[Successful build #5](https://github.com/mo12st/ElTo-OS/actions/runs/45268957932) · [ISO artifact](https://github.com/mo12st/ElTo-OS/actions/runs/45268957932/artifacts/14864333094) · [Build log artifact](https://github.com/mo12st/ElTo-OS/actions/runs/45268957932/artifacts/14864293197)
 
 Artifacts expire after **3 days**. They are development outputs, not permanent release downloads. `SHA256SUMS` verifies the ISO inside the archive; the GitHub artifact ZIP has a different digest.
 
