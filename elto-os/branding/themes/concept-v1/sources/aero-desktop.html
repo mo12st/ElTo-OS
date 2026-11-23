@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1920px; height:1080px; overflow:hidden; }
+  body {
+    background:url('file:///downloads/aero-wallpaper.png') center/cover no-repeat;
+    font-family:'Noto Sans', sans-serif;
+    position:relative;
+  }
+
+  body { color:#12395B; }
+  .glass {
+    background:linear-gradient(180deg, rgba(255,255,255,0.42), rgba(244,249,252,0.28));
+    backdrop-filter:blur(22px) saturate(1.25);
+    border:1px solid rgba(255,255,255,0.65);
+    box-shadow:0 24px 70px rgba(18,57,91,0.25), inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+  .topbar {
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    width:1860px; height:52px; border-radius:14px;
+    display:flex; align-items:center; padding:0 16px; gap:14px;
+  }
+  .topbar .logo-box { width:34px; height:34px; border-radius:10px;
+    background:linear-gradient(145deg, #3E9BD6, #12395B);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 8px rgba(18,57,91,0.3); }
+  .topbar .logo-box img { width:26px; height:26px; }
+  .topbar .app { font-size:15.5px; font-weight:700; color:#12395B; letter-spacing:0.5px; text-shadow:0 1px 0 rgba(255,255,255,0.6); }
+  .topbar .menu { font-size:13.5px; font-weight:600; color:#2B5877; padding:4px 10px; }
+  .topbar .spacer { flex:1; }
+  .topbar .clock { font-size:13.5px; font-weight:600; color:#12395B; letter-spacing:0.5px; }
+  .topbar .tray { display:flex; gap:9px; align-items:center; margin-left:14px; }
+  .tray span { width:11px; height:11px; border-radius:50%; display:inline-block;
+    background:radial-gradient(circle at 35% 30%, #FFFFFF, #8FCDEE 55%, #3E9BD6);
+    box-shadow:0 1px 4px rgba(18,57,91,0.35); }
+  .tray span.dim { background:radial-gradient(circle at 35% 30%, #FFFFFF, #C9D4DD 60%, #9FB3C2); }
+  .win { position:absolute; border-radius:14px; overflow:hidden; }
+  .win .titlebar {
+    height:42px; display:flex; align-items:center; padding:0 14px; gap:10px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.12));
+    border-bottom:1px solid rgba(255,255,255,0.5);
+    font-size:13px; font-weight:700; color:#12395B; text-shadow:0 1px 0 rgba(255,255,255,0.7);
+  }
+  .win .titlebar .tb-spacer { flex:1; }
+  .tbtn { width:24px; height:20px; border-radius:6px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.85), rgba(201,212,221,0.6));
+    border:1px solid rgba(18,57,91,0.25);
+    display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:900; color:#12395B;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.9); }
+  .tbtn.close { background:linear-gradient(180deg, #F2A9A0, #D96A5E); color:#FFFFFF; border-color:rgba(123,30,20,0.3); text-shadow:none; }
+  .term { left:240px; top:140px; width:760px; height:460px; }
+  .term .screen { position:absolute; left:14px; right:14px; top:56px; bottom:14px; border-radius:10px;
+    background:linear-gradient(180deg, rgba(18,57,91,0.88), rgba(10,32,52,0.9));
+    border:1px solid rgba(255,255,255,0.25); box-shadow:inset 0 1px 0 rgba(255,255,255,0.15); }
+  .term pre { padding:22px 26px; font-family:'DejaVu Sans Mono', monospace; font-size:15.5px; line-height:1.7; color:#F4F9FC; }
+  .term .k { color:#8FCDEE; font-weight:700; }
+  .term .p { color:#59C2C9; }
+  .term .a { color:#6FA8C9; }
+  .files { right:130px; top:270px; width:620px; height:420px; }
+  .files .body { display:grid; grid-template-columns:repeat(4,1fr); gap:26px 18px; padding:30px; }
+  .tile { display:flex; flex-direction:column; align-items:center; gap:9px; font-size:12px; font-weight:600; color:#12395B; }
+  .tile .ic { width:60px; height:60px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(145deg, rgba(255,255,255,0.75), rgba(143,205,238,0.35));
+    border:1px solid rgba(255,255,255,0.8);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 12px rgba(18,57,91,0.18); }
+  svg.icn { width:28px; height:28px; stroke:#2B6A94; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .dock {
+    position:absolute; bottom:22px; left:50%; transform:translateX(-50%);
+    height:78px; border-radius:22px; padding:0 20px;
+    display:flex; align-items:center; gap:14px;
+  }
+  .dock .ic { width:50px; height:50px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(145deg, rgba(255,255,255,0.8), rgba(143,205,238,0.4));
+    border:1px solid rgba(255,255,255,0.85);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.95), 0 4px 12px rgba(18,57,91,0.2); }
+  .dock .ic svg.icn { width:25px; height:25px; }
+  .dock .ic.logo { background:linear-gradient(145deg, #3E9BD6, #12395B); padding:6px; }
+  .dock .ic.logo img { width:100%; height:100%; }
+  .dock .sep { width:1px; height:38px; background:rgba(255,255,255,0.6); }
+  .desk-icons { position:absolute; left:30px; top:100px; display:flex; flex-direction:column; gap:26px; }
+  .desk-icons .di { display:flex; flex-direction:column; align-items:center; gap:7px; width:92px; }
+  .desk-icons .di .ic { width:48px; height:48px; display:flex; align-items:center; justify-content:center; }
+  .desk-icons .di span { font-size:12px; font-weight:700; color:#12395B; letter-spacing:0.3px;
+    text-shadow:0 1px 0 rgba(255,255,255,0.85), 0 0 8px rgba(255,255,255,0.6); }
+  svg.pix { width:42px; height:42px; }
+  .caption {
+    position:absolute; bottom:26px; right:18px; font-size:12px; font-weight:700; border-radius:10px;
+    color:#12395B; letter-spacing:0.4px; padding:6px 12px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.5), rgba(244,249,252,0.35));
+    backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,0.65);
+  }
+
+</style>
+</head>
+<body>
+
+  <div class="topbar glass">
+    <div class="logo-box"><img src="file:///downloads/themes/logo-white.png"></div>
+    <div class="app">ElTo OS</div>
+    <div class="menu">Applications</div>
+    <div class="menu">Places</div>
+    <div class="menu">System</div>
+    <div class="spacer"></div>
+    <div class="clock">Mon Nov 23 &nbsp; 11:45 PM</div>
+    <div class="tray"><span></span><span class="dim"></span><span class="dim"></span></div>
+  </div>
+
+  <div class="desk-icons">
+    <div class="di"><div class="ic"><svg class="pix" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="2" fill="#3E9BD6" stroke="#12395B" stroke-width="1.6"/><rect x="6" y="6" width="12" height="7" rx="2" fill="#CFE9F6"/><rect x="9" y="17" width="6" height="2" fill="#C9D4DD"/><rect x="6" y="19" width="12" height="2" fill="#C9D4DD"/></svg></div><span>Computer</span></div>
+    <div class="di"><div class="ic"><svg class="pix" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z" fill="#3E9BD6" stroke="#12395B" stroke-width="1.6"/><rect x="5" y="11" width="14" height="2" fill="#CFE9F6"/></svg></div><span>Files</span></div>
+    <div class="di"><div class="ic"><svg class="pix" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#3E9BD6" stroke="#12395B" stroke-width="1.6"/><path d="M4 10h16M4 14h16M12 3.5c3 3 3 14 0 17-3-3-3-14 0-17z" fill="none" stroke="#CFE9F6" stroke-width="1.4"/></svg></div><span>Internet</span></div>
+    <div class="di"><div class="ic"><svg class="pix" viewBox="0 0 24 24"><path d="M6 7h12l-1.5 13h-9z" fill="#3E9BD6" stroke="#12395B" stroke-width="1.6"/><rect x="4" y="4" width="16" height="3" fill="#CFE9F6" stroke="#12395B" stroke-width="1.4"/><rect x="10" y="2" width="4" height="2" fill="#CFE9F6"/></svg></div><span>Trash</span></div>
+  </div>
+
+  <div class="win term glass">
+    <div class="titlebar">Konsole &mdash; fastfetch<div class="tb-spacer"></div><div class="tbtn">_</div><div class="tbtn">&#9634;</div><div class="tbtn close">&#10005;</div></div>
+    <div class="screen">
+<pre><span class="p">mostafa@elto</span> ~ <span class="k">fastfetch</span>
+<span class="a">       _______             </span> <span class="k">OS:</span> ElTo OS (Arch Linux)
+<span class="a">     / _____ \            </span> <span class="k">Kernel:</span> 6.12 LTS
+<span class="a">    | /     \ |           </span> <span class="k">DE:</span> KDE Plasma 6 (Wayland)
+<span class="a">    | | (_) | |____       </span> <span class="k">Shell:</span> zsh
+<span class="a">     \ \___/ /____ \      </span> <span class="k">Theme:</span> Aero Glass
+<span class="a">      \___________/ /     </span> <span class="k">Locale:</span> ar_EG / en_US
+<span class="a">      (_____________)     </span> <span class="k">Uptime:</span> 3 mins</pre>
+    </div>
+  </div>
+
+  <div class="win files glass">
+    <div class="titlebar">Dolphin &mdash; Home<div class="tb-spacer"></div><div class="tbtn">_</div><div class="tbtn">&#9634;</div><div class="tbtn close">&#10005;</div></div>
+    <div class="body">
+      <div class="tile"><div class="ic"><svg class="icn" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>Documents</div>
+      <div class="tile"><div class="ic"><svg class="icn" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M5 18l5-5 3 3 3.5-3.5L21 17"/></svg></div>Pictures</div>
+      <div class="tile"><div class="ic"><svg class="icn" viewBox="0 0 24 24"><circle cx="7" cy="17" r="2.5"/><path d="M9.5 17V6l10-2v11"/><circle cx="17" cy="15" r="2.5"/></svg></div>Music</div>
+      <div class="tile"><div class="ic"><svg class="icn" viewBox="0 0 24 24"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-2.5 16"/></svg></div>Projects</div>
+      <div class="tile"><div class="ic"><svg class="icn" viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4M4 19h16"/></svg></div>Downloads</div>
+      <div class="tile"><div class="ic"><svg class="icn" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 20h6M12 17v3"/></svg></div>System</div>
+      <div class="tile"><div class="ic"><svg class="icn" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div>Backups</div>
+      <div class="tile"><div class="ic"><svg class="icn" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 8l3 2.5L7 13M12 13h5"/></svg></div>VMs</div>
+    </div>
+  </div>
+
+  <div class="dock glass">
+    <div class="ic logo"><img src="file:///downloads/themes/logo-white.png"></div>
+    <div class="sep"></div>
+    <div class="ic"><svg class="icn" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.5-4.5"/></svg></div>
+    <div class="ic"><svg class="icn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18-3-3.5-3-14.5 0-18z"/></svg></div>
+    <div class="ic"><svg class="icn" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+    <div class="ic"><svg class="icn" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg></div>
+    <div class="ic"><svg class="icn" viewBox="0 0 24 24"><path d="M6 9h4M8 7v4M15 10h.01M18 12h.01M7 5h10a4 4 0 0 1 4 4v3a4 4 0 0 1-7 2.6L12 14l-2 .6A4 4 0 0 1 3 12V9a4 4 0 0 1 4-4z"/></svg></div>
+    <div class="ic"><svg class="icn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2.1 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2.1-1.2l2.3.9 2-3.4-2-1.5c.06-.4.1-.8.1-1.2z"/></svg></div>
+  </div>
+  <div class="caption">ElTo OS &middot; Aero &middot; concept art, not a running system</div>
+
+</body>
+</html>

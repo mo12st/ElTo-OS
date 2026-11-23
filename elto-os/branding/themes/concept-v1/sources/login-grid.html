@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Noto Sans','DejaVu Sans',sans-serif; }
+  body { width:1920px; height:1080px; background:#111; display:grid;
+    grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr); gap:6px; padding:6px; }
+  .cell { position:relative; overflow:hidden; border-radius:4px;
+    background-size:cover; background-position:center; display:flex;
+    flex-direction:column; align-items:center; justify-content:center; gap:16px; }
+  .cell .shade { position:absolute; inset:0; background:rgba(0,0,0,0.22); }
+  .card { position:relative; display:flex; flex-direction:column; align-items:center; gap:14px;
+    padding:34px 46px; }
+  .avatar { width:84px; height:84px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .avatar img { width:58px; height:58px; }
+  .user { font-size:21px; font-weight:800; }
+  .field { width:240px; height:42px; display:flex; align-items:center; padding:0 16px; gap:8px;
+    font-size:17px; letter-spacing:4px; }
+  .go { width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:18px; font-weight:800; }
+  .cell .lbl { position:absolute; top:14px; left:16px; font-size:13.5px; font-weight:700;
+    letter-spacing:1px; text-transform:uppercase; padding:4px 10px; border-radius:4px; background:rgba(0,0,0,0.35); color:#FFF; }
+</style></head><body>
+  <div class="cell" style="background-image:url('file:///downloads/retro95-wallpaper-memphis.png')">
+    <div class="shade"></div>
+    <div class="lbl">Login &middot; Retro 95</div>
+    <div class="card" style="background:#F5E9DA; border-radius:6px; box-shadow:0 16px 40px rgba(0,0,0,0.35)">
+      <div class="avatar" style="background:rgba(255,255,255,0.15)"><img src="file:///downloads/themes/logo-dark.png"></div>
+      <div class="user" style="color:#2B2B2B">mostafa</div>
+      <div class="field" style="background:rgba(255,255,255,0.92); border-radius:6px; color:#333">&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</div>
+      <div class="go" style="background:#2FA8A0; color:#F5E9DA">&#10140;</div>
+    </div>
+  </div>
+  <div class="cell" style="background-image:url('file:///downloads/95-wallpaper-teal.png')">
+    <div class="shade"></div>
+    <div class="lbl">Login &middot; 95 (classic)</div>
+    <div class="card" style="background:#008282; border-radius:0px; box-shadow:0 16px 40px rgba(0,0,0,0.35)">
+      <div class="avatar" style="background:rgba(255,255,255,0.15)"><img src="file:///downloads/themes/logo-mint.png"></div>
+      <div class="user" style="color:#FFFFFF">mostafa</div>
+      <div class="field" style="background:rgba(255,255,255,0.92); border-radius:0px; color:#333">&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</div>
+      <div class="go" style="background:#C6C6C6; color:#008282">&#10140;</div>
+    </div>
+  </div>
+  <div class="cell" style="background-image:url('file:///downloads/aero-wallpaper.png')">
+    <div class="shade"></div>
+    <div class="lbl">Login &middot; Aero</div>
+    <div class="card" style="background:#12395B; border-radius:18px; box-shadow:0 16px 40px rgba(0,0,0,0.35)">
+      <div class="avatar" style="background:rgba(255,255,255,0.15)"><img src="file:///downloads/themes/logo-white.png"></div>
+      <div class="user" style="color:#FFFFFF">mostafa</div>
+      <div class="field" style="background:rgba(255,255,255,0.92); border-radius:18px; color:#333">&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</div>
+      <div class="go" style="background:#73DCC0; color:#12395B">&#10140;</div>
+    </div>
+  </div>
+  <div class="cell" style="background-image:url('file:///downloads/retroaero-wallpaper.png')">
+    <div class="shade"></div>
+    <div class="lbl">Login &middot; Retro Aero</div>
+    <div class="card" style="background:#1B6FD4; border-radius:22px; box-shadow:0 16px 40px rgba(0,0,0,0.35)">
+      <div class="avatar" style="background:rgba(255,255,255,0.15)"><img src="file:///downloads/themes/logo-white.png"></div>
+      <div class="user" style="color:#FFFFFF">mostafa</div>
+      <div class="field" style="background:rgba(255,255,255,0.92); border-radius:22px; color:#333">&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</div>
+      <div class="go" style="background:#7ED3F7; color:#1B6FD4">&#10140;</div>
+    </div>
+  </div>
+  <div class="cell" style="background-image:url('file:///downloads/y2k-wallpaper.png')">
+    <div class="shade"></div>
+    <div class="lbl">Login &middot; Y2K</div>
+    <div class="card" style="background:#1A1B26; border-radius:16px; box-shadow:0 16px 40px rgba(0,0,0,0.35)">
+      <div class="avatar" style="background:rgba(255,255,255,0.15)"><img src="file:///downloads/themes/logo-white.png"></div>
+      <div class="user" style="color:#EAF6FD">mostafa</div>
+      <div class="field" style="background:rgba(255,255,255,0.92); border-radius:16px; color:#333">&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</div>
+      <div class="go" style="background:#B7A6F5; color:#1A1B26">&#10140;</div>
+    </div>
+  </div>
+  <div class="cell" style="background-image:url('file:///downloads/mono-wallpaper.png')">
+    <div class="shade"></div>
+    <div class="lbl">Login &middot; Mono</div>
+    <div class="card" style="background:#000000; border-radius:0px; box-shadow:0 16px 40px rgba(0,0,0,0.35)">
+      <div class="avatar" style="background:rgba(255,255,255,0.15)"><img src="file:///downloads/themes/logo-white.png"></div>
+      <div class="user" style="color:#FFFFFF">mostafa</div>
+      <div class="field" style="background:rgba(255,255,255,0.92); border-radius:0px; color:#333">&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</div>
+      <div class="go" style="background:#FFFFFF; color:#000000">&#10140;</div>
+    </div>
+  </div>
+</body></html>

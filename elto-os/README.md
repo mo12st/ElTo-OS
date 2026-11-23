@@ -36,6 +36,30 @@ Four wallpapers ship with the identity:
 | **Structure** | **Silence** |
 | ![Structure wallpaper: geometric grid in mint and pistachio](branding/v2/wallpaper-structure.png) | ![Silence wallpaper: faint spiral on mist white](branding/v2/wallpaper-silence.png) |
 
+## Theme concepts
+
+Eight switchable system-wide packs are planned: ElTo Flow, ElTo Classic, Retro 95, 95, Aero, Retro Aero, Y2K and Mono. The visual target covers the logo, boot splash, login, colors, icons, wallpaper, window chrome and panels.
+
+**All images below are concept art, not working themes or VM screenshots.** Flow and Classic are shown above. The revised retro-future studies below include the Aero glass v4 update. System-wide switching, reduced-motion controls and per-theme Zen Browser styling remain planned until implemented and VM-tested. Static frost artwork is not proof of live blur or equal performance on weaker hardware.
+
+| Retro 95 concept | 95 concept |
+| :---: | :---: |
+| ![Retro 95 revised desktop concept](branding/themes/concept-v3/desktops/retro95-desktop-v3.png) | ![95 desktop concept](branding/themes/concept-v1/desktops/95-desktop.png) |
+| Aero glass v4 concept | Retro Aero concept |
+| ![Aero glass revised desktop concept](branding/themes/concept-v3/desktops/aero-desktop-v3.png) | ![Retro Aero revised desktop concept](branding/themes/concept-v3/desktops/retroaero-desktop-v3.png) |
+| Y2K concept | Mono concept |
+| ![Y2K revised desktop concept](branding/themes/concept-v3/desktops/y2k-desktop-v3.png) | ![Mono desktop concept](branding/themes/concept-v1/desktops/mono-desktop.png) |
+
+### Boot and login studies
+
+Earlier concept grids, preserved as design history. The revised per-theme studies are in [concept v3](branding/themes/concept-v3/concepts).
+
+![Earlier boot splash concept grid, not a boot screenshot](branding/themes/concept-v1/concepts/boot-grid.png)
+
+![Earlier login concept grid, not a running login screen](branding/themes/concept-v1/concepts/login-grid.png)
+
+[Theme specification, Zen styling limits and Aero performance modes](branding/themes/concept-v3/THEME-SPEC-v3.md) · [Design archive and checksums](branding/themes/README.md)
+
 ## Project status
 
 | Area | Current evidence |
