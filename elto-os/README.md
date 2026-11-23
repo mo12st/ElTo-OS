@@ -2,7 +2,7 @@
 
 # ElTo OS
 
-### Arch roots. Plasma desktop. A calmer shell.
+### Slow shell, fast system.
 
 A personal Arch Linux + KDE Plasma remix with a mint-snail identity and Arabic-first goals.
 
@@ -18,9 +18,9 @@ A personal Arch Linux + KDE Plasma remix with a mint-snail identity and Arabic-f
 
 | Area | Current evidence |
 | :--- | :--- |
-| ISO build | [Build #3 passed](https://github.com/mo12st/ElTo-OS/actions/runs/45234707509). An ISO artifact was produced. |
+| ISO build | [Build #4 passed](https://github.com/mo12st/ElTo-OS/actions/runs/45250346996). A 3.2 GB ISO artifact was produced; the archiso initramfs hook now builds successfully. |
 | Source checks | 37 source tests, source validation, and official-repository package-name checks passed in that build. |
-| UEFI live boot | [Bounded QEMU/OVMF test](https://github.com/mo12st/ElTo-OS/actions/runs/45246707362) launched. **Failed to reach Plasma.** UEFI/GRUB starts, then initramfs drops to an emergency shell because the real root cannot be mounted. A fix is in progress. |
+| UEFI live boot | [Bounded QEMU/OVMF test](https://github.com/mo12st/ElTo-OS/actions/runs/45246707362) launched. **Failed to reach Plasma.** UEFI/GRUB starts, then initramfs drops to an emergency shell because the real root cannot be mounted. Build #4 fixes the missing initramfs-hook dependency. [Test #2](https://github.com/mo12st/ElTo-OS/actions/runs/45258316521) is running; desktop success remains unproven. |
 | Physical hardware | Not tested. Graphics, Wi-Fi, Bluetooth, suspend and sound are not certified. |
 | Installation | Calamares configuration skeleton only. Calamares is **not included in this first ISO**. No installation has been verified. |
 | Recovery | Btrfs/Snapper/GRUB recovery design only. Bootable rollback is not implemented or verified. |
@@ -57,7 +57,7 @@ The selected applications include Firefox, Dolphin, Konsole, Kate, Ark, Okular, 
 3. Download the `elto-os-iso-*` artifact while signed in with repository access.
 4. Extract it, then verify the ISO with `sha256sum -c SHA256SUMS` from the extracted directory.
 
-[Successful build #3](https://github.com/mo12st/ElTo-OS/actions/runs/45234707509) · [ISO artifact](https://github.com/mo12st/ElTo-OS/actions/runs/45234707509/artifacts/14850422097) · [Build log artifact](https://github.com/mo12st/ElTo-OS/actions/runs/45234707509/artifacts/14850452105)
+[Successful build #4](https://github.com/mo12st/ElTo-OS/actions/runs/45250346996) · [ISO artifact](https://github.com/mo12st/ElTo-OS/actions/runs/45250346996/artifacts/14856044548) · [Build log artifact](https://github.com/mo12st/ElTo-OS/actions/runs/45250346996/artifacts/14855209599)
 
 Artifacts expire after **3 days**. They are development outputs, not permanent release downloads. `SHA256SUMS` verifies the ISO inside the archive; the GitHub artifact ZIP has a different digest.
 
@@ -65,7 +65,7 @@ The manual workflow uses an isolated privileged Arch container on an Ubuntu runn
 
 ### VM test boundary
 
-The separate manual UEFI test downloads the exact build #3 artifact and checks its ISO checksum before boot. It uses QEMU with OVMF, 4 GB RAM, two virtual CPUs and **no hard disk attached**. Six screenshots are captured over eleven minutes, with logs in the evidence artifact. The job has a 25-minute upper bound. A successful job only means the test procedure finished; the images must show the live Plasma desktop before the boot gate passes.
+The separate manual UEFI test downloads an explicitly selected build artifact (test #2 uses build #4) and checks its ISO checksum before boot. It uses QEMU with OVMF, 4 GB RAM, two virtual CPUs and **no hard disk attached**. Six screenshots are captured over eleven minutes, with logs in the evidence artifact. The job has a 25-minute upper bound. A successful job only means the test procedure finished; the images must show the live Plasma desktop before the boot gate passes.
 
 ## Source map
 
@@ -94,6 +94,8 @@ The original documentation and license notices remain in the archive. Review the
 
 ## Roadmap for review
 
+The complete approved scope and test gates are organized in [development milestones](MILESTONES.md), including localization, recovery, the Plasma Hyprland-like preset, guest isolation, Wine, sounds and Easter Eggs. All remain planned until their own evidence is recorded.
+
 The six discussed feature areas are approved for development, not implemented features. Changes that affect disks, updates or recovery need separate review and disposable-VM tests.
 
 ### Release gates
@@ -115,6 +117,7 @@ The six discussed feature areas are approved for development, not implemented fe
 | Research | Health checks and automatic rollback | Not implemented. Define boot/service health signals, a known-good boot entry and an explicit opt-in policy. Start with manual recovery; automatic rollback stays disabled until failure-injection VM tests prove it safe. User complaints cannot reliably detect machine health. |
 | P0 | Tested installation path | Explicit disk choices, clear confirmation, successful clean install and installed-system reboot. |
 | P1 | Finished Welcome app | Bilingual help, setup links and honest status with no dead controls. |
+| P1 | Friendly snail personality | Egyptian Arabic and English welcome/updater/loading strings, gentle optional humor, no teasing in errors, disk warnings or recovery instructions. No voice feature is shipped. |
 | P1 | Read-only diagnostics | Shows actual kernel, filesystem and service state; works offline; no telemetry by default. |
 | P1 | Maintainable artwork package | Consistent light/dark identity without replacing upstream application identities. |
 | P1 | Clean mint-snail boot splash | Plymouth artwork and a quiet normal boot, with diagnostic fallback. Boot speed is currently unmeasured; no delays may be hidden as optimization. |
