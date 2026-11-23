@@ -43,7 +43,9 @@ jobs:
             -w /workspace \
             archlinux:base-devel \
             bash -euxo pipefail -c '
-              pacman -Syu --noconfirm archlinux-keyring archiso python
+              pacman-key --init
+              pacman-key --populate archlinux
+              pacman -Syu --noconfirm archlinux-keyring archiso grub python
               cp -a /workspace/source/ElTo-OS /tmp/elto-source
               cd /tmp/elto-source
               chmod +x scripts/*.sh
