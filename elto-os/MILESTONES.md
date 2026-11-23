@@ -1,0 +1,71 @@
+# ElTo OS development milestones
+
+Status: private development preview. No public release or spending is authorized. A feature is complete only when its stated test evidence exists.
+
+## M0. Bootable live image, current blocker
+
+- Build #3 produced an ISO, but the first no-disk QEMU/UEFI boot failed at the initramfs real-root mount.
+- Build #4 adds the missing mkinitcpio-archiso target package, removes the obsolete kms hook, and fails publication on initramfs generation errors.
+- Gate: checksum passes, inspect actual screenshots, reach an interactive Plasma desktop. Keep the original failure evidence.
+
+## M1. Maintainable source and release evidence
+
+- Expand preserved source into normal editable files or a documented overlay with original-source provenance.
+- Record package manifest, tool versions, SHA256, changelog, build instructions and known issues.
+- Keep Arch repositories and pacman behavior compatible. AUR is opt-in and reviewed, never unattended.
+- No telemetry, forced updates or unnecessary background services.
+- Automated VM evidence before any release claim. Reproducible builds and signed releases remain goals until demonstrated.
+
+## M2. Identity, localization and onboarding
+
+- Original mint/turquoise/charcoal snail identity, consistent logo, wallpapers and light/dark colors.
+- Slogan: "Slow shell, fast system". Alternative copy: "Your system. Your freedom. Your way."
+- Egyptian Arabic and English selectable in ElTo apps through actual string catalogs and a language picker. Upstream KDE and third-party translation coverage is separate.
+- Finish Welcome, repair dead controls, keep software installation explicit.
+- Gentle optional Egyptian Arabic/English snail humor in normal welcome/update/loading states. Errors, disk warnings and recovery steps stay plain.
+- Mint Plymouth snail loading screen with diagnostic fallback. Measure startup speed after boot works, do not claim unmeasured speed.
+- Optional startup jingle with off switch. No voice feature claimed yet.
+- Gate: real desktop screenshots in both ElTo languages, keyboard/RTL/mixed text test, no clipped controls at normal and HiDPI scaling.
+
+## M3. Plasma desktop presets
+
+- Plasma remains Plasma. Build a reversible "Hyprland-like" preset: keyboard-first shortcuts, minimal panel, tested KWin tiling integration, blur, rounded decorations and short animations.
+- Review compatibility/licenses of any KWin script before including it. Keep an easy default reset and low-effects fallback.
+- Panel, launcher, widgets, SDDM, lock screen, terminal/GTK colors, icons and cursor should form one identity.
+- Optional real Hyprland session is separate future work, not a renamed Plasma shell.
+- Test multi-monitor, scaling, keyboard navigation, accessibility and power behavior in their supported scope.
+- Optional Dock and Desktop Presets live here, avoid forking upstream components.
+
+## M4. Diagnostics and applications
+
+- Read-only Control Center, System Monitor and CLI first, using actual system state and honest unavailable states.
+- Hardware detection must be read-only before any separately reviewed driver-management operation.
+- Spectacle screenshot/recording shortcuts, tested under the actual Plasma session.
+- Verify selected app availability/licensing and package sources: Dolphin, Ark, Konsole, Neovim, Firefox, Chromium, Git/GCC/Clang/CMake/Qt, VLC/MPV/FFmpeg, Steam/Lutris/Bottles, MangoHud/GameMode, btop/Fastfetch and KDE Partition Manager.
+- Wine + Winetricks setup is opt-in where appropriate. Claim compatibility only for tested applications.
+- Flatpak/Nix, developer/gaming/laptop presets, theme/dotfiles management and software-center links remain optional and explicit.
+- Guest mode requires isolated temporary storage and VM-tested cleanup that cannot target existing user homes.
+- Harmless offline optional Easter Eggs are low priority. No data collection, surprise destructive actions or mandatory interruption.
+
+## M5. Safe updates and recovery
+
+- Full-system native pacman workflow, one package transaction at a time, clear changes and explicit approval.
+- Detect installed Btrfs/Snapper configuration, available space and live-session boundary before writes.
+- Pre/post update snapshots via reviewed standard tooling. Failed snapshot blocks update. Preserve update history and logs.
+- Snapshot cleanup never removes last known-good recovery point and is disabled until tested.
+- Btrfs snapshots on the same disk are not backups. External backup is a separate feature.
+- Bootable snapshots, LTS fallback kernel and offline manual recovery must work before automatic rollback can be considered.
+- Define machine health signals after boot/update, not detection from user complaints. Automatic rollback needs explicit opt-in, boot-compatible snapshot topology, failure-loop protection and proof it does not silently roll back personal data.
+- Gate: disposable-VM tests for healthy update, snapshot failure, low space, interruption, service failure, broken kernel, successful recovery and retained known-good path.
+
+## M6. Installation and platform hardening
+
+- Calamares remains a configuration skeleton, not shipped in the first ISO.
+- Test explicit partition selection, clear destructive confirmation, successful install, boot after ISO removal and removal of live-only privileges/autologin.
+- Secure Boot, full-disk encryption, hardware-specific driver changes and broader hardware support stay planned until their own test coverage exists.
+- No host disk or personal data is used for installation/recovery tests.
+- Custom ElTo kernel is research only, no untested tuning or kernel fork planned for the first release.
+
+## Delivery rule
+
+Report milestones with commit/run/artifact evidence and a short known-issues list. Never convert a green build, installed package, mockup or scaffold into a claim that a feature works.
