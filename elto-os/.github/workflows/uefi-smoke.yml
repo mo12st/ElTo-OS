@@ -1,6 +1,15 @@
 name: ElTo UEFI smoke test
 on:
   workflow_dispatch:
+    inputs:
+      iso_run_id:
+        description: Successful ISO build run ID
+        required: true
+        default: '45250346996'
+      iso_artifact:
+        description: Exact ISO artifact name from that run
+        required: true
+        default: elto-os-iso-4
 permissions:
   contents: read
   actions: read
@@ -16,10 +25,10 @@ jobs:
       - name: Download built ISO
         uses: actions/download-artifact@v4
         with:
-          name: elto-os-iso-3
+          name: ${{ inputs.iso_artifact }}
           path: iso
           github-token: ${{ github.token }}
-          run-id: 45234707509
+          run-id: ${{ inputs.iso_run_id }}
       - name: Verify ISO checksum
         run: cd iso && sha256sum -c SHA256SUMS
       - name: Install VM tools
