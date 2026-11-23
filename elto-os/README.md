@@ -76,6 +76,10 @@ Classic is the default ElTo identity; Flow is optional. Unix adds a terminal-ins
 
 [Current v5 theme specification](branding/themes/concept-v5/THEME-SPEC-v5.md). This supersedes conflicting older concept rules, not their historical assets.
 
+![Nine app identity concept boards v5, not running applications](branding/themes/concept-v5/apps-overview-v5.jpg)
+
+[Application identity specification](branding/themes/concept-v5/APP-IDENTITY-v5.md) · [Editable v5 gallery](branding/themes/concept-v5/INDEX.html)
+
 A Theme Manager is planned to list these packs and apply their supported desktop, lock/login, boot, color, icon, wallpaper and Zen settings. Completion requires VM tests, safe reset and partial-failure handling. See [milestone M3](MILESTONES.md#m3-plasma-desktop-presets).
 
 ### Boot and login studies

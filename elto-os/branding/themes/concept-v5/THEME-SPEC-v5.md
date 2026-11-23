@@ -107,3 +107,7 @@ Checked documentation and code support the feasibility boundaries, not a claim t
 - https://docs.zen-browser.app/guides/about-config-flags
 
 Art direction comes from the supplied ElTo logo/design/wallpaper packs and the user's references. New wallpaper artwork is original concept artwork; supplied snail recolors are retained. The Retro 95 Memphis and Unix wallpapers are procedurally drawn. No reference screenshot is repackaged as original wallpaper.
+
+## App identity expansion
+
+The nine boards in `apps/` each cover video, audio, Zen, Dolphin, Kate and Konsole. See `APP-IDENTITY-v5.md` for per-app adapter boundaries and testing requirements. Every board is concept art, not a running or VM-verified app skin. Theme Manager should report per-app support and partial failures rather than promise that all third-party apps obey one setting.
