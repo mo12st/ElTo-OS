@@ -73,6 +73,13 @@ jobs:
               time.sleep(max(0,start+when-time.monotonic()))
               result=command('screendump',{'filename':str(pathlib.Path('evidence/boot-%03d.ppm'%when).resolve())})
               print(when,result,flush=True)
+              if when==180:
+                  command('send-key',{'keys':[{'type':'qcode','data':'meta_l'}]})
+                  time.sleep(3)
+                  command('screendump',{'filename':str(pathlib.Path('evidence/early-launcher.ppm').resolve())})
+                  command('send-key',{'keys':[{'type':'qcode','data':'esc'}]})
+                  time.sleep(2)
+                  command('screendump',{'filename':str(pathlib.Path('evidence/early-desktop.ppm').resolve())})
           # Wake the idle display, then exercise only reversible desktop controls.
           command('input-send-event',{'events':[{'type':'rel','data':{'axis':'x','value':20}}]})
           time.sleep(3)
