@@ -58,6 +58,17 @@ jobs:
               # Live images need the archiso initramfs hooks inside airootfs.
               grep -qxF mkinitcpio-archiso packages/base.list || echo mkinitcpio-archiso >> packages/base.list
               sed -i "s/ modconf kms / modconf /" configs/mkinitcpio-archiso*.conf
+              # Complete the live profile without prompting on tty1.
+              live=archiso/airootfs/etc
+              mkdir -p "$live/systemd/system/multi-user.target.wants"
+              ln -sfn /usr/lib/systemd/system/graphical.target "$live/systemd/system/default.target"
+              ln -sfn /usr/lib/systemd/system/sddm.service "$live/systemd/system/display-manager.service"
+              ln -sfn /etc/systemd/system/elto-liveuser.service "$live/systemd/system/multi-user.target.wants/elto-liveuser.service"
+              ln -sfn /usr/lib/systemd/system/NetworkManager.service "$live/systemd/system/multi-user.target.wants/NetworkManager.service"
+              ln -sfn /dev/null "$live/systemd/system/systemd-firstboot.service"
+              ln -sfn /usr/share/zoneinfo/UTC "$live/localtime"
+              test -L "$live/systemd/system/display-manager.service"
+              test -L "$live/systemd/system/multi-user.target.wants/elto-liveuser.service"
               chmod +x scripts/*.sh
               bash scripts/make-packages.sh
               bash scripts/sync-assets.sh
