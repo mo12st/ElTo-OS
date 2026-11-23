@@ -127,9 +127,9 @@ The manual workflow uses an isolated privileged Arch container on an Ubuntu runn
 
 ## Source map
 
-The original 0.1 source is preserved in five files, `source-parts/part0.b64` through `part4.b64`. Together they form one compressed, content-addressed archive. The workflow restores **164 file entries** under `source/ElTo-OS/`, validates paths and SHA256 digests, and preserves executable permissions. This temporary import format keeps the complete source; expanding it into ordinary editable Git files is an upcoming maintenance task.
+The OS source is now ordinary editable files under `source/ElTo-OS/`. All **164 original file entries** were imported byte-for-byte with executable bits preserved. The original compressed archive remains under `source-parts/` for provenance, not as the editing path. See [source provenance](source/ElTo-OS/SOURCE-PROVENANCE.md). The ISO workflow builds from the editable tree and applies its documented compatibility fixes in a disposable build copy.
 
-After restoration:
+Source layout:
 
 ```text
 ElTo-OS/

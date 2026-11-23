@@ -1,0 +1,3 @@
+# Nix on Arch (spec section 2). The nix-daemon service is documented
+# in elto-welcome and enabled only by user choice.
+nix

@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Email": "elto@localhost", "Name": "ElTo project" }],
+        "Id": "ElToLight",
+        "License": "CC-BY-SA-4.0",
+        "Name": "ElTo Light",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

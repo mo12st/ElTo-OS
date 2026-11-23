@@ -1,0 +1,14 @@
+# Networking, Bluetooth, audio (spec section 11)
+networkmanager
+iwd
+bluez
+bluez-utils
+bluedevil
+pipewire
+pipewire-alsa
+pipewire-pulse
+pipewire-jack
+wireplumber
+alsa-utils
+sof-firmware
+wireless-regdb

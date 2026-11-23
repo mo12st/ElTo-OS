@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ElTo Welcome (live)
+Comment=Show the ElTo welcome app on the live session
+Exec=python3 /usr/lib/elto/elto-welcome/elto_welcome.py --live
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=1
+NoDisplay=true

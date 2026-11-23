@@ -1,0 +1,13 @@
+# Development (spec section 5)
+neovim
+code
+gcc
+clang
+cmake
+ninja
+python
+python-pip
+python-pyqt6
+nodejs
+npm
+qt6-tools

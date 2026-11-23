@@ -1,0 +1,28 @@
+---
+componentName: elto
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+
+strings:
+    productName:         ElTo OS
+    shortProductName:    ElTo
+    version:             0.1
+    shortVersion:        0.1
+    versionedName:       ElTo OS 0.1
+    shortVersionedName:  ElTo 0.1
+    bootloaderEntryName: ElTo
+    productUrl:          https://localhost
+    supportUrl:          https://localhost
+    knownIssuesUrl:      https://localhost
+    releaseNotesUrl:     https://localhost
+
+images:
+    productLogo:         "squid.png"   # placeholder name, replaced by snail on real build
+    productIcon:         "logo.png"
+    productWelcome:      "welcome.png"
+
+style:
+   sidebarBackground:    "#0F161A"
+   sidebarText:          "#DEEBE7"
+   sidebarTextSelect:    "#3DDC97"
+   sidebarTextHighlight: "#2EC4B6"

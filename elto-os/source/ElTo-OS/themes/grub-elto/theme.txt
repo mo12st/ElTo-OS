@@ -1,0 +1,34 @@
+# ElTo GRUB theme (charcoal, mint accents)
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#0F161A"
+terminal-font: "Unifont Regular 16"
+terminal-box: "terminal_box_*.png"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
+
++ boot_menu {
+    left = 25%
+    top = 38%
+    width = 50%
+    height = 40%
+    item_font = "Unifont Regular 16"
+    item_color = "#DEEBE7"
+    selected_item_color = "#7CF2C8"
+    item_height = 36
+    item_padding = 12
+    item_spacing = 6
+}
+
++ label {
+    top = 82%
+    left = 0%
+    width = 100%
+    align = "center"
+    color = "#7F969B"
+    font = "Unifont Regular 16"
+    text = "ElTo OS - Arch Linux, the way I want it"
+}

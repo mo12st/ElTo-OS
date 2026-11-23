@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Copy master assets (branding/, themes/, wallpapers/, plasma/, configs/)
+# into archiso/airootfs. The archiso/ tree is what mkarchiso reads; the
+# top-level dirs are the editable masters (spec section 13).
+set -euo pipefail
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+A="$ROOT/archiso/airootfs"
+
+install -Dm644 "$ROOT/branding/logo/elto-32.png"  "$A/usr/share/icons/hicolor/32x32/apps/elto.png"
+install -Dm644 "$ROOT/branding/logo/elto-48.png"  "$A/usr/share/icons/hicolor/48x48/apps/elto.png"
+install -Dm644 "$ROOT/branding/logo/elto-128.png" "$A/usr/share/icons/hicolor/128x128/apps/elto.png"
+install -Dm644 "$ROOT/branding/logo/elto-256.png" "$A/usr/share/icons/hicolor/256x256/apps/elto.png"
+install -Dm644 "$ROOT/branding/mascot/elto-snail-512.png" "$A/usr/share/pixmaps/elto-snail.png"
+
+install -Dm644 "$ROOT/wallpapers/elto-dark-1920x1080.png"  "$A/usr/share/wallpapers/ElToDark/contents/images/1920x1080.png"
+install -Dm644 "$ROOT/wallpapers/elto-light-1920x1080.png" "$A/usr/share/wallpapers/ElToLight/contents/images/1920x1080.png"
+
+install -Dm644 "$ROOT/plasma/color-schemes/ElToDark.colors"  "$A/usr/share/color-schemes/ElToDark.colors"
+install -Dm644 "$ROOT/plasma/color-schemes/ElToLight.colors" "$A/usr/share/color-schemes/ElToLight.colors"
+
+mkdir -p "$A/usr/share/plasma/look-and-feel/"
+rm -rf "$A/usr/share/plasma/look-and-feel/org.elto.desktop"
+cp -r "$ROOT/plasma/look-and-feel/org.elto.desktop" "$A/usr/share/plasma/look-and-feel/"
+
+install -Dm644 "$ROOT/themes/konsole/ElToDark.colorscheme" "$A/usr/share/konsole/ElToDark.colorscheme"
+install -Dm644 "$ROOT/themes/konsole/ElTo.profile"         "$A/usr/share/konsole/ElTo.profile"
+
+install -Dm644 "$ROOT/themes/grub-elto/background.png" "$ROOT/archiso/grub/elto/background.png"
+install -Dm644 "$ROOT/themes/grub-elto/theme.txt"      "$ROOT/archiso/grub/elto/theme.txt"
+
+install -Dm644 "$ROOT/themes/plymouth-elto/elto.plymouth" "$A/usr/share/plymouth/themes/elto/elto.plymouth"
+install -Dm644 "$ROOT/themes/plymouth-elto/elto.script"   "$A/usr/share/plymouth/themes/elto/elto.script"
+install -Dm644 "$ROOT/themes/plymouth-elto/elto.png"      "$A/usr/share/plymouth/themes/elto/elto.png"
+
+mkdir -p "$A/usr/share/sddm/themes/elto"
+cp -r "$ROOT/themes/sddm-elto/." "$A/usr/share/sddm/themes/elto/"
+
+install -Dm644 "$ROOT/branding/fastfetch/elto-ascii.txt"  "$A/usr/share/elto/fastfetch/ascii.txt"
+install -Dm644 "$ROOT/branding/fastfetch/config.jsonc"    "$A/etc/xdg/fastfetch/config.jsonc"
+
+install -Dm644 "$ROOT/configs/kdeglobals"   "$A/etc/xdg/kdeglobals"
+install -Dm644 "$ROOT/configs/kwinrc"       "$A/etc/xdg/kwinrc"
+install -Dm644 "$ROOT/configs/plasmarc"     "$A/etc/xdg/plasmarc"
+install -Dm644 "$ROOT/configs/kxkbrc"       "$A/etc/xdg/kxkbrc"
+install -Dm644 "$ROOT/configs/kcminputrc"   "$A/etc/xdg/kcminputrc"
+install -Dm644 "$ROOT/configs/konsolerc"    "$A/etc/xdg/konsolerc"
+install -Dm644 "$ROOT/configs/sddm-elto.conf"        "$A/etc/sddm.conf.d/10-elto-theme.conf"
+install -Dm644 "$ROOT/configs/sddm-autologin.conf"   "$A/etc/sddm.conf.d/20-elto-live-autologin.conf"
+install -Dm644 "$ROOT/configs/nm-elto.conf"          "$A/etc/NetworkManager/conf.d/10-elto.conf"
+install -Dm644 "$ROOT/configs/plymouthd.conf"        "$A/etc/plymouth/plymouthd.conf"
+install -Dm644 "$ROOT/configs/mkinitcpio-archiso.conf" "$A/etc/mkinitcpio.conf.d/archiso.conf"
+install -Dm644 "$ROOT/configs/elto-liveuser.service" "$A/etc/systemd/system/elto-liveuser.service"
+install -Dm644 "$ROOT/configs/elto-live-setup"       "$A/usr/local/bin/elto-live-setup"
+install -Dm644 "$ROOT/configs/90-elto-zram.conf"     "$A/usr/share/elto/tuning/90-elto-zram.conf"
+install -Dm644 "$ROOT/configs/zram-generator.conf"   "$A/usr/share/elto/tuning/zram-generator.conf"
+install -Dm644 "$ROOT/configs/elto-polkit.desktop"   "$A/etc/xdg/autostart/elto-polkit.desktop"
+install -Dm644 "$ROOT/configs/elto-welcome-live.desktop" "$A/etc/xdg/autostart/elto-welcome-live.desktop"
+
+for app in elto-welcome elto-updater elto-control-center; do
+  install -Dm755 "$ROOT/$app/src/${app//-/_}.py" "$A/usr/lib/elto/$app/${app//-/_}.py"
+done
+install -Dm644 "$ROOT/elto-welcome/org.elto.Welcome.desktop"           "$A/usr/share/applications/org.elto.Welcome.desktop"
+install -Dm644 "$ROOT/elto-updater/org.elto.Updater.desktop"           "$A/usr/share/applications/org.elto.Updater.desktop"
+install -Dm644 "$ROOT/elto-control-center/org.elto.ControlCenter.desktop" "$A/usr/share/applications/org.elto.ControlCenter.desktop"
+
+echo 'Assets synced into archiso/airootfs.'
