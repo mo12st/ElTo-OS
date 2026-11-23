@@ -12,7 +12,7 @@ launcher.currentConfigGroup = ["General"];
 launcher.writeConfig("icon", "elto");
 launcher.writeConfig("systemFavorites", "suspend,hibernate,reboot,shutdown");
 
-panel.addWidget("org.kde.plasma.pager");
+// Workspace and status live on the separate top bar.
 
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
@@ -24,8 +24,22 @@ tasks.writeConfig("launchers", [
     "applications:org.elto.ControlCenter.desktop"
 ]);
 
-panel.addWidget("org.kde.plasma.marginsseparator");
+var top = new Panel();
+top.location = "top";
+top.height = 36;
+top.hiding = "none";
+top.lengthMode = "fill";
+top.addWidget("org.kde.plasma.pager");
+top.addWidget("org.kde.plasma.panelspacer");
 
-var tray = panel.addWidget("org.kde.plasma.systemtray");
-panel.addWidget("org.kde.plasma.digitalclock");
+var tray = top.addWidget("org.kde.plasma.systemtray");
+top.addWidget("org.kde.plasma.digitalclock");
 panel.addWidget("org.kde.plasma.showdesktop");
+
+// Only initial desktops, never overwrite an existing user layout on apply.
+var initialDesktops = desktops();
+for (var i = 0; i < initialDesktops.length; i++) {
+    initialDesktops[i].wallpaperPlugin = "org.kde.image";
+    initialDesktops[i].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+    initialDesktops[i].writeConfig("Image", "file:///usr/share/wallpapers/ElToClassic/contents/images/1920x1080.png");
+}

@@ -15,6 +15,7 @@ TITLE = "ElTo Control Center"
 
 SECTIONS = [
     ("Appearance", [
+        ("ElTo Theme Manager (palette preview)", [sys.executable, "/usr/lib/elto/elto-theme-manager/elto_theme_manager.py"]),
         ("Global theme", ["systemsettings", "kcm_lookandfeel"]),
         ("Plasma style & colors", ["systemsettings", "kcm_colors"]),
         ("Icons", ["systemsettings", "kcm_icons"]),

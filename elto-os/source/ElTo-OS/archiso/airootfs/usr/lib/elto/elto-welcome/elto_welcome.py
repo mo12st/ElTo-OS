@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ElTo Welcome - first-boot and live-session welcome app (Phase 4 scaffold).
 
-Status: SCAFFOLD. The window, system information and theme switching work.
+Status: PREVIEW. Runtime functionality needs VM validation.
 Optional-software buttons install real packages with pacman via pkexec and
 must be confirmed by the user; nothing runs automatically. Gaming setup,
 developer setup and snapshot configuration are placeholders tracked in
@@ -73,32 +73,28 @@ def run_install(packages, parent):
         f"Install with pacman: {names}?\n\nThis downloads packages from the official Arch repositories.")
     if answer != QMessageBox.StandardButton.Yes:
         return
-    subprocess.Popen(["xterm", "-e", "pkexec", "pacman", "-S", "--needed", *packages])
-    # xterm may be absent on ElTo; fall back to konsole
-    if not shutil.which("xterm") and shutil.which("konsole"):
-        subprocess.Popen(["konsole", "-e", "pkexec", "pacman", "-S", "--needed", *packages])
+    terminal = shutil.which("konsole") or shutil.which("xterm")
+    if not terminal:
+        QMessageBox.warning(parent, TITLE, "No supported terminal is available. Nothing installed.")
+        return
+    subprocess.Popen([terminal, "-e", "pkexec", "pacman", "-S", "--needed", *packages])
 
 
 def set_theme(dark, parent):
     from PyQt6.QtWidgets import QMessageBox
-    tool = shutil.which("lookandfeeltool")
+    tool = shutil.which("plasma-apply-colorscheme")
     if not tool:
-        QMessageBox.warning(parent, TITLE, "lookandfeeltool not found.")
+        QMessageBox.warning(parent, TITLE, "Plasma color tool is unavailable.")
         return
-    scheme = "org.elto.desktop" if dark else "org.kde.breeze.desktop"
-    if not dark:
-        # Until an ElTo Light look-and-feel exists, switch only the color scheme.
-        tool = shutil.which("plasma-apply-colorscheme")
-        if tool:
-            subprocess.run([tool, "ElToLight"], check=False)
-            return
-    subprocess.run([tool, "-a", scheme], check=False)
+    result = subprocess.run([tool, "ElToDark" if dark else "ElToClassic"], capture_output=True, text=True)
+    if result.returncode:
+        QMessageBox.warning(parent, TITLE, "Could not apply palette. Use KDE Colors.")
 
 
 def main():
     from PyQt6.QtGui import QIcon, QPixmap
     from PyQt6.QtWidgets import (QApplication, QCheckBox, QGroupBox, QHBoxLayout,
-                                 QLabel, QPushButton, QTabWidget, QVBoxLayout,
+                                 QLabel, QPushButton, QScrollArea, QTabWidget, QVBoxLayout,
                                  QWidget)
 
     app = QApplication(sys.argv)
@@ -133,9 +129,9 @@ def main():
     theme_tab = QWidget()
     theme_lay = QVBoxLayout(theme_tab)
     theme_lay.addWidget(QLabel("Choose a starting look. You can change everything later in ElTo Control Center."))
-    dark_btn = QPushButton("ElTo Dark (default)")
+    dark_btn = QPushButton("ElTo Dark (fallback)")
     dark_btn.clicked.connect(lambda: set_theme(True, win))
-    light_btn = QPushButton("ElTo Light")
+    light_btn = QPushButton("ElTo Classic (default)")
     light_btn.clicked.connect(lambda: set_theme(False, win))
     theme_lay.addWidget(dark_btn)
     theme_lay.addWidget(light_btn)
@@ -154,7 +150,10 @@ def main():
         lay.addWidget(btn)
         soft_lay.addWidget(box)
     soft_lay.addStretch(1)
-    tabs.addTab(soft_tab, "Optional software")
+    soft_scroll = QScrollArea()
+    soft_scroll.setWidgetResizable(True)
+    soft_scroll.setWidget(soft_tab)
+    tabs.addTab(soft_scroll, "Optional software")
 
     setup_tab = QWidget()
     setup_lay = QVBoxLayout(setup_tab)
@@ -170,11 +169,15 @@ def main():
 
     skip = QCheckBox("Do not show at next login")
     root.addWidget(skip)
-    skip.stateChanged.connect(lambda s: subprocess.run(
-        ["mkdir", "-p", os.path.expanduser("~/.config")], check=False) and open(
-        os.path.expanduser("~/.config/elto-welcome-done"), "w").close() if s else os.remove(
-        os.path.expanduser("~/.config/elto-welcome-done")) if os.path.exists(
-        os.path.expanduser("~/.config/elto-welcome-done")) else None)
+    def remember_skip(checked):
+        marker = os.path.expanduser("~/.config/elto-welcome-done")
+        if checked:
+            os.makedirs(os.path.dirname(marker), exist_ok=True)
+            with open(marker, "w"):
+                pass
+        elif os.path.exists(marker):
+            os.remove(marker)
+    skip.toggled.connect(remember_skip)
 
     if LIVE:
         root.addWidget(QLabel("Live session: changes here are temporary. Install ElTo OS to keep them."))

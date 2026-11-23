@@ -40,7 +40,9 @@ Status: private development preview. No public release or spending is authorized
 - Optional real Hyprland session is separate future work, not a renamed Plasma shell.
 - Test multi-monitor, scaling, keyboard navigation, accessibility and power behavior in their supported scope.
 - Optional Dock and Desktop Presets live here, avoid forking upstream components.
-- Classic is the default ElTo identity theme. Flow remains an optional preset.
+- Classic is the default ElTo identity theme. Runtime source now includes a light mint palette, original snail wallpaper and upstream two-panel first-login layout. Fresh ISO/VM evidence is pending. Flow remains a planned optional preset.
+- Theme Manager palette-preview source saves/restores the previous palette without overwriting unrelated config. Ten isolated state tests and a local Qt screenshot pass. Full theme switching remains planned; no VM functionality claim yet.
+- Welcome source repairs optional-software scrolling, terminal fallback and the skip marker. The missing console font override is removed. VM recheck pending.
 - Theme Manager: list available packs with previews and one-click apply across desktop, lock/login, boot, colors, icons, wallpaper and Zen chrome. Separate per-user changes from privileged system changes, request authentication only when needed, preserve prior configuration and provide a safe reset. No claim of atomic switching until failure/recovery tests pass.
 - Application identity: plan matching styles for video and audio players, Zen, Dolphin and other safely customizable apps in every supported theme. Use supported toolkit colors, decorations, icons and app-specific options; custom app chrome is separate work. Preserve playback, navigation, accessibility, security UI and user settings. Apps that cannot safely follow must retain native behavior with the limitation stated.
 - Application identity gate: actual VM screenshots and functional checks for each shipped app/theme combination, including RTL/HiDPI, restart needs, low-effects fallback and restore. Design boards are not implementation evidence.

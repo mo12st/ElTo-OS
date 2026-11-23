@@ -18,6 +18,9 @@ install -Dm644 "$ROOT/wallpapers/elto-light-1920x1080.png" "$A/usr/share/wallpap
 install -Dm644 "$ROOT/plasma/color-schemes/ElToDark.colors"  "$A/usr/share/color-schemes/ElToDark.colors"
 install -Dm644 "$ROOT/plasma/color-schemes/ElToLight.colors" "$A/usr/share/color-schemes/ElToLight.colors"
 
+install -Dm644 "$ROOT/plasma/color-schemes/ElToClassic.colors" "$A/usr/share/color-schemes/ElToClassic.colors"
+install -Dm644 "$ROOT/wallpapers/elto-classic-1920x1080.png" "$A/usr/share/wallpapers/ElToClassic/contents/images/1920x1080.png"
+
 mkdir -p "$A/usr/share/plasma/look-and-feel/"
 rm -rf "$A/usr/share/plasma/look-and-feel/org.elto.desktop"
 cp -r "$ROOT/plasma/look-and-feel/org.elto.desktop" "$A/usr/share/plasma/look-and-feel/"
@@ -56,12 +59,14 @@ install -Dm644 "$ROOT/configs/zram-generator.conf"   "$A/usr/share/elto/tuning/z
 install -Dm644 "$ROOT/configs/elto-polkit.desktop"   "$A/etc/xdg/autostart/elto-polkit.desktop"
 install -Dm644 "$ROOT/configs/elto-welcome-live.desktop" "$A/etc/xdg/autostart/elto-welcome-live.desktop"
 
-for app in elto-welcome elto-updater elto-control-center; do
+for app in elto-welcome elto-updater elto-control-center elto-theme-manager; do
   install -Dm755 "$ROOT/$app/src/${app//-/_}.py" "$A/usr/lib/elto/$app/${app//-/_}.py"
 done
 install -Dm644 "$ROOT/elto-welcome/org.elto.Welcome.desktop"           "$A/usr/share/applications/org.elto.Welcome.desktop"
 install -Dm644 "$ROOT/elto-updater/org.elto.Updater.desktop"           "$A/usr/share/applications/org.elto.Updater.desktop"
 install -Dm644 "$ROOT/elto-control-center/org.elto.ControlCenter.desktop" "$A/usr/share/applications/org.elto.ControlCenter.desktop"
+
+install -Dm644 "$ROOT/elto-theme-manager/org.elto.ThemeManager.desktop" "$A/usr/share/applications/org.elto.ThemeManager.desktop"
 
 # Live-only service defaults, previously applied only by CI (build5).
 # These links are inside the ISO profile, never the build host's /etc.

@@ -42,7 +42,7 @@ check("LnF id", '"Id": "org.elto.desktop"' in read("plasma/look-and-feel/org.elt
 
 # T4: LnF defaults reference shipped assets
 defaults = read("plasma/look-and-feel/org.elto.desktop/contents/defaults")
-check("LnF colorscheme", "ColorScheme=ElToDark" in defaults)
+check("LnF colorscheme", "ColorScheme=ElToClassic" in defaults)
 check("LnF wallpapers", "ElToDark" in defaults and "ElToLight" in defaults)
 
 # T5: layout.js uses real plasmoid ids we ship

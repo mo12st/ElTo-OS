@@ -1,6 +1,6 @@
 [General]
 BrowserApplication=firefox.desktop
-ColorScheme=ElToDark
+ColorScheme=ElToClassic
 XftHintStyle=hintslight
 XftSubPixel=none
 fixed=JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
@@ -15,4 +15,4 @@ SingleClick=false
 widgetStyle=Breeze
 
 [Icons]
-Theme=breeze-dark
+Theme=breeze
