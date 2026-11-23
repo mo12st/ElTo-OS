@@ -31,7 +31,11 @@ Status: private development preview. No public release or spending is authorized
 
 - Plasma remains Plasma. Build a reversible "Hyprland-like" preset: keyboard-first shortcuts, minimal panel, tested KWin tiling integration, blur, rounded decorations and short animations.
 - Review compatibility/licenses of any KWin script before including it. Keep an easy default reset and low-effects fallback.
+- ElTo Flow visual target: dark glass top bar, floating bottom dock, rounded translucent windows, mint/turquoise on charcoal, Flow wallpaper and monochrome icons. Match the approved concept as closely as Plasma allows; do not promise pixel identity.
+- Smooth, subtle window open/close and workspace-switch animations, with a visible reduce-motion option and a low-effects fallback.
+- Matching glass application launcher with search, categories, keyboard navigation and clear focus states.
 - Panel, launcher, widgets, SDDM, lock screen, terminal/GTK colors, icons and cursor should form one identity.
+- Gate: compare real VM screenshots with the approved concept, then test animations, reduce motion and launcher interactions. All remain planned until that evidence exists.
 - Optional real Hyprland session is separate future work, not a renamed Plasma shell.
 - Test multi-monitor, scaling, keyboard navigation, accessibility and power behavior in their supported scope.
 - Optional Dock and Desktop Presets live here, avoid forking upstream components.
