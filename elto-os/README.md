@@ -42,7 +42,7 @@ Four wallpapers ship with the identity:
 | :--- | :--- |
 | ISO build | [Build #5 passed](https://github.com/mo12st/ElTo-OS/actions/runs/45268957932) and produced a real ISO artifact. Build #4 repaired the archiso initramfs hook; build #5 adds live-session service initialization fixes. |
 | Source checks | 37 source tests, source validation, and official-repository package-name checks passed in that build. |
-| UEFI live boot | [Bounded QEMU/OVMF test](https://github.com/mo12st/ElTo-OS/actions/runs/45246707362) launched. **Failed to reach Plasma.** UEFI/GRUB starts, then initramfs drops to an emergency shell because the real root cannot be mounted. Build #4 fixes the missing initramfs-hook dependency. [Test #2](https://github.com/mo12st/ElTo-OS/actions/runs/45258316521) reaches systemd but is blocked by interactive first-boot timezone setup, not Plasma. [Build #5](https://github.com/mo12st/ElTo-OS/actions/runs/45268957932) passed with live-session service initialization fixes. [Test #3](https://github.com/mo12st/ElTo-OS/actions/runs/45278535782) is testing that exact ISO. Desktop success remains unproven pending screenshot inspection. |
+| UEFI live boot | **Plasma reached.** [Test #3](https://github.com/mo12st/ElTo-OS/actions/runs/45278535782) booted build #5 in QEMU/OVMF with no hard disk. Actual screenshots show the Plasma panel and ElTo Welcome at 90, 180 and 300 seconds. [Verified screenshot archive](https://github.com/mo12st/ElTo-OS/actions/runs/45278535782/artifacts/14869830776). Later captures show inactive display output; wake/launcher interaction is not yet verified. The desktop still uses earlier styling, not the Flow concept above. |
 | Physical hardware | Not tested. Graphics, Wi-Fi, Bluetooth, suspend and sound are not certified. |
 | Installation | Calamares configuration skeleton only. Calamares is **not included in this first ISO**. No installation has been verified. |
 | Recovery | Btrfs/Snapper/GRUB recovery design only. Bootable rollback is not implemented or verified. |
@@ -53,6 +53,10 @@ Four wallpapers ship with the identity:
 ![Actual VM boot failure after eleven minutes, initramfs emergency shell](https://github.com/user-attachments/assets/4142133f-8a51-40a6-8e63-86197e5010a7)
 
 *Actual QEMU capture from test #1. The job succeeded as an evidence capture, but the OS boot failed. This is not a desktop success.*
+
+### Boot-test history
+
+Test #1 failed at the initramfs root mount. Build #4 fixed the missing archiso-hook dependency. Test #2 reached systemd but stopped at interactive timezone setup. Build #5 fixes live-service initialization and reaches Plasma in test #3. This is boot evidence only, not proof of all applications, stability or installation.
 
 ## What is in the source
 
