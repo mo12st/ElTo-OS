@@ -54,6 +54,10 @@ jobs:
               pacman -Syu --noconfirm archlinux-keyring archiso grub python
               cp -a /workspace/source/ElTo-OS /tmp/elto-source
               cd /tmp/elto-source
+              # CI compatibility patch for the preserved 0.1 source drop.
+              # Live images need the archiso initramfs hooks inside airootfs.
+              grep -qxF mkinitcpio-archiso packages/base.list || echo mkinitcpio-archiso >> packages/base.list
+              sed -i "s/ modconf kms / modconf /" configs/mkinitcpio-archiso*.conf
               chmod +x scripts/*.sh
               bash scripts/make-packages.sh
               bash scripts/sync-assets.sh
@@ -61,6 +65,10 @@ jobs:
               python scripts/validate-source.py
               python scripts/check-packages-offline.py
               bash scripts/build.sh 2>&1 | tee /workspace/output/build.log
+              if grep -Eq "ERROR: Hook.*cannot be found|WARNING: errors were encountered during the build" /workspace/output/build.log; then
+                echo "Initramfs generation failed; refusing to publish ISO"
+                exit 1
+              fi
               cp out/*.iso out/SHA256SUMS /workspace/output/
               pacman -Q > /workspace/output/build-packages.txt
               chown -R '"$(id -u):$(id -g)"' /workspace/output
