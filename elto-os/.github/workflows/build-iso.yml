@@ -17,6 +17,23 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Restore verified source files
+        run: |
+          python3 - <<'PYCODE'
+          import base64, hashlib, json, pathlib, zlib
+          encoded = ''.join(p.read_text().strip() for p in sorted(pathlib.Path('source-parts').glob('part*.b64')))
+          entries, blobs = json.loads(zlib.decompress(base64.b64decode(encoded)))
+          root = pathlib.Path('source').resolve()
+          for name, digest, mode in entries:
+              target = (root / name).resolve()
+              assert target.is_relative_to(root), name
+              data = base64.b64decode(blobs[digest])
+              assert hashlib.sha256(data).hexdigest() == digest, name
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(data)
+              target.chmod(mode & 0o777)
+          print('Restored', len(entries), 'verified files')
+          PYCODE
       - name: Build in a privileged Arch Linux container
         run: |
           set -euo pipefail
@@ -26,9 +43,9 @@ jobs:
             -w /workspace \
             archlinux:base-devel \
             bash -euxo pipefail -c '
-              pacman -Syu --noconfirm archlinux-keyring archiso python unzip
-              unzip -q elto-source.zip -d /tmp/elto-source
-              cd /tmp/elto-source/ElTo-OS
+              pacman -Syu --noconfirm archlinux-keyring archiso python
+              cp -a /workspace/source/ElTo-OS /tmp/elto-source
+              cd /tmp/elto-source
               chmod +x scripts/*.sh
               bash scripts/make-packages.sh
               bash scripts/sync-assets.sh
