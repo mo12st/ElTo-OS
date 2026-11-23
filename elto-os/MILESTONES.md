@@ -2,11 +2,12 @@
 
 Status: private development preview. No public release or spending is authorized. A feature is complete only when its stated test evidence exists.
 
-## M0. Bootable live image, current blocker
+## M0. Bootable live image, desktop reached
 
 - Build #3 produced an ISO, but the first no-disk QEMU/UEFI boot failed at the initramfs real-root mount.
 - Build #4 adds the missing mkinitcpio-archiso target package, removes the obsolete kms hook, and fails publication on initramfs generation errors.
-- Gate: checksum passes, inspect actual screenshots, reach an interactive Plasma desktop. Keep the original failure evidence.
+- Build #5 passes and test #3 reaches the Plasma desktop and ElTo Welcome at 90/180/300 seconds. Evidence: https://github.com/mo12st/ElTo-OS/actions/runs/45278535782/artifacts/14869830776 . Later display output is inactive, so wake and launcher response still need testing.
+- Gate: checksum passes, inspect actual screenshots, reach and interact with Plasma. Keep the original failure evidence.
 
 ## M1. Maintainable source and release evidence
 
@@ -46,6 +47,7 @@ Status: private development preview. No public release or spending is authorized
 - Read-only Control Center, System Monitor and CLI first, using actual system state and honest unavailable states.
 - Hardware detection must be read-only before any separately reviewed driver-management operation.
 - Spectacle screenshot/recording shortcuts, tested under the actual Plasma session.
+- Zen Browser replaces Firefox as the requested preinstalled default. Research official distribution options, review supply-chain/licensing and update paths, then verify launch and default-browser behavior in the VM. Match each theme through supported colors/chrome without disabling browser security. Planned, not shipped or verified.
 - Verify selected app availability/licensing and package sources: Dolphin, Ark, Konsole, Neovim, Firefox, Chromium, Git/GCC/Clang/CMake/Qt, VLC/MPV/FFmpeg, Steam/Lutris/Bottles, MangoHud/GameMode, btop/Fastfetch and KDE Partition Manager.
 - Wine + Winetricks setup is opt-in where appropriate. Claim compatibility only for tested applications.
 - Flatpak/Nix, developer/gaming/laptop presets, theme/dotfiles management and software-center links remain optional and explicit.
