@@ -9,12 +9,17 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Download and verify approved archive
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Reassemble and verify original archive
         run: |
-          curl --fail --location --header "Authorization: Bearer $GH_TOKEN" --output /tmp/identity.zip https://github.com/user-attachments/files/35301296/1-elto-v2-identity-b9a55e3d.zip
-          echo '57444c44cc2647b399f603f3b310629467e5bb0df8b2509cd7c325bd81f6ee09  /tmp/identity.zip' | sha256sum -c -
+          python3 - <<'PYCODE'
+          import pathlib, base64, hashlib
+          parts=list(pathlib.Path('branding-parts').glob('*.b64'))
+          parts.sort(key=lambda p:int(p.stem.split('part')[-1]))
+          assert len(parts)==51, len(parts)
+          data=base64.b64decode(''.join(p.read_text().strip() for p in parts), validate=True)
+          assert hashlib.sha256(data).hexdigest()=='57444c44cc2647b399f603f3b310629467e5bb0df8b2509cd7c325bd81f6ee09'
+          pathlib.Path('/tmp/identity.zip').write_bytes(data)
+          PYCODE
       - name: Import only approved artwork paths
         run: |
           python3 - <<'PY'
@@ -30,7 +35,8 @@ jobs:
           PY
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add branding/v2
+          rm -r branding-parts
+          git add branding/v2 branding-parts
           git diff --cached --quiet && exit 0
           git commit -m 'design: import approved identity v2 original artwork'
           git push origin HEAD:main
