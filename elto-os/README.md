@@ -78,7 +78,7 @@ These are still artwork, not measured boot progress. Flow, faithful 95 and Mono 
 | :--- | :--- |
 | ISO build | [Build #5 passed](https://github.com/mo12st/ElTo-OS/actions/runs/45268957932) and produced a real ISO artifact. Build #4 repaired the archiso initramfs hook; build #5 adds live-session service initialization fixes. |
 | Source checks | 37 source tests, source validation, and official-repository package-name checks passed in that build. |
-| UEFI live boot | **Plasma reached.** [Test #3](https://github.com/mo12st/ElTo-OS/actions/runs/45278535782) booted build #5 in QEMU/OVMF with no hard disk. Actual screenshots show the Plasma panel and ElTo Welcome at 90, 180 and 300 seconds. [Verified screenshot archive](https://github.com/mo12st/ElTo-OS/actions/runs/45278535782/artifacts/14869830776). Later captures show inactive display output; wake/launcher interaction is not yet verified. The desktop still uses earlier styling, not these theme concepts. |
+| UEFI live boot | **Plasma reached.** [Test #3](https://github.com/mo12st/ElTo-OS/actions/runs/45278535782) booted build #5 in QEMU/OVMF with no hard disk. Actual screenshots show the Plasma panel and ElTo Welcome at 90, 180 and 300 seconds. [Verified screenshot archive](https://github.com/mo12st/ElTo-OS/actions/runs/45278535782/artifacts/14869830776). [Test #5](https://github.com/mo12st/ElTo-OS/actions/runs/45287148405) verifies Meta opens the launcher at 180 seconds and Escape dismisses it. Later idle output wakes to the lock/unlock UI. App launching and wider runtime behavior are not yet verified. The desktop still uses earlier styling, not these theme concepts. |
 | Physical hardware | Not tested. Graphics, Wi-Fi, Bluetooth, suspend and sound are not certified. |
 | Installation | Calamares configuration skeleton only. Calamares is **not included in this first ISO**. No installation has been verified. |
 | Recovery | Btrfs/Snapper/GRUB recovery design only. Bootable rollback is not implemented or verified. |
@@ -89,6 +89,14 @@ These are still artwork, not measured boot progress. Flow, faithful 95 and Mono 
 ![Actual VM boot failure after eleven minutes, initramfs emergency shell](https://github.com/user-attachments/assets/4142133f-8a51-40a6-8e63-86197e5010a7)
 
 *Actual QEMU capture from test #1. The job succeeded as an evidence capture, but the OS boot failed. This is not a desktop success.*
+
+### Actual interactive desktop evidence
+
+| Meta opens the launcher | Escape returns to the desktop |
+| :---: | :---: |
+| ![Actual no-disk VM launcher open in test5](evidence/build5-test5/early-launcher.png) | ![Actual no-disk VM desktop after Escape in test5](evidence/build5-test5/early-desktop.png) |
+
+[Digest-verified test5 archive](https://github.com/mo12st/ElTo-OS/actions/runs/45287148405/artifacts/14874095189), ZIP SHA256 `396fd125f466ba2415ee0f525b620088d05f69fed55768457c2b9c3086b8e66a`. These are actual running-system captures, unlike the concept images above. They show the earlier build5 appearance, not v5 theme implementation. Opening the launcher is not proof that every listed application starts or works.
 
 ### Boot-test history
 

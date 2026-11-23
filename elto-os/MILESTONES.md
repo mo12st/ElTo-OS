@@ -6,7 +6,7 @@ Status: private development preview. No public release or spending is authorized
 
 - Build #3 produced an ISO, but the first no-disk QEMU/UEFI boot failed at the initramfs real-root mount.
 - Build #4 adds the missing mkinitcpio-archiso target package, removes the obsolete kms hook, and fails publication on initramfs generation errors.
-- Build #5 passes and test #3 reaches the Plasma desktop and ElTo Welcome at 90/180/300 seconds. Evidence: https://github.com/mo12st/ElTo-OS/actions/runs/45278535782/artifacts/14869830776 . Later display output is inactive, so wake and launcher response still need testing.
+- Build #5 passes and test #3 reaches the Plasma desktop and ElTo Welcome at 90/180/300 seconds. Evidence: https://github.com/mo12st/ElTo-OS/actions/runs/45278535782/artifacts/14869830776 . Test #5 now verifies Meta opens the launcher at 180 seconds and Escape dismisses it. Later idle output wakes to lock/unlock UI. Evidence: https://github.com/mo12st/ElTo-OS/actions/runs/45287148405/artifacts/14874095189 . App launch, custom themes, installation and hardware remain separate unverified gates.
 - Gate: checksum passes, inspect actual screenshots, reach and interact with Plasma. Keep the original failure evidence.
 
 ## M1. Maintainable source and release evidence
