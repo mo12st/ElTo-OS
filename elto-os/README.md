@@ -1,6 +1,6 @@
 <div align="center">
 
-# ElTo OS
+<img src="branding/v2/banner.png" alt="ElTo OS - mint snail identity on charcoal" width="100%">
 
 ### Slow shell, fast system.
 
@@ -10,9 +10,31 @@ A personal Arch Linux + KDE Plasma remix with a mint-snail identity and Arabic-f
 
 </div>
 
-![ElTo visual identity: mint snail, charcoal and turquoise colors, light and dark wallpaper concepts](https://github.com/user-attachments/assets/b800f1d4-f09a-4a9e-8094-ac09ef27b6c5)
+## Visual identity
 
-*Branding board from the source project. This is artwork and wallpaper preview, not a screenshot of a running desktop.*
+Quietly Different: calm, minimal, technical without cyberpunk cliches, personal without being childish. The mark is a geometric spiral-shell snail that stays readable at 16 px; a friendly snail mascot appears in welcome and notification surfaces. The palette is Shell Black `#0C1110`, Deep Charcoal `#151B1A` and Mist White `#E3ECE8`, with ElTo Mint `#73DCC0`, Soft Turquoise `#42BDAF` and Pistachio `#B6D69A` accents. Typography is Noto Sans with Noto Sans Arabic for Arabic-first text.
+
+> Everything in this section is design mockup and concept art. It shows the intended look, not a running desktop. Real boot evidence is linked under **Project status** and is kept separate from artwork.
+
+![Brand board: logo sizes, palette, typography, mascot and desktop modes](branding/v2/brandboard.png)
+
+Two desktop modes are planned: **Classic** (light, familiar panel layout) and **ElTo Flow** (dark glass, minimal bar and dock).
+
+| Classic (light) concept | ElTo Flow (glass) concept |
+| :---: | :---: |
+| ![Classic light desktop concept art with welcome app](branding/v2/mockup-desktop-classic.png) | ![ElTo Flow dark glass desktop concept art](branding/v2/mockup-desktop-flow.png) |
+
+| Lock screen concept |
+| :---: |
+| ![Lock screen concept art: glass sign-in card over the shell wallpaper](branding/v2/mockup-lockscreen.png) |
+
+Four wallpapers ship with the identity:
+
+| The Shell | Flow |
+| :---: | :---: |
+| ![The Shell wallpaper: thin spiral shell lines on charcoal](branding/v2/wallpaper-shell.png) | ![Flow wallpaper: soft mint waves on charcoal](branding/v2/wallpaper-flow.png) |
+| **Structure** | **Silence** |
+| ![Structure wallpaper: geometric grid in mint and pistachio](branding/v2/wallpaper-structure.png) | ![Silence wallpaper: faint spiral on mist white](branding/v2/wallpaper-silence.png) |
 
 ## Project status
 
@@ -61,11 +83,7 @@ The selected applications include Firefox, Dolphin, Konsole, Kate, Ark, Okular, 
 
 Artifacts expire after **3 days**. They are development outputs, not permanent release downloads. `SHA256SUMS` verifies the ISO inside the archive; the GitHub artifact ZIP has a different digest.
 
-The manual workflow uses an isolated privileged Arch container on an Ubuntu runner. It restores the source, applies a documented CI compatibility patch to add the missing live-image initramfs hooks package and drop the obsolete kms hook, initializes the Arch keyring, installs current build tools, validates the source, and runs `mkarchiso`. It uploads the ISO, checksums and build-tool package versions, with a separate build log when available. It does not install the OS on the host.
-
-### VM test boundary
-
-The separate manual UEFI test downloads an explicitly selected build artifact (test #2 uses build #4) and checks its ISO checksum before boot. It uses QEMU with OVMF, 4 GB RAM, two virtual CPUs and **no hard disk attached**. Six screenshots are captured over eleven minutes, with logs in the evidence artifact. The job has a 25-minute upper bound. A successful job only means the test procedure finished; the images must show the live Plasma desktop before the boot gate passes.
+The manual workflow uses an isolated privileged Arch container on an Ubuntu runner. It restores the source, applies a documented CI compatibility patch to add the missing live-image initramfs hooks package and drop the obsolete kms hook, initializes the Arch keyring, installs current build tools, validates the source, and runs `mkarchiso`. It uploads the ISO and build logs as artifacts.
 
 ## Source map
 
@@ -128,10 +146,6 @@ The six discussed feature areas are approved for development, not implemented fe
 Before enabling update writes, detect the actual root filesystem and Snapper configuration, verify free space, prevent concurrent package transactions, and distinguish live sessions from installed systems. A snapshot must include a boot-compatible kernel/modules state; data such as home directories must not be silently reverted. Never automatically erase or prune the last known-good snapshot. A failed update must preserve logs and a recovery route, not trigger a reboot loop.
 
 VM acceptance must cover snapshot failure, low disk space, interrupted update, failed service, broken kernel boot, successful recovery and the normal healthy path. Encryption, bootloader and subvolume layouts need their own coverage. No automatic rollback or host disk changes are enabled in this preview.
-
-### Design discussion
-
-A ChatGPT consultation suggested Arabic/RTL, safe native updates, tested recovery, a reliable installer, consistent branding/welcome, and lightweight diagnostics. Those suggestions informed the proposal list, not the implementation status. Claude consultation was attempted but sign-in was blocked by an unrendered verification challenge, so no Claude recommendation is attributed here. AI advice is not a test result or an upstream guarantee.
 
 ## Contributing to this private preview
 
