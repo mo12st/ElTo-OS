@@ -111,13 +111,20 @@ The six discussed feature areas are approved for development, not implemented fe
 | :--- | :--- | :--- |
 | P0 | Arabic-first onboarding | Arabic/English switching, punctuation, fonts and RTL pass a written test checklist. |
 | P0 | Safe update dashboard | Uses supported full-system Arch updates, shows changes before approval, no unattended AUR actions or surprise reboot. |
-| P0 | Understandable recovery | Lists real snapshots, explains limits, demonstrates recovery in a disposable VM, never calls same-disk snapshots backups. |
+| P0 | Pre-update snapshots and recovery | Planned: create a verified Snapper pre-snapshot before full-system updates on a supported Btrfs layout. Block the update if the snapshot fails. Test recovery in a disposable VM. Same-disk snapshots are not backups. |
+| Research | Health checks and automatic rollback | Not implemented. Define boot/service health signals, a known-good boot entry and an explicit opt-in policy. Start with manual recovery; automatic rollback stays disabled until failure-injection VM tests prove it safe. User complaints cannot reliably detect machine health. |
 | P0 | Tested installation path | Explicit disk choices, clear confirmation, successful clean install and installed-system reboot. |
 | P1 | Finished Welcome app | Bilingual help, setup links and honest status with no dead controls. |
 | P1 | Read-only diagnostics | Shows actual kernel, filesystem and service state; works offline; no telemetry by default. |
 | P1 | Maintainable artwork package | Consistent light/dark identity without replacing upstream application identities. |
 | P1 | Clean mint-snail boot splash | Plymouth artwork and a quiet normal boot, with diagnostic fallback. Boot speed is currently unmeasured; no delays may be hidden as optimization. |
 | Maintenance | Normal source tree and build metadata | Directly editable files, documented changes and captured versions; do not claim reproducible builds without proof. |
+
+### Recovery safety design
+
+Before enabling update writes, detect the actual root filesystem and Snapper configuration, verify free space, prevent concurrent package transactions, and distinguish live sessions from installed systems. A snapshot must include a boot-compatible kernel/modules state; data such as home directories must not be silently reverted. Never automatically erase or prune the last known-good snapshot. A failed update must preserve logs and a recovery route, not trigger a reboot loop.
+
+VM acceptance must cover snapshot failure, low disk space, interrupted update, failed service, broken kernel boot, successful recovery and the normal healthy path. Encryption, bootloader and subvolume layouts need their own coverage. No automatic rollback or host disk changes are enabled in this preview.
 
 ### Design discussion
 
