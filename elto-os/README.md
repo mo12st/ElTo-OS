@@ -1,38 +1,130 @@
+<div align="center">
+
 # ElTo OS
 
-Personal Arch Linux + KDE Plasma prototype. Private development repository.
+### Arch roots. Plasma desktop. A calmer shell.
 
-## Source layout
+A personal Arch Linux + KDE Plasma remix with a mint-snail identity and Arabic-first goals.
 
-The complete 0.1 source drop is preserved in `source-parts/part0.b64` through
-`part4.b64`. These are one compressed, content-addressed archive, split for
-reliable import. The workflow restores all 164 file entries under
-`source/ElTo-OS/` and verifies each unique file's SHA256 before building.
-The source archive includes its original documentation and license notices.
+**Private development preview · ISO build passed · Not a stable release**
 
-This storage layout is temporary. A future ordinary Git checkout can expand
-the source into directly editable files without changing its contents.
+</div>
 
-## Build
+![ElTo visual identity: mint snail, charcoal and turquoise colors, light and dark wallpaper concepts](https://github.com/user-attachments/assets/b800f1d4-f09a-4a9e-8094-ac09ef27b6c5)
 
-Open Actions, choose **Build ElTo OS ISO**, then **Run workflow** on `main`.
-The workflow uses an isolated, privileged Arch Linux container on a standard
-Ubuntu runner. It runs 37 source tests, checks package names against current
-Arch repository metadata, and runs `mkarchiso` through `scripts/build.sh`.
+*Branding board from the source project. This is artwork and wallpaper preview, not a screenshot of a running desktop.*
 
-A successful run uploads an `elto-os-iso-*` artifact with the ISO, SHA256SUMS,
-and build-tool package versions. Artifacts expire after 3 days. Build logs
-are uploaded separately where available. A running workflow is not proof
-that an ISO exists. Inspect the final result and artifact list.
+## Project status
 
-## Safety and status
+| Area | Current evidence |
+| :--- | :--- |
+| ISO build | [Build #3 passed](https://github.com/mo12st/ElTo-OS/actions/runs/45234707509). An ISO artifact was produced. |
+| Source checks | 37 source tests, source validation, and official-repository package-name checks passed in that build. |
+| UEFI live boot | [Bounded QEMU/OVMF test](https://github.com/mo12st/ElTo-OS/actions/runs/45246707362) launched. **Failed to reach Plasma.** UEFI/GRUB starts, then initramfs drops to an emergency shell because the real root cannot be mounted. A fix is in progress. |
+| Physical hardware | Not tested. Graphics, Wi-Fi, Bluetooth, suspend and sound are not certified. |
+| Installation | Calamares configuration skeleton only. Calamares is **not included in this first ISO**. No installation has been verified. |
+| Recovery | Btrfs/Snapper/GRUB recovery design only. Bootable rollback is not implemented or verified. |
+| ElTo apps | Welcome, Updater and Control Center are PyQt6 scaffolds, not finished system-management tools. |
 
-This is a source prototype, not a stable distribution. No ISO has been
-boot-tested in a virtual machine or on hardware. A green build alone does
-not validate boot, graphics, networking, installation, or recovery.
-Calamares and the ElTo apps are scaffolds. Automatic rollback is not enabled.
-Do not install this on a disk containing data you need.
+> Use a disposable virtual machine first. Do not use this preview to replace a working system or put important files at risk. A green build is not a working-desktop, installer, or recovery guarantee.
 
-Only manual workflow dispatch is enabled. No billing settings are changed
-by the workflow. Keep GitHub's Actions spending budget at zero if you do
-not want paid usage.
+![Actual VM boot failure after eleven minutes, initramfs emergency shell](https://github.com/user-attachments/assets/4142133f-8a51-40a6-8e63-86197e5010a7)
+
+*Actual QEMU capture from test #1. The job succeeded as an evidence capture, but the OS boot failed. This is not a desktop success.*
+
+## What is in the source
+
+The goal is a small, understandable layer over Arch, not a new package manager or a heavily patched desktop.
+
+| Component | Purpose | Boundary |
+| :--- | :--- | :--- |
+| Archiso profile | Builds the live x86_64 image from upstream Arch packages. | Rolling repositories can change future builds. |
+| KDE Plasma configuration | Supplies desktop, keyboard and appearance defaults. | Runtime behavior still needs VM and hardware testing. |
+| ElTo artwork | Original snail mascot, light/dark wallpapers, colors, SDDM and GRUB theme assets. | Mockups must not be presented as boot evidence. |
+| Package groups | Organizes desktop, fonts, networking, audio, apps, graphics and other selected software. | Inclusion does not mean every application was runtime-tested. |
+| Arabic setup | Includes Arabic Firefox localization, Noto fonts and keyboard configuration. | Arabic typing, mixed-direction text and RTL layouts need end-to-end acceptance tests. |
+| Networking and audio | Includes NetworkManager, iwd, BlueZ, PipeWire and WirePlumber packages. | Device support depends on real hardware and firmware. |
+| ElTo Welcome | First-run entry point and links to setup/help. | Scaffold with explicit placeholders. |
+| ElTo Updater | Planned clear interface around supported system updates. | No finished update engine or safe-rollback claim. |
+| ElTo Control Center | Planned common settings and system information entry point. | Scaffold, not a replacement for KDE System Settings. |
+
+The selected applications include Firefox, Dolphin, Konsole, Kate, Ark, Okular, Gwenview, Spectacle, KDE Connect, btop and fastfetch. The source keeps the full chosen package set rather than cutting features merely to fit the build runner.
+
+## Build and download
+
+1. Open **Actions**, select **Build ElTo OS ISO**, and choose **Run workflow** on `main`.
+2. Wait for the run to finish. Check the final conclusion and artifact list.
+3. Download the `elto-os-iso-*` artifact while signed in with repository access.
+4. Extract it, then verify the ISO with `sha256sum -c SHA256SUMS` from the extracted directory.
+
+[Successful build #3](https://github.com/mo12st/ElTo-OS/actions/runs/45234707509) · [ISO artifact](https://github.com/mo12st/ElTo-OS/actions/runs/45234707509/artifacts/14850422097) · [Build log artifact](https://github.com/mo12st/ElTo-OS/actions/runs/45234707509/artifacts/14850452105)
+
+Artifacts expire after **3 days**. They are development outputs, not permanent release downloads. `SHA256SUMS` verifies the ISO inside the archive; the GitHub artifact ZIP has a different digest.
+
+The manual workflow uses an isolated privileged Arch container on an Ubuntu runner. It restores the source, applies a documented CI compatibility patch to add the missing live-image initramfs hooks package and drop the obsolete kms hook, initializes the Arch keyring, installs current build tools, validates the source, and runs `mkarchiso`. It uploads the ISO, checksums and build-tool package versions, with a separate build log when available. It does not install the OS on the host.
+
+### VM test boundary
+
+The separate manual UEFI test downloads the exact build #3 artifact and checks its ISO checksum before boot. It uses QEMU with OVMF, 4 GB RAM, two virtual CPUs and **no hard disk attached**. Six screenshots are captured over eleven minutes, with logs in the evidence artifact. The job has a 25-minute upper bound. A successful job only means the test procedure finished; the images must show the live Plasma desktop before the boot gate passes.
+
+## Source map
+
+The original 0.1 source is preserved in five files, `source-parts/part0.b64` through `part4.b64`. Together they form one compressed, content-addressed archive. The workflow restores **164 file entries** under `source/ElTo-OS/`, validates paths and SHA256 digests, and preserves executable permissions. This temporary import format keeps the complete source; expanding it into ordinary editable Git files is an upcoming maintenance task.
+
+After restoration:
+
+```text
+ElTo-OS/
+├── archiso/                 Live image profile
+├── branding/                Logos, mascot and fastfetch assets
+├── wallpapers/              Light and dark wallpapers
+├── previews/                Artwork boards and theme mockups
+├── configs/                 Desktop and live-session configuration
+├── packages/                Curated package groups
+├── scripts/                 Build, asset sync and source checks
+├── elto-welcome/            Welcome scaffold
+├── elto-updater/            Updater scaffold
+├── elto-control-center/     Control Center scaffold
+├── installer/               Installer evaluation/config skeleton
+├── recovery/                Recovery design notes
+└── documentation/           Design, test plan and roadmap
+```
+
+The original documentation and license notices remain in the archive. Review the component notices before redistribution; this private preview is not a licensing audit.
+
+## Roadmap for review
+
+The six discussed feature areas are approved for development, not implemented features. Changes that affect disks, updates or recovery need separate review and disposable-VM tests.
+
+### Release gates
+
+- [x] Produce an ISO and checksum through CI.
+- [ ] Inspect UEFI boot evidence and reach an interactive Plasma desktop.
+- [ ] Test Arabic and English input, fonts, RTL and mixed-direction text.
+- [ ] Test a real installer in a disposable VM, then boot with the ISO removed.
+- [ ] Test full-system updates, interruption handling and documented recovery.
+- [ ] Review known issues, licenses and hardware coverage before a release candidate.
+
+### Proposed features
+
+| Priority | Proposal | Acceptance target |
+| :--- | :--- | :--- |
+| P0 | Arabic-first onboarding | Arabic/English switching, punctuation, fonts and RTL pass a written test checklist. |
+| P0 | Safe update dashboard | Uses supported full-system Arch updates, shows changes before approval, no unattended AUR actions or surprise reboot. |
+| P0 | Understandable recovery | Lists real snapshots, explains limits, demonstrates recovery in a disposable VM, never calls same-disk snapshots backups. |
+| P0 | Tested installation path | Explicit disk choices, clear confirmation, successful clean install and installed-system reboot. |
+| P1 | Finished Welcome app | Bilingual help, setup links and honest status with no dead controls. |
+| P1 | Read-only diagnostics | Shows actual kernel, filesystem and service state; works offline; no telemetry by default. |
+| P1 | Maintainable artwork package | Consistent light/dark identity without replacing upstream application identities. |
+| P1 | Clean mint-snail boot splash | Plymouth artwork and a quiet normal boot, with diagnostic fallback. Boot speed is currently unmeasured; no delays may be hidden as optimization. |
+| Maintenance | Normal source tree and build metadata | Directly editable files, documented changes and captured versions; do not claim reproducible builds without proof. |
+
+### Design discussion
+
+A ChatGPT consultation suggested Arabic/RTL, safe native updates, tested recovery, a reliable installer, consistent branding/welcome, and lightweight diagnostics. Those suggestions informed the proposal list, not the implementation status. Claude consultation was attempted but sign-in was blocked by an unrendered verification challenge, so no Claude recommendation is attributed here. AI advice is not a test result or an upstream guarantee.
+
+## Contributing to this private preview
+
+Keep changes small and explain their effect. Separate artwork, package selection, defaults and privileged actions. Add a test for behavior changes. Do not introduce automatic disk erasure, silent rollback, partial upgrades, or hidden telemetry. Record what was actually tested and what remains unknown.
+
+Only manual workflow dispatch is enabled. Workflows do not change billing settings. Keep the Actions spending budget at zero to prevent paid overage. The repository remains private.
