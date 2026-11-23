@@ -5,11 +5,11 @@ on:
       iso_run_id:
         description: Successful ISO build run ID
         required: true
-        default: '45250346996'
+        default: '45268957932'
       iso_artifact:
         description: Exact ISO artifact name from that run
         required: true
-        default: elto-os-iso-4
+        default: elto-os-iso-5
 permissions:
   contents: read
   actions: read
@@ -73,6 +73,19 @@ jobs:
               time.sleep(max(0,start+when-time.monotonic()))
               result=command('screendump',{'filename':str(pathlib.Path('evidence/boot-%03d.ppm'%when).resolve())})
               print(when,result,flush=True)
+          # Wake the idle display, then exercise only reversible desktop controls.
+          command('input-send-event',{'events':[{'type':'rel','data':{'axis':'x','value':20}}]})
+          time.sleep(3)
+          command('send-key',{'keys':[{'type':'qcode','data':'shift'}]})
+          time.sleep(5)
+          command('screendump',{'filename':str(pathlib.Path('evidence/wake-668.ppm').resolve())})
+          # Meta opens the application launcher, no install or disk action.
+          command('send-key',{'keys':[{'type':'qcode','data':'meta_l'}]})
+          time.sleep(3)
+          command('screendump',{'filename':str(pathlib.Path('evidence/launcher-671.ppm').resolve())})
+          command('send-key',{'keys':[{'type':'qcode','data':'esc'}]})
+          time.sleep(2)
+          command('screendump',{'filename':str(pathlib.Path('evidence/desktop-673.ppm').resolve())})
           command('quit')
           PY
           sudo chown -R "$(id -u):$(id -g)" evidence
