@@ -7,7 +7,8 @@ BlurStrength=4
 NoiseStrength=0
 
 [NightColor]
-Active=true
+# Opt in through KDE settings. Do not tint the approved palette on first boot.
+Active=false
 Mode=Times
 NightTemperature=4500
 

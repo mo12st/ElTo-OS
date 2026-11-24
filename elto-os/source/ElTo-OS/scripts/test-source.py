@@ -97,6 +97,8 @@ ascii_logo = read("branding/fastfetch/elto-ascii.txt")
 slots = set(re.findall(r"\$(\d)", ascii_logo))
 check("fastfetch slots <=3", slots <= {"1", "2", "3"})
 
+check("Night Color opt-in", "Active=false" in read("configs/kwinrc").split("[NightColor]", 1)[1].split("[", 1)[0])
+
 if failures:
     print(f"{passed} passed, {len(failures)} FAILED:")
     for f in failures:
