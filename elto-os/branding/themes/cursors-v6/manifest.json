@@ -1,0 +1,93 @@
+{
+  "format": "Linux Xcursor",
+  "static": true,
+  "sizes": [
+    24,
+    32,
+    48,
+    64
+  ],
+  "roles": [
+    "default",
+    "pointer",
+    "text",
+    "crosshair",
+    "move",
+    "ew-resize",
+    "ns-resize",
+    "nwse-resize",
+    "nesw-resize",
+    "wait",
+    "progress",
+    "not-allowed",
+    "help",
+    "grab",
+    "grabbing"
+  ],
+  "themes": [
+    {
+      "id": "classic",
+      "folder": "themes/ElTo-classic",
+      "design": "Quiet green / slender",
+      "roles": 15,
+      "aliases": 39
+    },
+    {
+      "id": "flow",
+      "folder": "themes/ElTo-flow",
+      "design": "Soft mint / rounded",
+      "roles": 15,
+      "aliases": 39
+    },
+    {
+      "id": "retro95",
+      "folder": "themes/ElTo-retro95",
+      "design": "Pixel lavender / stepped",
+      "roles": 15,
+      "aliases": 39
+    },
+    {
+      "id": "faithful",
+      "folder": "themes/ElTo-faithful",
+      "design": "Utility white / hard edge",
+      "roles": 15,
+      "aliases": 39
+    },
+    {
+      "id": "aero",
+      "folder": "themes/ElTo-aero",
+      "design": "Glass cyan / double rim",
+      "roles": 15,
+      "aliases": 39
+    },
+    {
+      "id": "pearl",
+      "folder": "themes/ElTo-pearl",
+      "design": "Pearl / bubble details",
+      "roles": 15,
+      "aliases": 39
+    },
+    {
+      "id": "y2k",
+      "folder": "themes/ElTo-y2k",
+      "design": "Chrome / angular",
+      "roles": 15,
+      "aliases": 39
+    },
+    {
+      "id": "mono",
+      "folder": "themes/ElTo-mono",
+      "design": "Editorial black / strong",
+      "roles": 15,
+      "aliases": 39
+    },
+    {
+      "id": "unix",
+      "folder": "themes/ElTo-unix",
+      "design": "Terminal / bracket forms",
+      "roles": 15,
+      "aliases": 39
+    }
+  ],
+  "runtime_tested": false
+}

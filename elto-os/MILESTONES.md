@@ -74,7 +74,7 @@ Status: private development preview. No public release or spending is authorized
 
 ## M6. Installation and platform hardening
 
-- Graphical ISO installer requested: simple, light and polished, with several approved ElTo appearance choices. Evaluate Calamares as the current candidate, not a confirmed shipped choice. Implement after core OS foundations and before/alongside full theme work.
+- Graphical ISO installer requested: simple, light and polished, with several approved ElTo appearance choices. Calamares is the user-confirmed installer choice (2026-11-24); it is not yet shipped or tested. Implement after core OS foundations and before/alongside full theme work.
 - Calamares remains a configuration skeleton, not shipped in the first ISO. Keep appearance selection separate from partition/destructive confirmations. Theme choice must never hide disk, encryption or data-loss warnings.
 - Test explicit partition selection, clear destructive confirmation, successful install, boot after ISO removal and removal of live-only privileges/autologin.
 - Secure Boot, full-disk encryption, hardware-specific driver changes and broader hardware support stay planned until their own test coverage exists.
