@@ -15,7 +15,9 @@ The original source-drop test list below is historical, not the current runtime 
   Optional bundles remain off; Install remains disabled.
 - Pinned native Calamares 3.4.3 compiled with welcome/summary only. Initial VM
   startup checks exposed dependency, branding lookup and descriptor gaps.
-  Corrections are in source. A successful application render is not yet claimed.
+  Corrections passed native welcome-window rendering in both appearances in
+  UEFI VM run45332632233. Summary/navigation was not exercised. These native
+  windows do not match the separate Qt prototype exactly; no install claim.
 - No target hard disk was attached. No installation, partitioning, bootloader
   setup, theme Apply/Restore, nine-world switching, RTL or hardware validation
   has been performed. Control Center is still a settings-launcher scaffold.
