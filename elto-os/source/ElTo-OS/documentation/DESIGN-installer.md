@@ -1,8 +1,10 @@
 # ElTo installer evaluation (spec section 12)
 
-Status: DESIGN + config skeleton in `installer/calamares/`. NOT tested:
-no Arch host exists in the build environment, and Calamares cannot even
-be launched here.
+Status: native3.4.3 welcome rendering verified in a disposable UEFI VM,
+light/dark, using a separate visual-only build. No target disk or installation
+was tested. The illustrated Qt prototype is a separate program. New install
+drafts live in installer/calamares/vm-install with execution absent and a
+separate partition/unpack/bootloader review ledger. See REVIEW.md there.
 
 ## Options considered
 

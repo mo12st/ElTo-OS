@@ -8,11 +8,11 @@ test -z "$(lsblk -dn -o TYPE | grep '^disk$' || true)"
 # This changes no settings: navigation/read-only counters only, no child tool clicks.
 python /usr/lib/elto/elto-control-center/elto_control_center.py > /tmp/control.log 2>&1 &
 app_pid=$!
-sleep 40
+sleep 25
 kill "$app_pid" || true
 python /usr/lib/elto/elto-monitor/elto_monitor.py > /tmp/monitor.log 2>&1 &
 app_pid=$!
-sleep 40
+sleep 25
 kill "$app_pid" || true
 cat /tmp/control.log /tmp/monitor.log | sudo tee /dev/ttyS0
 sudo pacman-key --init

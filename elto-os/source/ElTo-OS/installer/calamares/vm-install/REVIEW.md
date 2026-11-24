@@ -62,3 +62,13 @@ as if it could perform an install. No public release or spending allowed.
 
 Upstream source: https://codeberg.org/Calamares/calamares/releases/
 Pinned version: 3.4.3, SHA256 recorded in build-test/build-upstream.sh.
+
+## Added guard and build preparation
+
+The read-only guard rejects non-QEMU, non-live, non-UEFI, wrong serial/name/size,
+multiple disks, mounted children and any existing partition. Nine pure tests
+pass; running it locally refuses the environment. It is not yet wired to a
+launcher and has not passed inside a VM with a disposable disk. Target cleanup
+is a dry-run plan only. The separate build-vm-installer.sh uses a narrow module
+allowlist, enables Python/KPMCore requirements and disables unsafe partition
+flags. It has shell-syntax validation only, not a completed native build.
