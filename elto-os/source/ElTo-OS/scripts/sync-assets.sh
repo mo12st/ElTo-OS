@@ -28,6 +28,10 @@ mkdir -p "$A/usr/share/plasma/look-and-feel/"
 rm -rf "$A/usr/share/plasma/look-and-feel/org.elto.desktop"
 cp -r "$ROOT/plasma/look-and-feel/org.elto.desktop" "$A/usr/share/plasma/look-and-feel/"
 
+mkdir -p "$A/usr/share/plasma/desktoptheme/"
+rm -rf "$A/usr/share/plasma/desktoptheme/org.elto.classic"
+cp -r "$ROOT/plasma/desktoptheme/org.elto.classic" "$A/usr/share/plasma/desktoptheme/"
+
 install -Dm644 "$ROOT/themes/konsole/ElToDark.colorscheme" "$A/usr/share/konsole/ElToDark.colorscheme"
 install -Dm644 "$ROOT/themes/konsole/ElTo.profile"         "$A/usr/share/konsole/ElTo.profile"
 

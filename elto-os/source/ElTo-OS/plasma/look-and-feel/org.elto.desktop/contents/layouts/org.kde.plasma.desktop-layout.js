@@ -2,11 +2,11 @@
 // Runs once at first login for new users.
 var panel = new Panel();
 panel.location = "bottom";
-panel.height = 44;
+panel.height = 52;
 panel.hiding = "none";
 panel.alignment = "center";
 panel.lengthMode = "custom";
-panel.length = Math.round(screenGeometry(0).width * 0.8);
+panel.length = Math.round(screenGeometry(0).width * 0.62);
 
 // Workspace and status live on the separate top bar.
 
@@ -24,7 +24,7 @@ panel.floating = true;
 
 var top = new Panel();
 top.location = "top";
-top.height = 36;
+top.height = 38;
 top.hiding = "none";
 top.lengthMode = "fill";
 top.floating = true;

@@ -13,7 +13,7 @@ library=org.kde.breeze
 theme=Breeze
 
 [plasmarc][Theme]
-name=default
+name=org.elto.classic
 
 [kwinrc][Plugins]
 blurEnabled=true

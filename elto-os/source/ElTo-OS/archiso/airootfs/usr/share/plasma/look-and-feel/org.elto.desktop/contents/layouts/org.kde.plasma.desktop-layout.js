@@ -1,16 +1,12 @@
-// ElTo default panel: bottom bar, centered tasks, mint-on-charcoal identity.
+// ElTo default panel: bottom bar, centered tasks, Classic mint identity.
 // Runs once at first login for new users.
 var panel = new Panel();
 panel.location = "bottom";
-panel.height = 44;
+panel.height = 52;
 panel.hiding = "none";
 panel.alignment = "center";
-panel.lengthMode = "fill";
-
-var launcher = panel.addWidget("org.kde.plasma.kickoff");
-launcher.currentConfigGroup = ["General"];
-launcher.writeConfig("icon", "elto");
-launcher.writeConfig("systemFavorites", "suspend,hibernate,reboot,shutdown");
+panel.lengthMode = "custom";
+panel.length = Math.round(screenGeometry(0).width * 0.62);
 
 // Workspace and status live on the separate top bar.
 
@@ -24,11 +20,23 @@ tasks.writeConfig("launchers", [
     "applications:org.elto.ControlCenter.desktop"
 ]);
 
+panel.floating = true;
+
 var top = new Panel();
 top.location = "top";
-top.height = 36;
+top.height = 38;
 top.hiding = "none";
 top.lengthMode = "fill";
+top.floating = true;
+var home = top.addWidget("org.kde.plasma.kickoff");
+home.currentConfigGroup = ["General"];
+home.writeConfig("icon", "elto");
+top.addWidget("org.elto.classicbadge");
+home.globalShortcut = "Alt+F1";
+home.writeConfig("systemFavorites", "suspend,hibernate,reboot,shutdown");
+var places = top.addWidget("org.kde.plasma.icon");
+places.currentConfigGroup = ["General"];
+places.writeConfig("url", "applications:org.kde.dolphin.desktop");
 top.addWidget("org.kde.plasma.pager");
 top.addWidget("org.kde.plasma.panelspacer");
 
