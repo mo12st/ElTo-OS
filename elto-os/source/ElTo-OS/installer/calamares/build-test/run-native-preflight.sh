@@ -1,22 +1,24 @@
 #!/usr/bin/env bash
-# VM-only, read/show phase. No execution phase in this configuration.
+# VM-only read/show phase. No execution phase in this configuration.
 set -euxo pipefail
+exec > >(tee /tmp/native-preflight-session.log | sudo tee /dev/ttyS0) 2>&1
 python /mnt/vm-install/guard.py
 sudo pacman-key --init
 sudo pacman-key --populate archlinux
 sudo pacman -Sy --noconfirm yaml-cpp kpmcore
 sudo tar -C / -xzf /mnt/calamares-vm-installer-UNTESTED.tar.gz
 sudo ldconfig
+sudo cp -r /mnt/branding/elto /usr/share/calamares/branding/
 cp -r /mnt/vm-install /tmp/elto-native-preflight
 cp -r /mnt/branding /tmp/elto-native-preflight/branding
-# Fail closed if an execution phase has accidentally been introduced.
+# Parse YAML rather than trusting indentation or a text search.
 python - <<'CHECK'
-import pathlib
-s=pathlib.Path('/tmp/elto-native-preflight/settings.conf').read_text()
-assert '  - exec:' not in s
+import pathlib, yaml
+config = yaml.safe_load(pathlib.Path('/tmp/elto-native-preflight/settings.conf').read_text())
+assert config['sequence'] == [{'show': ['welcome', 'locale', 'keyboard', 'partition', 'users', 'summary']}]
+assert config['prompt-install'] is True
 CHECK
-sudo -E calamares -c /tmp/elto-native-preflight -D6 > /tmp/native-preflight.log 2>&1 &
-pid=$!
-sleep 120
-kill "$pid" || true
-cat /tmp/native-preflight.log | sudo tee /dev/ttyS0
+status=0
+sudo -E env QT_QPA_PLATFORM=xcb timeout --signal=TERM 120 calamares -c /tmp/elto-native-preflight -D6 > /tmp/native-preflight.log 2>&1 || status=$?
+cat /tmp/native-preflight.log
+test "$status" -eq 124 -o "$status" -eq 0

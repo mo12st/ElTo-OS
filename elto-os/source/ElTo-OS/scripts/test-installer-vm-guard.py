@@ -21,6 +21,8 @@ class Tests(unittest.TestCase):
         return m.validate(**values)
     def test_expected_blank(self):
         self.assertEqual(self.check(), [])
+    def test_q35_identity(self):
+        self.assertEqual(self.check(product='Standard PC (Q35 + ICH9, 2009)'), [])
     def test_no_or_many_disks(self):
         self.assertTrue(self.check([]))
         self.assertTrue(self.check([self.d, copy.deepcopy(self.d)]))
