@@ -12,6 +12,8 @@ sudo ldconfig
 sudo cp -r /mnt/branding/elto /mnt/branding/elto-dark /usr/share/calamares/branding/
 cp -r /mnt/test-preview /tmp/elto-cala-light
 cp -r /mnt/test-preview /tmp/elto-cala-dark
+cp -r /mnt/branding /tmp/elto-cala-light/
+cp -r /mnt/branding /tmp/elto-cala-dark/
 sed -i 's/branding: elto$/branding: elto-dark/' /tmp/elto-cala-dark/settings.conf
 # Disable the existing ISO7 color tint for this live session only.
 kwriteconfig6 --file kwinrc --group NightColor --key Active false
