@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-"""ElTo Welcome - first-boot and live-session welcome app (Phase 4 scaffold).
-
-Status: PREVIEW. Runtime functionality needs VM validation.
-Optional-software buttons install real packages with pacman via pkexec and
-must be confirmed by the user; nothing runs automatically. Gaming setup,
-developer setup and snapshot configuration are placeholders tracked in
-documentation/DESIGN-apps.md. Every step can be skipped (spec section 8).
+"""Optional desktop field guide, distinct from the disk installer.
+Classic v10 UI. Tools are guarded by real installed paths. No background
+service, network request or autostart write occurs at launch. Optional
+package installs retain a separate confirmation and native authorization.
 """
 import os
 import platform
@@ -91,101 +88,188 @@ def set_theme(dark, parent):
         QMessageBox.warning(parent, TITLE, "Could not apply palette. Use KDE Colors.")
 
 
+def asset_dir():
+    from pathlib import Path
+    local = Path(__file__).resolve().parents[1] / 'assets'
+    return local if local.is_dir() else Path('/usr/share/elto/welcome')
+
+
+def login_enabled():
+    from pathlib import Path
+    override = Path.home() / '.config/autostart/elto-welcome.desktop'
+    if override.exists():
+        return 'Hidden=true' not in override.read_text()
+    return False
+
+
+def set_login_enabled(enabled):
+    from pathlib import Path
+    target = Path.home() / '.config/autostart/elto-welcome.desktop'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text('[Desktop Entry]\nType=Application\nName=ElTo Welcome\n'
+                      'Exec=python3 /usr/lib/elto/elto-welcome/elto_welcome.py\n'
+                      'Terminal=false\nHidden=' + ('false' if enabled else 'true') + '\n')
+
+
 def main():
-    from PyQt6.QtGui import QIcon, QPixmap
-    from PyQt6.QtWidgets import (QApplication, QCheckBox, QGroupBox, QHBoxLayout,
-                                 QLabel, QPushButton, QScrollArea, QTabWidget, QVBoxLayout,
-                                 QWidget)
+    import json
+    from pathlib import Path
+    from PyQt6.QtCore import Qt, QTimer
+    from PyQt6.QtGui import QFont, QFontDatabase, QPixmap, QColor
+    from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QFrame,
+        QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton,
+        QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
     app = QApplication(sys.argv)
-    app.setApplicationName("elto-welcome")
+    app.setApplicationName('elto-welcome')
+    assets = asset_dir()
+    for f in (assets / 'fonts').glob('*.ttf'):
+        QFontDatabase.addApplicationFont(str(f))
+    app.setFont(QFont('Source Sans 3', 13))
     win = QWidget()
-    win.setWindowTitle(TITLE)
-    icon = "/usr/share/icons/hicolor/256x256/apps/elto.png"
-    if os.path.exists(icon):
-        win.setWindowIcon(QIcon(icon))
-    root = QVBoxLayout(win)
+    win.setWindowTitle('Welcome to ElTo')
+    win.setMinimumSize(680, 540)
+    colors = json.loads((assets / 'tokens.json').read_text())
+    dark = '--dark' in sys.argv or (app.palette().window().color().lightness() < 128 and '--light' not in sys.argv)
+    c = colors['dark' if dark else 'light']
+    win.setStyleSheet(f'''
+        QWidget {{ color: {c['ink']}; }}
+        QWidget#home {{ background: {c['surface']}; }}
+        QScrollArea {{ border: none; background: {c['surface']}; }}
+        QLabel#muted {{ color: {c['muted']}; }}
+        QFrame#card {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 18px; }}
+        QFrame#footer {{ background: {c['pale']}; border-radius: 12px; }}
+        QLabel#badge {{ background: {c['mint']}; border-radius: 10px; padding: 7px; }}
+        QPushButton {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 9px; padding: 10px 18px; }}
+        QPushButton#primary {{ background: {c['deep']}; color: {c['on']}; border-color: {c['deep']}; }}
+        QPushButton:focus {{ border: 2px solid {c['gold']}; }}
+        QPushButton:disabled {{ color: {c['muted']}; background: {c['bg']}; }}
+    ''')
+    win.setObjectName('home')
+    outer = QVBoxLayout(win)
+    outer.setContentsMargins(0, 0, 0, 0)
+    scroll = QScrollArea(); scroll.setWidgetResizable(True)
+    content = QWidget(); content.setObjectName('home')
+    scroll.setWidget(content); outer.addWidget(scroll)
+    root = QVBoxLayout(content); root.setContentsMargins(38, 34, 38, 26); root.setSpacing(26)
 
-    header = QHBoxLayout()
-    logo = QLabel()
-    pix = QPixmap("/usr/share/pixmaps/elto-snail.png")
-    if not pix.isNull():
-        logo.setPixmap(pix.scaledToWidth(120))
-    header.addWidget(logo)
-    text = QLabel("<h2>Welcome to ElTo OS</h2><p>I'm El. ElTo... somewhere</p>")
-    header.addWidget(text)
-    header.addStretch(1)
-    root.addLayout(header)
+    def label(text, size=17, serif=False, muted=False):
+        w = QLabel(text); w.setWordWrap(True)
+        w.setFont(QFont('Lora' if serif else 'Source Sans 3', size))
+        if muted: w.setObjectName('muted')
+        return w
 
-    tabs = QTabWidget()
-    root.addWidget(tabs)
+    def show_info():
+        QMessageBox.information(win, 'This system', system_info())
 
-    info_tab = QWidget()
-    info_lay = QVBoxLayout(info_tab)
-    info_lay.addWidget(QLabel(system_info()))
-    info_lay.addStretch(1)
-    tabs.addTab(info_tab, "System information")
+    tools = {
+        'Themes & the atlas': [sys.executable, '/usr/lib/elto/elto-theme-manager/elto_theme_manager.py'],
+        'Open Control': [sys.executable, '/usr/lib/elto/elto-control-center/elto_control_center.py'],
+        'Monitor': [sys.executable, '/usr/lib/elto/elto-monitor/elto_monitor.py'],
+        'Files': ['dolphin'], 'Terminal': ['konsole'], 'System information': ['kinfocenter'],
+    }
+    def available(command):
+        if len(command)>1 and command[1].endswith('.py'):
+            return Path(command[1]).is_file()
+        return bool(shutil.which(command[0]))
 
-    theme_tab = QWidget()
-    theme_lay = QVBoxLayout(theme_tab)
-    theme_lay.addWidget(QLabel("Choose a starting look. You can change everything later in ElTo Control Center."))
-    dark_btn = QPushButton("ElTo Dark (fallback)")
-    dark_btn.clicked.connect(lambda: set_theme(True, win))
-    light_btn = QPushButton("ElTo Classic (default)")
-    light_btn.clicked.connect(lambda: set_theme(False, win))
-    theme_lay.addWidget(dark_btn)
-    theme_lay.addWidget(light_btn)
-    theme_lay.addStretch(1)
-    tabs.addTab(theme_tab, "Theme")
+    def launch(command):
+        if not available(command):
+            QMessageBox.information(win, TITLE, 'This tool is not installed. Nothing was launched.'); return
+        try: subprocess.Popen(command)
+        except OSError as e: QMessageBox.warning(win, TITLE, str(e))
 
-    soft_tab = QWidget()
-    soft_lay = QVBoxLayout(soft_tab)
-    soft_lay.addWidget(QLabel("Optional software. Nothing is installed unless you confirm."))
-    for label, packages, note in OPTIONAL_SOFTWARE + DEVELOPER_SOFTWARE:
-        box = QGroupBox(label)
-        lay = QVBoxLayout(box)
-        lay.addWidget(QLabel(note))
-        btn = QPushButton("Install")
-        btn.clicked.connect(lambda _=False, p=packages: run_install(p, win))
-        lay.addWidget(btn)
-        soft_lay.addWidget(box)
-    soft_lay.addStretch(1)
-    soft_scroll = QScrollArea()
-    soft_scroll.setWidgetResizable(True)
-    soft_scroll.setWidget(soft_tab)
-    tabs.addTab(soft_scroll, "Optional software")
+    def button(text, callback, primary=False):
+        b = QPushButton(text); b.setCursor(Qt.CursorShape.PointingHandCursor)
+        if primary: b.setObjectName('primary')
+        b.clicked.connect(callback); b.setMinimumHeight(44)
+        return b
 
-    setup_tab = QWidget()
-    setup_lay = QVBoxLayout(setup_tab)
-    setup_lay.addWidget(QLabel(
-        "Coming in Phase 4/5:\n"
-        "- Gaming setup (GameMode, MangoHud defaults)\n"
-        "- Snapshot configuration (Snapper on Btrfs; see documentation/DESIGN-snapshots.md)\n"
-        "- Update configuration (ElTo Update Manager)\n"
-        "- Laptop/desktop power tuning\n\n"
-        "These are intentionally not faked here."))
-    setup_lay.addStretch(1)
-    tabs.addTab(setup_tab, "Recommended setup")
+    def optional_software():
+        dialog = QDialog(win); dialog.setWindowTitle('Optional software')
+        lay = QVBoxLayout(dialog)
+        lay.addWidget(label('Nothing installs unless you confirm.', 18, True))
+        for title, packages, note in OPTIONAL_SOFTWARE + DEVELOPER_SOFTWARE:
+            b = button(title, lambda _=False, p=packages: run_install(p, dialog))
+            b.setToolTip(note); lay.addWidget(b)
+        lay.addWidget(button('Close', dialog.accept)); dialog.exec()
 
-    skip = QCheckBox("Do not show at next login")
-    root.addWidget(skip)
-    def remember_skip(checked):
-        marker = os.path.expanduser("~/.config/elto-welcome-done")
-        if checked:
-            os.makedirs(os.path.dirname(marker), exist_ok=True)
-            with open(marker, "w"):
-                pass
-        elif os.path.exists(marker):
-            os.remove(marker)
-    skip.toggled.connect(remember_skip)
+    def browse():
+        dialog = QDialog(win); dialog.setWindowTitle('Your desktop tools')
+        lay = QVBoxLayout(dialog)
+        lay.addWidget(label('A small, useful ElTo family.', 24, True))
+        lay.addWidget(label('Only tools installed on this system can be opened.', 14, muted=True))
+        for title, command in tools.items():
+            b = button(title, lambda _=False, cmd=command: launch(cmd))
+            b.setEnabled(available(command)); b.setToolTip('Open tool' if available(command) else 'Not installed on this system')
+            lay.addWidget(b)
+        lay.addWidget(button('This system', show_info))
+        lay.addWidget(button('Optional software', optional_software))
+        lay.addWidget(button('Close', dialog.accept)); dialog.resize(500, 540); dialog.exec()
 
-    if LIVE:
-        root.addWidget(QLabel("Live session: changes here are temporary. Install ElTo OS to keep them."))
+    hero = QHBoxLayout(); hero.setSpacing(28)
+    copy = QVBoxLayout(); copy.setSpacing(12)
+    copy.addWidget(label('YOUR DESKTOP FIELD GUIDE', 12, muted=True))
+    title = label('Somewhere to call your own.', 33, True); copy.addWidget(title)
+    copy.addWidget(label("I'm El. ElTo... somewhere", 20))
+    copy.addWidget(label('You are home. Take a look around, or get straight to work.', 18, muted=True))
+    actions = QHBoxLayout()
+    actions.addWidget(button('Explore my desktop', browse, True))
+    actions.addWidget(button('Close Welcome', win.close)); actions.addStretch()
+    copy.addSpacing(12); copy.addLayout(actions); copy.addStretch()
+    hero.addLayout(copy, 7)
+    art = QLabel(); art.setPixmap(QPixmap(str(assets / ('journal-dark.png' if dark else 'journal-light.png'))).scaledToWidth(360, Qt.TransformationMode.SmoothTransformation))
+    art.setAccessibleName('El in the orbital field journal'); art.setFixedWidth(360)
+    hero.addWidget(art, 3); root.addLayout(hero)
+    rule = QFrame(); rule.setFrameShape(QFrame.Shape.HLine); root.addWidget(rule)
+    heading = QHBoxLayout(); heading.addWidget(label('Make it feel like you.', 24, True)); heading.addStretch()
+    note = label('A guide, never a required checklist', 14, muted=True); note.setMinimumWidth(320); heading.addWidget(note); root.addLayout(heading)
+    grid = QGridLayout(); grid.setSpacing(20)
+    cards = []
+    specs = [('01', 'Find your world', 'Explore the available palette previews.', 'Themes & the atlas'),
+             ('02', 'Settle in', 'Display, sound and shortcuts.', 'Open Control'),
+             ('03', 'Meet your tools', 'A small, useful ElTo family.', 'Browse tools')]
+    for i, (number, name, description, action) in enumerate(specs):
+        card = QFrame(); card.setObjectName('card'); lay = QVBoxLayout(card); lay.setContentsMargins(22, 20, 22, 20); lay.setSpacing(13)
+        badge = label(number, 17); badge.setObjectName('badge'); badge.setFixedWidth(48); lay.addWidget(badge)
+        lay.addWidget(label(name, 23, True)); lay.addWidget(label(description, 17, muted=True)); lay.addStretch()
+        cmd = tools.get(action)
+        b = button(action + '  >', (lambda _=False, command=cmd: launch(command)) if cmd else browse)
+        if cmd:
+            b.setEnabled(available(cmd)); b.setToolTip('Open tool' if available(cmd) else 'Not installed on this system')
+        lay.addWidget(b); card.setMinimumHeight(228); grid.addWidget(card, 0, i); cards.append(card)
+    root.addLayout(grid)
+    footer = QFrame(); footer.setObjectName('footer'); foot = QHBoxLayout(footer); foot.setContentsMargins(18, 12, 18, 12)
+    footer_text = label('Start here whenever you like.', 16); footer_text.setMinimumWidth(330); foot.addWidget(footer_text); foot.addStretch()
+    check = QCheckBox('Show Welcome at login'); check.setChecked(login_enabled())
+    def save_login(checked):
+        try: set_login_enabled(checked)
+        except OSError:
+            check.blockSignals(True); check.setChecked(not checked); check.blockSignals(False)
+            QMessageBox.warning(win, TITLE, 'Could not save your login preference.')
+    check.toggled.connect(save_login); foot.addWidget(check); root.addWidget(footer)
+    if LIVE: root.addWidget(label('Live session: this is a desktop guide, not an installer. Preferences are temporary.', 12, muted=True))
+    root.addStretch()
 
-    win.resize(760, 560)
-    win.show()
+    def responsive():
+        compact = win.width() < 1120
+        art.setVisible(not compact)
+        title.setFont(QFont('Lora', 27 if compact else 33))
+        for card in cards: grid.removeWidget(card)
+        for i, card in enumerate(cards): grid.addWidget(card, i if compact else 0, 0 if compact else i)
+    win.resize(1480, 850); win.show(); responsive()
+    old_resize = win.resizeEvent
+    def resized(event):
+        old_resize(event); responsive()
+    win.resizeEvent = resized
+    if os.environ.get('ELTO_SCREENSHOT'):
+        def capture():
+            size = os.environ.get('ELTO_SCREENSHOT_SIZE', '1480x850').split('x')
+            win.resize(*map(int, size)); responsive()
+            QTimer.singleShot(150, lambda: (win.grab().save(os.environ['ELTO_SCREENSHOT']), app.quit()))
+        QTimer.singleShot(150, capture)
     sys.exit(app.exec())
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

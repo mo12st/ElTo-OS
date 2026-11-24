@@ -100,6 +100,10 @@ for variant in "$ROOT"/wallpapers/tagline-v9/*; do
 done
 install -Dm644 "$ROOT/branding/tagline-v9/branding.json" "$A/usr/share/elto/branding/tagline-v9.json"
 
+# Welcome journal artwork and fonts, separate from installer branding.
+mkdir -p "$A/usr/share/elto/welcome"
+cp -r "$ROOT/elto-welcome/assets/." "$A/usr/share/elto/welcome/"
+
 # Safe local installer journey preview only. Does not launch Calamares or write disks.
 preview="$A/usr/share/elto/installer-preview"
 mkdir -p "$preview"
