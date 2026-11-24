@@ -61,6 +61,13 @@ Status: private development preview. No public release or spending is authorized
 - Guest mode requires isolated temporary storage and VM-tested cleanup that cannot target existing user homes.
 - Harmless offline optional Easter Eggs are low priority. No data collection, surprise destructive actions or mandatory interruption.
 
+### ElTo Pulse and ElTo Control, explicit theme coverage
+
+- ElTo Pulse: user-defined notification bar/center, planned with no module shipped yet. Build on existing KDE notification infrastructure where possible, not a substitute system monitor or updater. Preserve notification actions, privacy, Do Not Disturb and accessibility. The separate performance monitor remains a distinct app requirement.
+- ElTo Control: current ElTo Control Center is a PyQt6 settings-launcher scaffold, not the finished app.
+- Both must adapt to all nine approved identities: Classic, Flow, Retro95, faithful95, Aero, Retro Aero, Y2K, Mono and Unix. Inherit supported theme tokens and preserve readable focus/error/security states. No fake controls or palette-only completion claim for custom layouts.
+- Gate for each app/theme: real VM screenshot plus functional navigation, keyboard, RTL/mixed text, HiDPI, contrast, reduce-motion and restore tests. All nine adaptations are currently unverified.
+
 ## M5. Safe updates and recovery
 
 - Full-system native pacman workflow, one package transaction at a time, clear changes and explicit approval.
