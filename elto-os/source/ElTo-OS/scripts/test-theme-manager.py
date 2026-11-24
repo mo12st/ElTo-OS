@@ -23,6 +23,16 @@ class PaletteTests(unittest.TestCase):
         self.env.stop(); self.tmp.cleanup()
     def test_read_current(self):
         self.assertEqual(m.current_scheme(self.config),'BreezeLight')
+    def test_xdg_default_without_user_file(self):
+        defaults=Path(self.tmp.name)/'defaults';defaults.mkdir()
+        (defaults/'kdeglobals').write_text('[General]\nColorScheme=ElToClassic\n')
+        self.config.unlink()
+        with patch.dict(os.environ, XDG_CONFIG_DIRS=str(defaults)), patch.object(m,'change'):
+            self.assertEqual(m.current_scheme(self.config),'ElToClassic')
+            m.apply('Dark fallback')
+        self.assertEqual(json.loads((self.state/'previous.json').read_text())['scheme'],'ElToClassic')
+        self.assertTrue((self.state/'kdeglobals.before').exists())
+
     def test_missing_current_blocks(self):
         self.config.write_text('')
         with patch.object(m,'change') as change:

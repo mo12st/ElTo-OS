@@ -1,0 +1,11 @@
+{
+  "KPlugin": {
+    "Id": "org.elto.classicbadge",
+    "Name": "ElTo Classic identity",
+    "Version": "0.1",
+    "License": "GPL-2.0-or-later",
+    "Description": "Classic desktop identity label"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -21,7 +21,8 @@ def paths():
 
 def current_scheme(config):
     parser = configparser.ConfigParser(interpolation=None, strict=False)
-    parser.read(config)
+    dirs=os.environ.get('XDG_CONFIG_DIRS','/etc/xdg').split(':')
+    parser.read([str(Path(d)/'kdeglobals') for d in reversed(dirs)] + [str(config)])
     return parser.get('General', 'ColorScheme', fallback='')
 
 
@@ -49,7 +50,10 @@ def apply(label):
     record = state / 'previous.json'
     if not record.exists():
         backup = state / 'kdeglobals.before'
-        shutil.copy2(config, backup)
+        if config.exists():
+            shutil.copy2(config, backup)
+        else:
+            backup.write_text('# User config absent; palette inherited through XDG defaults.\n')
         backup.chmod(0o600)
         record.write_text(json.dumps({'scheme': previous, 'saved_at': datetime.now(timezone.utc).isoformat()}))
         record.chmod(0o600)
@@ -68,12 +72,14 @@ def restore():
 
 def window():
     from PyQt6.QtCore import Qt
-    from PyQt6.QtGui import QFont,QFontDatabase,QPixmap
-    from PyQt6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,QFrame,QLabel,QPushButton,QComboBox,QMessageBox,QScrollArea,QDialog)
+    from PyQt6.QtGui import QFont,QIcon, QFontDatabase,QPixmap,QColor
+    from PyQt6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,QFrame,QLabel,QPushButton,QComboBox,QMessageBox,QScrollArea,QDialog,QGraphicsDropShadowEffect)
     assets=Path(__file__).resolve().parents[2]/'elto-welcome/assets'
     if not assets.exists():assets=Path('/usr/share/elto/welcome')
     for font in (assets/'fonts').glob('*.ttf'):QFontDatabase.addApplicationFont(str(font))
-    w=QWidget();w.setObjectName('Themes');w.setWindowTitle('ElTo Theme Center | palette preview')
+    w=QWidget();
+    w.setWindowIcon(QIcon.fromTheme("elto"))
+    w.setObjectName('Themes');w.setWindowTitle('ElTo Theme Center | palette preview')
     dark='--dark' in sys.argv or w.palette().window().color().lightness()<128
     c=json.loads((assets/'tokens.json').read_text())['dark' if dark else 'light']
     w.setFont(QFont('Source Sans 3',13))
@@ -92,8 +98,8 @@ def window():
     config,state=paths();scheme=current_scheme(config)
     status=label(scheme or 'Not reported',32,True);info.addWidget(status)
     info.addWidget(label('A small beginning can become anything.',18,muted=True))
-    info.addWidget(label('Palette colors only. Full world switching is not implemented.',14,muted=True))
-    choices=QComboBox();choices.addItems(PALETTES);info.addWidget(choices)
+    info.addWidget(label('Color preview only / full worlds planned',12,muted=True))
+    choices=QComboBox();choices.addItems(PALETTES);choices.setMaximumWidth(270);info.addWidget(choices)
     actions=QHBoxLayout();preview=QPushButton('Preview colors');apply_btn=QPushButton('Apply palette');actions.addWidget(preview);actions.addWidget(apply_btn);info.addLayout(actions)
     hl.addLayout(info,7)
     art=QLabel();art.setPixmap(QPixmap(str(assets/('journal-dark.png' if dark else 'journal-light.png'))).scaledToWidth(360,Qt.TransformationMode.SmoothTransformation));art.setAccessibleName('El world journal artwork');hl.addWidget(art,3);lay.addWidget(hero)
@@ -125,18 +131,19 @@ def window():
     apply_btn.clicked.connect(lambda:act(lambda:apply(choices.currentText()),'Save the current palette and apply this palette? Layout, files, login, boot and browser profiles stay unchanged.'))
     apply_btn.setEnabled(bool(shutil.which('plasma-apply-colorscheme')) and bool(scheme))
     if not apply_btn.isEnabled():apply_btn.setToolTip('Requires installed Plasma color tool and a known current palette')
-    reset=QPushButton('Restore saved palette');reset.setEnabled((state/'previous.json').is_file());reset.clicked.connect(lambda:act(restore,'Restore the saved palette only?'));lay.addWidget(reset)
+    reset=QPushButton('Restore saved palette');reset.setEnabled((state/'previous.json').is_file());reset.clicked.connect(lambda:act(restore,'Restore the saved palette only?'));actions.addWidget(reset)
     lay.addWidget(label('Places to explore',24,True))
     caption=label('World journal concepts / not installed theme packs',14,muted=True);lay.addWidget(caption)
     cards=QGridLayout();cards.setSpacing(18);lay.addLayout(cards);widgets=[]
-    worlds=[('Flow','The quiet current'),('Retro 95','The playful grid'),('95','A familiar window'),('Mono','Less, with intent'),('Aero','The glass horizon'),('Retro Aero','The floating garden'),('Y2K','A bright signal'),('Unix','The open terminal')]
+    worlds=[('Flow','The quiet current'),('Retro 95','The playful grid'),('Aero','The glass horizon'),('Retro Aero','The floating garden'),('95','A familiar window'),('Mono','Less, with intent'),('Y2K','A bright signal'),('Unix','The open terminal')]
     for i,(name,story) in enumerate(worlds):
         card=QFrame();card.setObjectName('card');cl=QVBoxLayout(card);cl.setContentsMargins(18,16,18,16)
         thumb={'Flow':'flow','Retro 95':'retro95','Aero':'aero','Retro Aero':'retroaero'}.get(name)
         if thumb:
             image=QLabel();image.setPixmap(QPixmap(str(assets/('concept-'+thumb+'.png'))).scaledToWidth(260,Qt.TransformationMode.SmoothTransformation));image.setAccessibleName(name+' concept artwork, not installed');cl.addWidget(image)
-        cl.addWidget(label(name,23,True));cl.addWidget(label(story,15,muted=True));cl.addWidget(label('Story world / full pack planned',12,muted=True))
-        b=QPushButton('Full pack not available');b.setEnabled(False);cl.addWidget(b);cards.addWidget(card,i//4,i%4);widgets.append(card)
+        cl.addWidget(label(name,23,True));cl.addWidget(label(story,15,muted=True));cl.addWidget(label('Visited in story / concept only',12,muted=True))
+        effect=QGraphicsDropShadowEffect(card);effect.setBlurRadius(2);effect.setOffset(2,4);effect.setColor(QColor('#102319' if dark else '#d3dece'));card.setGraphicsEffect(effect);
+        cards.addWidget(card,i//4,i%4);widgets.append(card)
     lay.addWidget(label('Visited is story history, never proof of installation. This app does not change login, boot, browser profiles or panel layout.',12,muted=True))
     def mode(map_mode):
         caption.setText('Journal index / conceptual destinations, no locations tracked' if map_mode else 'World journal concepts / not installed theme packs')

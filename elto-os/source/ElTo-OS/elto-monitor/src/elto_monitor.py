@@ -110,11 +110,11 @@ def main():
     import sys
     import argparse
     from PyQt6.QtCore import Qt, QTimer
-    from PyQt6.QtGui import QFontDatabase
+    from PyQt6.QtGui import QIcon, QFontDatabase
     from PyQt6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QLabel,
                                  QTableWidget, QTableWidgetItem, QPushButton,
                                  QHeaderView, QAbstractItemView, QHBoxLayout,
-                                 QFrame, QLineEdit, QListWidget)
+                                 QFrame, QLineEdit, QListWidget, QGraphicsDropShadowEffect, QButtonGroup)
     parser = argparse.ArgumentParser()
     parser.add_argument('--capture')
     parser.add_argument('--dark',action='store_true')
@@ -132,7 +132,9 @@ def main():
     for font in (assets/'fonts').glob('*.ttf'):QFontDatabase.addApplicationFont(str(font))
     app.setFont(QFont('Source Sans 3',13))
     c=json.loads((assets/'tokens.json').read_text())['dark' if args.dark or app.palette().window().color().lightness()<128 else 'light']
-    window=QWidget();window.setObjectName('Monitor');window.setWindowTitle('ElTo Monitor | read-only')
+    window=QWidget();
+    window.setWindowIcon(QIcon.fromTheme("elto"))
+    window.setObjectName('Monitor');window.setWindowTitle('ElTo Monitor | read-only')
     shell=QVBoxLayout(window);shell.setContentsMargins(28,24,28,24);shell.setSpacing(20)
     def label(text,size=16,serif=False,muted=False):
         l=QLabel(text);l.setWordWrap(True);l.setFont(QFont('Lora' if serif else 'Source Sans 3',size))
@@ -141,12 +143,20 @@ def main():
     title_row=QHBoxLayout();heading=label('A clear view of what is running.',29,True);title_row.addWidget(heading,1)
     search=QLineEdit();search.setPlaceholderText('Filter process or PID...');search.setAccessibleName('Filter live processes');search.setFixedWidth(270);title_row.addWidget(search);shell.addLayout(title_row)
     intro=label('Live overview / sampled every 2 seconds / read-only',14,muted=True);shell.addWidget(intro)
+    tabs=QHBoxLayout();tab_group=QButtonGroup(window);tab_group.setExclusive(True)
+    for name in ('Live overview','Processes','Resources','History'):
+        b=QPushButton(name);b.setCheckable(True);b.setChecked(name=='Live overview');b.setObjectName('tab');tabs.addWidget(b);tab_group.addButton(b)
+        def focus_section(_=False,title=name):
+            process_card.setVisible(title in ('Live overview','Processes'));inspector.setVisible(title in ('Live overview','History'));table.setFocus() if title=='Processes' else history.setFocus();intro.setText({'Live overview':'Live overview / sampled every 2 seconds / read-only','Processes':'Live process list / filter and inspect / read-only','Resources':'Live system resources / sampled every 2 seconds','History':'CPU history / last minute / starts empty'}[title])
+        b.clicked.connect(focus_section)
+    tabs.addStretch();shell.addLayout(tabs)
     metrics=QGridLayout();metrics.setSpacing(18);shell.addLayout(metrics)
     metric_values=[];metric_notes=[];metric_cards=[]
     for i,title in enumerate(('CPU','MEMORY','ROOT FILESYSTEM','TEMPERATURE')):
         card=QFrame();card.setObjectName('card');card.setMinimumHeight(142);cl=QVBoxLayout(card);cl.setContentsMargins(20,16,20,16)
         cl.addWidget(label(title,12,muted=True));value=label('Sampling...',24,True);value.setMinimumHeight(46);cl.addWidget(value)
         note=label('',12,muted=True);cl.addWidget(note);metrics.addWidget(card,0,i);metric_values.append(value);metric_notes.append(note);metric_cards.append(card)
+        effect=QGraphicsDropShadowEffect(card);effect.setBlurRadius(2);effect.setOffset(2,4);effect.setColor(QColor('#102319' if args.dark else '#d3dece'));card.setGraphicsEffect(effect)
     body=QHBoxLayout();body.setSpacing(20);shell.addLayout(body,1)
     process_card=QFrame();process_card.setObjectName('card');process_layout=QVBoxLayout(process_card);process_layout.setContentsMargins(18,16,18,16)
     process_layout.addWidget(label('Processes',23,True))
@@ -161,7 +171,7 @@ def main():
     inspect_layout.addWidget(label('CPU / last minute',21,True))
     class History(QWidget):
         def __init__(self):
-            super().__init__();self.samples=[];self.setMinimumHeight(170);self.setAccessibleName('Live CPU history, begins empty')
+            super().__init__();self.samples=[];self.setMinimumHeight(112);self.setAccessibleName('Live CPU history, begins empty')
         def add(self,value):
             self.samples.append(value);self.samples=self.samples[-30:];self.update()
         def paintEvent(self,event):
@@ -193,6 +203,8 @@ def main():
         QTableWidget::item {{padding:8px;border-bottom:1px solid {c['line']};}}
         QHeaderView::section {{background:{c['card']};color:{c['muted']};border:0;padding:8px;}}
         QLineEdit,QPushButton {{background:{c['card']};border:1px solid {c['line']};border-radius:9px;padding:10px;}}
+        QPushButton#tab {{background:transparent;border:0;padding:4px 12px;text-align:left;}}
+        QPushButton#tab:checked {{font-weight:600;border-bottom:2px solid {c['deep']};}}
         QLineEdit:focus,QPushButton:focus {{border:2px solid {c['gold']};}}
     ''')
     def filter_rows():
@@ -303,11 +315,16 @@ def main():
     table.setMinimumHeight(110)
     def responsive():
         compact=window.width()<1180
+        short=window.height()<820
+        shell.setSpacing(12 if short else 20)
+        history.setMinimumHeight(112 if short else 170)
+        detail.setFont(QFont('Source Sans 3',12 if short else 14))
+        inspect_layout.setSpacing(8 if short else 14)
         inspector.setVisible(not compact);compact_detail.setVisible(compact)
         heading.setFont(QFont('Lora',23 if compact else 29))
         for i,card in enumerate(metric_cards):
-            metrics.removeWidget(card);card.setMinimumHeight(96 if compact else 142)
-            metric_values[i].setFont(QFont('Lora',19 if compact else 24));metric_values[i].setMinimumHeight(30 if compact else 46)
+            metrics.removeWidget(card);card.setMinimumHeight(96 if compact or short else 142)
+            metric_values[i].setFont(QFont('Lora',19 if compact or short else 24));metric_values[i].setMinimumHeight(30 if compact or short else 46)
             metric_notes[i].setVisible(not compact)
             card.layout().setContentsMargins(16,10 if compact else 16,16,10 if compact else 16)
         for i,card in enumerate(metric_cards):metrics.addWidget(card,i//2 if compact else 0,i%2 if compact else i)

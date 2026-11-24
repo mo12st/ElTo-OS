@@ -21,6 +21,9 @@ install -Dm644 "$ROOT/plasma/color-schemes/ElToLight.colors" "$A/usr/share/color
 install -Dm644 "$ROOT/plasma/color-schemes/ElToClassic.colors" "$A/usr/share/color-schemes/ElToClassic.colors"
 install -Dm644 "$ROOT/wallpapers/elto-classic-1920x1080.png" "$A/usr/share/wallpapers/ElToClassic/contents/images/1920x1080.png"
 
+mkdir -p "$A/usr/share/plasma/plasmoids/"
+cp -r "$ROOT/plasma/plasmoids/." "$A/usr/share/plasma/plasmoids/"
+
 mkdir -p "$A/usr/share/plasma/look-and-feel/"
 rm -rf "$A/usr/share/plasma/look-and-feel/org.elto.desktop"
 cp -r "$ROOT/plasma/look-and-feel/org.elto.desktop" "$A/usr/share/plasma/look-and-feel/"

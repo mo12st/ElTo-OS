@@ -1,10 +1,13 @@
 {
     "KPlugin": {
         "Authors": [
-            { "Email": "elto@localhost", "Name": "ElTo project" }
+            {
+                "Email": "elto@localhost",
+                "Name": "ElTo project"
+            }
         ],
         "Category": "",
-        "Description": "ElTo OS desktop: dark charcoal shell, mint and turquoise accents, glass panels.",
+        "Description": "ElTo Classic: quiet mint panels, dark green accents and the original El snail.",
         "EnabledByDefault": true,
         "Id": "org.elto.desktop",
         "License": "GPL-2.0-or-later",

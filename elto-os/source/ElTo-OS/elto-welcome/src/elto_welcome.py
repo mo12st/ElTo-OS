@@ -115,10 +115,10 @@ def main():
     import json
     from pathlib import Path
     from PyQt6.QtCore import Qt, QTimer
-    from PyQt6.QtGui import QFont, QFontDatabase, QPixmap, QColor
+    from PyQt6.QtGui import QFont, QIcon, QFontDatabase, QPixmap, QColor
     from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QFrame,
         QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton,
-        QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
+        QScrollArea, QSizePolicy, QVBoxLayout, QWidget, QGraphicsDropShadowEffect)
 
     app = QApplication(sys.argv)
     app.setApplicationName('elto-welcome')
@@ -127,6 +127,7 @@ def main():
         QFontDatabase.addApplicationFont(str(f))
     app.setFont(QFont('Source Sans 3', 13))
     win = QWidget()
+    win.setWindowIcon(QIcon.fromTheme("elto"))
     win.setWindowTitle('Welcome to ElTo')
     win.setMinimumSize(680, 540)
     colors = json.loads((assets / 'tokens.json').read_text())
@@ -142,6 +143,7 @@ def main():
         QLabel#badge {{ background: {c['mint']}; border-radius: 10px; padding: 7px; }}
         QPushButton {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 9px; padding: 10px 18px; }}
         QPushButton#primary {{ background: {c['deep']}; color: {c['on']}; border-color: {c['deep']}; }}
+        QPushButton#cardlink {{text-align:left;border:0;background:transparent;font-weight:600;padding:8px 0;}}
         QPushButton:focus {{ border: 2px solid {c['gold']}; }}
         QPushButton:disabled {{ color: {c['muted']}; background: {c['bg']}; }}
     ''')
@@ -220,7 +222,7 @@ def main():
     hero.addLayout(copy, 7)
     art = QLabel(); art.setPixmap(QPixmap(str(assets / ('journal-dark.png' if dark else 'journal-light.png'))).scaledToWidth(360, Qt.TransformationMode.SmoothTransformation))
     art.setAccessibleName('El in the orbital field journal'); art.setFixedWidth(360)
-    hero.addWidget(art, 3); root.addLayout(hero)
+    art.setStyleSheet('border-radius:18px;');hero.addWidget(art, 3); root.addLayout(hero)
     rule = QFrame(); rule.setFrameShape(QFrame.Shape.HLine); root.addWidget(rule)
     heading = QHBoxLayout(); heading.addWidget(label('Make it feel like you.', 24, True)); heading.addStretch()
     note = label('A guide, never a required checklist', 14, muted=True); note.setMinimumWidth(320); heading.addWidget(note); root.addLayout(heading)
@@ -237,7 +239,8 @@ def main():
         b = button(action + '  >', (lambda _=False, command=cmd: launch(command)) if cmd else browse)
         if cmd:
             b.setEnabled(available(cmd)); b.setToolTip('Open tool' if available(cmd) else 'Not installed on this system')
-        lay.addWidget(b); card.setMinimumHeight(228); grid.addWidget(card, 0, i); cards.append(card)
+        lay.addWidget(b); effect=QGraphicsDropShadowEffect(card);effect.setBlurRadius(2);effect.setOffset(2,4);effect.setColor(QColor('#20362b' if dark else '#d3dece'));card.setGraphicsEffect(effect)
+        b.setObjectName('cardlink');card.setMinimumHeight(228); grid.addWidget(card, 0, i); cards.append(card)
     root.addLayout(grid)
     footer = QFrame(); footer.setObjectName('footer'); foot = QHBoxLayout(footer); foot.setContentsMargins(18, 12, 18, 12)
     footer_text = label('Start here whenever you like.', 16); footer_text.setMinimumWidth(330); foot.addWidget(footer_text); foot.addStretch()

@@ -82,7 +82,9 @@ def current_palette():
     from pathlib import Path
     parser = configparser.ConfigParser(interpolation=None)
     try:
-        parser.read(Path.home() / '.config/kdeglobals')
+        import os
+        dirs=os.environ.get('XDG_CONFIG_DIRS','/etc/xdg').split(':')
+        parser.read([str(Path(d)/'kdeglobals') for d in reversed(dirs)] + [str(Path(os.environ.get('XDG_CONFIG_HOME',Path.home()/'.config'))/'kdeglobals')])
         return parser.get('General', 'ColorScheme', fallback='Not reported')
     except configparser.Error:
         return 'Not reported'
@@ -93,9 +95,9 @@ def main():
     import json
     from pathlib import Path
     from PyQt6.QtCore import Qt, QTimer
-    from PyQt6.QtGui import QFont, QFontDatabase
+    from PyQt6.QtGui import QFont, QIcon, QFontDatabase, QPixmap, QColor
     from PyQt6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel,
-        QLineEdit, QListWidget, QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget)
+        QLineEdit, QListWidget, QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget, QGraphicsDropShadowEffect)
     parser = argparse.ArgumentParser()
     parser.add_argument('--capture')
     parser.add_argument('--section', type=int, choices=range(len(SECTIONS)), default=None)
@@ -110,7 +112,9 @@ def main():
     app.setFont(QFont('Source Sans 3', 13))
     c = json.loads((assets/'tokens.json').read_text())['dark' if args.dark or app.palette().window().color().lightness()<128 else 'light']
     modules = discover_modules()
-    window = QWidget(); window.setObjectName('Control'); window.setWindowTitle('ElTo Control')
+    window = QWidget();
+    window.setWindowIcon(QIcon.fromTheme("elto"))
+    window.setObjectName('Control'); window.setWindowTitle('ElTo Control')
     shell = QHBoxLayout(window); shell.setContentsMargins(18, 22, 18, 22); shell.setSpacing(26)
     side = QFrame(); side.setObjectName('Sidebar'); side.setFixedWidth(218)
     side_layout = QVBoxLayout(side); side_layout.setContentsMargins(18, 22, 18, 22)
@@ -119,9 +123,11 @@ def main():
         if muted: l.setObjectName('muted')
         return l
     side_layout.addWidget(label('Control', 30, True)); side_layout.addSpacing(20)
-    nav = QListWidget(); nav.setAccessibleName('Settings categories'); nav.addItem('Overview')
-    for section, _ in SECTIONS: nav.addItem(section)
-    side_layout.addWidget(nav, 1); side_layout.addWidget(label('Keep it yours.', 19, True)); shell.addWidget(side)
+    nav = QListWidget(); nav.setAccessibleName('Settings categories'); nav.addItem('○   Overview')
+    for mark,(section,_) in zip(('A','S','P','+','›'),SECTIONS):nav.addItem(mark+'   '+section)
+    side_layout.addWidget(nav, 1)
+    snail=QLabel();snail.setPixmap(QPixmap(str(assets/'el-original.png')).scaledToWidth(58,Qt.TransformationMode.SmoothTransformation));snail.setAccessibleName('El snail mark');side_layout.addWidget(snail)
+    side_layout.addWidget(label('Keep it yours.', 19, True)); shell.addWidget(side)
     content = QVBoxLayout(); content.setSpacing(18); shell.addLayout(content, 1)
     heading = label('A little control. A lot of calm.', 30, True); content.addWidget(heading)
     search = QLineEdit(); search.setPlaceholderText('Search settings, tools and shortcuts...'); search.setAccessibleName('Search all settings'); search.setMinimumHeight(48); content.addWidget(search)
@@ -143,7 +149,7 @@ def main():
     def category(index):
         search.clear(); nav.setCurrentRow(index+1)
     def frame():
-        f=QFrame(); f.setObjectName('card'); return f
+        f=QFrame();f.setObjectName('card');effect=QGraphicsDropShadowEffect(f);effect.setBlurRadius(2);effect.setOffset(2,4);effect.setColor(QColor('#102319' if args.dark else '#d3dece'));f.setGraphicsEffect(effect);return f
     def render(*_):
         query=search.text().strip().casefold(); index=nav.currentRow(); grids.clear(); card_widgets.clear()
         page=QWidget(); lay=QVBoxLayout(page); lay.setContentsMargins(0, 4, 4, 4); lay.setSpacing(20)
@@ -159,10 +165,11 @@ def main():
             for pos,(section,symbol,name,desc) in enumerate(specs):
                 card=frame(); cl=QVBoxLayout(card); cl.setContentsMargins(22,18,22,18); cl.setSpacing(12)
                 row=QHBoxLayout(); badge=label(symbol,20); badge.setObjectName('badge'); badge.setFixedWidth(48); row.addWidget(badge); row.addWidget(label(name,23,True),1)
-                b=QPushButton('>'); b.setAccessibleName('Open '+name+' category'); b.clicked.connect(lambda _=False,i=section:category(i)); row.addWidget(b)
+                b=QPushButton('>');b.setObjectName('link'); b.setAccessibleName('Open '+name+' category'); b.clicked.connect(lambda _=False,i=section:category(i)); row.addWidget(b)
                 cl.addLayout(row); cl.addWidget(label(desc,16,muted=True)); grid.addWidget(card,pos//2,pos%2); card_widgets.append(card)
             quick=QHBoxLayout(); quick.addWidget(label('Quick actions',14))
-            for title,cmd in [('Display',['systemsettings','kcm_kscreen']),('Sound',['systemsettings','kcm_pulseaudio']),('System info',['kinfocenter'])]: quick.addWidget(action(title,cmd))
+            for title,cmd in [('Display',['systemsettings','kcm_kscreen']),('Sound',['systemsettings','kcm_pulseaudio']),('Capture',['spectacle']),('System info',['kinfocenter'])]:
+                b=action(title,cmd);b.setObjectName('link');quick.addWidget(b)
             lay.addLayout(quick)
         else:
             selected=SECTIONS if query else [SECTIONS[max(0,index-1)]]
@@ -197,6 +204,7 @@ def main():
         QFrame#identity {{background:{c['mint']};border-radius:16px;}}
         QLabel#badge {{background:{c['mint']};padding:8px;border-radius:10px;}}
         QLineEdit, QPushButton {{background:{c['card']};border:1px solid {c['line']};border-radius:9px;padding:9px 14px;}}
+        QPushButton#link {{background:transparent;border:0;padding:6px;}}
         QPushButton:disabled {{color:{c['muted']};background:{c['bg']};}}
         QPushButton:focus, QLineEdit:focus {{border:2px solid {c['gold']};}}
     ''')

@@ -30,7 +30,7 @@ check("packages deduped", len(gen) == len(set(gen)))
 check("packages sorted", gen == sorted(gen))
 
 # T2: color schemes have all KDE groups
-for scheme in ("ElToDark", "ElToLight"):
+for scheme in ("ElToDark", "ElToLight", "ElToClassic"):
     content = read(f"plasma/color-schemes/{scheme}.colors")
     groups = {"Colors:Button", "Colors:Selection", "Colors:Tooltip",
               "Colors:View", "Colors:Window", "Colors:Complementary", "WM", "General"}
