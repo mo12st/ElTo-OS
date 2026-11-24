@@ -103,9 +103,9 @@ jobs:
           running=False;worker.join()
           command('quit')
           PY
-          ffmpeg -hide_banner -loglevel warning -framerate 1 -i evidence/frames/%05d.ppm -vf 'scale=1280:-2' -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p -movflags +faststart evidence/elto-build6-real-vm.mp4
-          rm -rf evidence/frames
+          ffmpeg -hide_banner -loglevel warning -framerate 1 -i evidence/frames/%05d.ppm -vf 'scale=1280:960:force_original_aspect_ratio=decrease,pad=1280:960:(ow-iw)/2:(oh-ih)/2,setsar=1' -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p -movflags +faststart evidence/elto-build6-real-vm.mp4
           sudo chown -R "$(id -u):$(id -g)" evidence
+          rm -rf evidence/frames
       - name: Upload VM evidence
         if: always()
         uses: actions/upload-artifact@v4
