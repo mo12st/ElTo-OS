@@ -102,7 +102,7 @@ def window():
         dl.addWidget(label(choices.currentText()+' / color preview',23,True))
         dl.addWidget(label('This preview does not apply colors, wallpaper or layout.',14,muted=True))
         file={'Classic':'ElToClassic','Dark fallback':'ElToDark','Light fallback':'ElToLight'}[choices.currentText()]
-        paths_to_try=[Path('/usr/share/color-schemes')/(file+'.colors'),Path(__file__).resolve().parents[2]/'themes/colors'/(file+'.colors')]
+        paths_to_try=[Path('/usr/share/color-schemes')/(file+'.colors'),Path(__file__).resolve().parents[2]/'plasma/color-schemes'/(file+'.colors')]
         cp=configparser.ConfigParser(interpolation=None,strict=False);cp.optionxform=str
         selected=next((p for p in paths_to_try if p.is_file()),None)
         if selected:
