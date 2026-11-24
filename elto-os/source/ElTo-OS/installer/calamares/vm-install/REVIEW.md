@@ -2,8 +2,8 @@
 
 Status: DRAFT CONFIGURATION. No execution phase, no installation performed.
 These files are not copied into airootfs by sync-assets.sh. They must never
-be used against a physical disk. The previous welcome-only binary does not
-contain partition or installation modules.
+be used against a physical disk. The separate full-module artifact now compiles with 22 modules, including
+partition and Python jobs. That is compile evidence only, not an installation.
 
 ## Partition review
 
@@ -66,12 +66,13 @@ Pinned version: 3.4.3, SHA256 recorded in build-test/build-upstream.sh.
 ## Added guard and build preparation
 
 The read-only guard rejects non-QEMU, non-live, non-UEFI, wrong serial/name/size,
-multiple disks, mounted children and any existing partition. Nine pure tests
-pass; running it locally refuses the environment. It is not yet wired to a
-launcher and has not passed inside a VM with a disposable disk. Target cleanup
+multiple disks, mounted children and any existing partition. Ten pure tests
+pass; running it locally refuses the environment. It is wired into a show-only test launcher draft but has not passed inside
+a VM with a disposable disk. Target cleanup
 is a dry-run plan only. The separate build-vm-installer.sh uses a narrow module
 allowlist, enables Python/KPMCore requirements and disables unsafe partition
-flags. It has shell-syntax validation only, not a completed native build.
+flags. The full native build completed in GitHub run 45347740820. Runtime dependency
+and disk-module behavior remain unverified.
 
 ## Schema check caveat
 
@@ -82,3 +83,24 @@ though its example config documents them and its implementation reads them.
 Those two keys were reviewed against the code separately; the remaining
 partition object passes its schema. This is static evidence, not a runtime
 partitioning test.
+
+## Target audit draft
+
+The new target-audit.py is read-only and not wired into settings.conf. Its
+synthetic tests cover live-account rejection, password/locked-root checks,
+live service and initramfs leftovers, kernel and preset existence, path
+escapes and missing initramfs. It never logs password hashes. It does not prove
+that an initramfs is correct or bootable. Runtime inspection with lsinitcpio,
+bootloader inspection, and a boot without live media remain required.
+
+ISO9's build log confirms linux.preset used /boot/vmlinuz-linux and
+/boot/initramfs-linux.img during image creation. That does not establish that
+those files remain inside the final squashfs after archiso cleanup. The
+preflight must inspect the immutable source before implementation chooses
+whether to copy the kernel from the ISO boot directory. Do not copy a live
+archiso initramfs as the installed initramfs.
+
+The pending preflight runner compares its disposable virtual disk with a
+fresh blank reference after shutdown. Even a green workflow is insufficient
+without that comparison, guard log, module-load log, and actual screenshot
+inspection. The configuration still contains no execution phase.
