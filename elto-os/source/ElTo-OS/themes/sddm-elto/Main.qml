@@ -160,6 +160,18 @@ Rectangle {
         }
     }
 
+    Text {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 28
+        width: parent.width - 48
+        text: "I'm El. ElTo... somewhere"
+        color: root.textCol
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.WordWrap
+        font.pixelSize: 20
+    }
+
     Connections {
         target: sddm
         function onLoginFailed() {

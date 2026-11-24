@@ -112,7 +112,7 @@ def main():
     if not pix.isNull():
         logo.setPixmap(pix.scaledToWidth(120))
     header.addWidget(logo)
-    text = QLabel("<h2>Welcome to ElTo OS</h2><p>Arch Linux, the way I want it.</p>")
+    text = QLabel("<h2>Welcome to ElTo OS</h2><p>I'm El. ElTo... somewhere</p>")
     header.addWidget(text)
     header.addStretch(1)
     root.addLayout(header)

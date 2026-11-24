@@ -12,6 +12,10 @@ fun message(text) {
     msg.sprite.SetX(Window.GetWidth() / 2 - msg.image.GetWidth() / 2);
     msg.sprite.SetY(Window.GetHeight() / 2 + 150);
 }
+tagline.image = Image.Text("I'm El. ElTo... somewhere", 0.878, 0.922, 0.906);
+tagline.sprite = Sprite(tagline.image);
+tagline.sprite.SetX(Window.GetWidth() / 2 - tagline.image.GetWidth() / 2);
+tagline.sprite.SetY(Window.GetHeight() - 72);
 fun normal() { message("ElTo OS | Press Esc for boot messages"); }
 fun password(prompt, bullets) {
     dots = "";

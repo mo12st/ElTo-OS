@@ -90,3 +90,12 @@ ln -sfn /dev/null "$live/systemd/system/systemd-firstboot.service"
 ln -sfn /usr/share/zoneinfo/UTC "$live/localtime"
 
 echo 'Assets synced into archiso/airootfs.'
+
+# Additive approved tagline wallpapers. Keep the unbranded default unchanged.
+for variant in "$ROOT"/wallpapers/tagline-v9/*; do
+  name=$(basename "$variant")
+  target="$A/usr/share/wallpapers/ElToTagline-$name"
+  install -Dm644 "$variant/1920x1080.jpg" "$target/contents/images/1920x1080.jpg"
+  install -Dm644 "$variant/metadata.json" "$target/metadata.json"
+done
+install -Dm644 "$ROOT/branding/tagline-v9/branding.json" "$A/usr/share/elto/branding/tagline-v9.json"

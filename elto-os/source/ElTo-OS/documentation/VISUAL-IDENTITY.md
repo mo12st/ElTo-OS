@@ -4,7 +4,7 @@
 
 I'm El. ElTo... somewhere
 
-User-selected on 2026-11-24. Preserve the exact words, apostrophe, periods and three-dot ellipsis. It is intentional wordplay on the name, not text to correct or translate silently. This supersedes earlier slogans. Per-theme placements are planned for Welcome, boot/login footer, README banner and wallpaper variants. Wait for the approved design pack before changing live ISO screens. Existing artwork may still contain older copy.
+User-selected on 2026-11-24. Preserve the exact words, apostrophe, periods and three-dot ellipsis. It is intentional wordplay on the name, not text to correct or translate silently. This supersedes earlier slogans. Per-theme placements are planned for Welcome, boot/login footer, README banner and wallpaper variants. Approved additive v9 pack imported. Source now wires the exact tagline into Welcome, GRUB footer, SDDM footer and optional Plymouth theme, and installs nine optional branded wallpaper variants without replacing the unbranded default. Static welcome/boot/login concepts are not installed as functional screens. Per-theme custom UI layouts remain planned. All new runtime placements need ISO/VM verification. Existing artwork may still contain older copy.
 
 The rest of this file describes the original source-drop identity; the repository README and current design packs track later revisions.
 

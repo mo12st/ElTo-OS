@@ -20,7 +20,7 @@ Status: private development preview. No public release or spending is authorized
 ## M2. Identity, localization and onboarding
 
 - Original mint/turquoise/charcoal snail identity, consistent logo, wallpapers and light/dark colors.
-- Official tagline, selected by the user on 2026-11-24: "I'm El. ElTo... somewhere". Preserve exact wording and punctuation. Older slogans are retired. Per-theme Welcome, boot/login footer, README banner and wallpaper variants await the approved design pack; do not change ISO screens before that pack lands.
+- Official tagline, selected by the user on 2026-11-24: "I'm El. ElTo... somewhere". Preserve exact wording and punctuation. Older slogans are retired. Approved additive v9 pack imported with nine-theme concepts and optional wallpaper variants. Exact tagline wired into runtime source Welcome/GRUB/SDDM/optional Plymouth; new ISO and VM verification pending. Custom per-theme UI layouts remain separate work.
 - Egyptian Arabic and English selectable in ElTo apps through actual string catalogs and a language picker. Upstream KDE and third-party translation coverage is separate.
 - Finish Welcome, repair dead controls, keep software installation explicit.
 - Gentle optional Egyptian Arabic/English snail humor in normal welcome/update/loading states. Errors, disk warnings and recovery steps stay plain.

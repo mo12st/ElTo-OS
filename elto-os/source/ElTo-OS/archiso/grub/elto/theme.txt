@@ -30,5 +30,5 @@ terminal-border: "0"
     align = "center"
     color = "#7F969B"
     font = "Unifont Regular 16"
-    text = "ElTo OS - Arch Linux, the way I want it"
+    text = "I'm El. ElTo... somewhere"
 }

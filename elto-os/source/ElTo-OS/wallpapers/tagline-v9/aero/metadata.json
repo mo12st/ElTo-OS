@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "ElToTagline-aero",
+    "Name": "ElTo aero (tagline variant)",
+    "Authors": [
+      {
+        "Name": "ElTo project"
+      }
+    ],
+    "License": "See ElTo branding provenance"
+  }
+}
