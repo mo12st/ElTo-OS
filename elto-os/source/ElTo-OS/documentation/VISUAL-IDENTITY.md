@@ -1,5 +1,13 @@
 # ElTo visual identity
 
+## Official tagline
+
+I'm El. ElTo... somewhere
+
+User-selected on 2026-11-24. Preserve the exact words, apostrophe, periods and three-dot ellipsis. It is intentional wordplay on the name, not text to correct or translate silently. This supersedes earlier slogans. Per-theme placements are planned for Welcome, boot/login footer, README banner and wallpaper variants. Wait for the approved design pack before changing live ISO screens. Existing artwork may still contain older copy.
+
+The rest of this file describes the original source-drop identity; the repository README and current design packs track later revisions.
+
 Mascot: a minimalist geometric snail. A spiral shell (an almost-@ shape,
 a quiet nod to circular E) on a clean body with two antennae. No eyes, no
 smile: a brand mark, not a cartoon. Master: branding/mascot/. All artwork

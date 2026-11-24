@@ -2,7 +2,7 @@
 
 <img src="branding/v2/banner.png" alt="ElTo OS - mint snail identity on charcoal" width="100%">
 
-### Slow shell, fast system.
+### I'm El. ElTo... somewhere
 
 A personal Arch Linux + KDE Plasma remix with a mint-snail identity and Arabic-first goals.
 
@@ -11,6 +11,8 @@ A personal Arch Linux + KDE Plasma remix with a mint-snail identity and Arabic-f
 </div>
 
 ## Visual identity
+
+Official tagline: "I'm El. ElTo... somewhere". The wording and punctuation are intentional name wordplay. Updated per-theme visual placements are pending; older images may still show retired copy.
 
 Quietly Different: calm, minimal, technical without cyberpunk cliches, personal without being childish. The mark is a geometric spiral-shell snail that stays readable at 16 px; a friendly snail mascot appears in welcome and notification surfaces. The palette is Shell Black `#0C1110`, Deep Charcoal `#151B1A` and Mist White `#E3ECE8`, with ElTo Mint `#73DCC0`, Soft Turquoise `#42BDAF` and Pistachio `#B6D69A` accents. Typography is Noto Sans with Noto Sans Arabic for Arabic-first text.
 
