@@ -32,6 +32,10 @@ mkdir -p "$A/usr/share/plasma/desktoptheme/"
 rm -rf "$A/usr/share/plasma/desktoptheme/org.elto.classic"
 cp -r "$ROOT/plasma/desktoptheme/org.elto.classic" "$A/usr/share/plasma/desktoptheme/"
 
+mkdir -p "$A/usr/share/icons/ElToClassic"
+rm -rf "$A/usr/share/icons/ElToClassic"
+cp -r "$ROOT/plasma/icons/ElToClassic" "$A/usr/share/icons/"
+
 install -Dm644 "$ROOT/themes/konsole/ElToDark.colorscheme" "$A/usr/share/konsole/ElToDark.colorscheme"
 install -Dm644 "$ROOT/themes/konsole/ElTo.profile"         "$A/usr/share/konsole/ElTo.profile"
 

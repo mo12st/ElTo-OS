@@ -6,7 +6,7 @@ LookAndFeelPackage=org.elto.desktop
 widgetStyle=Breeze
 
 [kdeglobals][Icons]
-Theme=breeze
+Theme=ElToClassic
 
 [kwinrc][org.kde.kdecoration3]
 library=org.kde.breeze

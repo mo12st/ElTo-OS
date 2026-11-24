@@ -28,3 +28,4 @@ flatpak-kcm
 xorg-xwayland
 qt6-wayland
 # plasma-x11-session: no longer exists in the repos (2026-11); the X11 session ships inside plasma-workspace - verify on the first VM boot
+papirus-icon-theme

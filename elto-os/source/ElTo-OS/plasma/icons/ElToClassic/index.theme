@@ -1,0 +1,11 @@
+[Icon Theme]
+Name=ElTo Classic
+Comment=Soft field-note folders for the ElTo Classic world; everything else falls back to Papirus.
+Inherits=Papirus,breeze,hicolor
+Directories=scalable/places
+
+[scalable/places]
+Size=48
+Type=Scalable
+MinSize=16
+MaxSize=256

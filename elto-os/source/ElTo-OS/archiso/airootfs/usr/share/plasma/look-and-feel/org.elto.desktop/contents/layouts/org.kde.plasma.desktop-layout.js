@@ -2,11 +2,10 @@
 // Runs once at first login for new users.
 var panel = new Panel();
 panel.location = "bottom";
-panel.height = 52;
+panel.height = 56;
 panel.hiding = "none";
 panel.alignment = "center";
-panel.lengthMode = "custom";
-panel.length = Math.round(screenGeometry(0).width * 0.62);
+panel.lengthMode = "fit";
 
 // Workspace and status live on the separate top bar.
 
@@ -28,12 +27,10 @@ top.height = 38;
 top.hiding = "none";
 top.lengthMode = "fill";
 top.floating = true;
-var home = top.addWidget("org.kde.plasma.kickoff");
+var home = top.addWidget("org.elto.launcher");
 home.currentConfigGroup = ["General"];
-home.writeConfig("icon", "elto");
 top.addWidget("org.elto.classicbadge");
 home.globalShortcut = "Alt+F1";
-home.writeConfig("systemFavorites", "suspend,hibernate,reboot,shutdown");
 var places = top.addWidget("org.kde.plasma.icon");
 places.currentConfigGroup = ["General"];
 places.writeConfig("url", "applications:org.kde.dolphin.desktop");
@@ -42,7 +39,6 @@ top.addWidget("org.kde.plasma.panelspacer");
 
 var tray = top.addWidget("org.kde.plasma.systemtray");
 top.addWidget("org.kde.plasma.digitalclock");
-panel.addWidget("org.kde.plasma.showdesktop");
 
 // Only initial desktops, never overwrite an existing user layout on apply.
 var initialDesktops = desktops();

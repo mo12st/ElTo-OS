@@ -15,7 +15,7 @@ SingleClick=false
 widgetStyle=Breeze
 
 [Icons]
-Theme=breeze
+Theme=ElToClassic
 
 [ColorEffects:Disabled]
 Color=56,56,56

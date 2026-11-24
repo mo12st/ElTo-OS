@@ -47,7 +47,7 @@ check("LnF wallpapers", "ElToDark" in defaults and "ElToLight" in defaults)
 
 # T5: layout.js uses real plasmoid ids we ship
 layout = read("plasma/look-and-feel/org.elto.desktop/contents/layouts/org.kde.plasma.desktop-layout.js")
-for widget in ("org.kde.plasma.kickoff", "org.kde.plasma.icontasks",
+for widget in ("org.elto.launcher", "org.kde.plasma.icontasks",
                "org.kde.plasma.systemtray", "org.kde.plasma.digitalclock"):
     check(f"layout widget {widget}", widget in layout)
 
