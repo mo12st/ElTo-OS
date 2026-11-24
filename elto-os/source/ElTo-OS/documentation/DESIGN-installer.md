@@ -7,8 +7,12 @@ be launched here.
 ## Options considered
 
 ### Calamares (RECOMMENDED)
-- In the official repos (`calamares`), actively maintained, used by
-  Manjaro, EndeavourOS, Garuda, KaOS.
+- Not in the official Arch package repository at the2026-11-24 check.
+  AUR packaging exists, but requires source review and building. Upstream
+  development moved to Codeberg; current release page lists3.4.3.
+  Sources: https://archlinux.org/packages/search/json/?name=calamares
+  https://aur.archlinux.org/packages/calamares
+  https://codeberg.org/Calamares/calamares/releases/
 - Covers every spec requirement with existing modules: UEFI, GPT, Btrfs
   with subvolume layout (the `partition` module + `fstab`, or a custom
   `mount` job), swap choice, bootloader install, user creation, LUKS
@@ -60,3 +64,17 @@ be launched here.
 Both are starting points from upstream Calamares documentation, adjusted
 for the module names above. They WILL need changes on a real host; that
 is expected and documented, not hidden.
+
+
+## Next runtime test boundary (2026-11-24)
+
+The illustrated Qt journey is not Calamares. Before integrating an installer,
+build a pinned upstream source release and verify its checksum/signature;
+review dependencies instead of treating an AUR build recipe as trusted code.
+First launch only welcome/locale/keyboard/summary pages with no execution
+phase in a disposable VM, using a blank image file as the only writable disk.
+Capture actual light/dark native Calamares pages and logs. Do not call a
+branding launch a successful install. The existing install settings remain
+incomplete: no partition, unpackfs or bootloader module configuration yet.
+Full install/reboot tests must follow with explicit disposable-disk assertions.
+Upstream testing reference: https://calamares.euroquis.nl/docs/test-guide/
