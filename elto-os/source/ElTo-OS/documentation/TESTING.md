@@ -1,5 +1,25 @@
 # Testing ElTo OS
 
+## Current private preview evidence, 2026-11-24
+
+The original source-drop test list below is historical, not the current runtime status.
+
+- Private ISO build7 succeeded from a015df4.
+- Read-only UEFI/KVM boot of that ISO reached Plasma with 2 CPUs and 4 GiB RAM.
+  Welcome, Dolphin, Konsole, read-only Monitor, palette-only Theme Manager and
+  safe Installer Preview were visually inspected. This is not a performance test.
+- Build7 has a warm Night Color tint. The source default is now off, but that
+  change needs a fresh ISO/VM test before it can be called shipped.
+- The separate local Qt installer preview has three working pages. Its
+  1024x768 light/dark layout and 1600x1000 reference layout were inspected.
+  Optional bundles remain off; Install remains disabled.
+- Pinned native Calamares 3.4.3 compiled with welcome/summary only. Initial VM
+  startup checks exposed dependency, branding lookup and descriptor gaps.
+  Corrections are in source. A successful application render is not yet claimed.
+- No target hard disk was attached. No installation, partitioning, bootloader
+  setup, theme Apply/Restore, nine-world switching, RTL or hardware validation
+  has been performed. Control Center is still a settings-launcher scaffold.
+
 ## What was tested in the build environment (honest list)
 See TEST-RESULTS.txt for the run of this drop. In short: shell syntax,
 Python syntax, profile variable checks, package-name existence against

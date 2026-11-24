@@ -99,6 +99,17 @@ check("fastfetch slots <=3", slots <= {"1", "2", "3"})
 
 check("Night Color opt-in", "Active=false" in read("configs/kwinrc").split("[NightColor]", 1)[1].split("[", 1)[0])
 
+# Native visual-only config regressions found during actual VM startup.
+for appearance in ("elto", "elto-dark"):
+    descriptor = read(f"installer/calamares/branding/{appearance}/branding.desc")
+    check(f"{appearance} slideshow defined", 'slideshow: [ "el-scene-1.png" ]' in descriptor)
+    check(f"{appearance} log upload off", "type: none" in descriptor)
+preview_settings = read("installer/calamares/test-preview/settings.conf")
+check("native preview has no execution phase", "  - exec:" not in preview_settings)
+check("native preview no partition module", "partition" not in preview_settings.split("sequence:", 1)[1])
+runner = read("installer/calamares/build-test/run-in-vm.sh")
+check("config-relative branding copied", all(f"cp -r /mnt/branding /tmp/elto-cala-{a}/" in runner for a in ("light", "dark")))
+
 if failures:
     print(f"{passed} passed, {len(failures)} FAILED:")
     for f in failures:

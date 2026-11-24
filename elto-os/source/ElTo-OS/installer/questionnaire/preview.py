@@ -305,13 +305,15 @@ def main():
             pix = pix.copy(region.boundingRect()) if not region.isEmpty() else pix
             logo.setPixmap(pix.scaled(65, 48, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
 
+    responsive = {"compact": None}
+
     def style():
         dark = appearance.currentData() == 'dark'
         card_bg = '#1e362c' if dark else '#ffffff'
         hero_bg = '#254234' if dark else '#e3eddd'
         caution_bg = '#433d29' if dark else '#f5ead0'
         check = (Path(__file__).parent / 'assets' / ('check-dark.svg' if dark else 'check-light.svg')).as_posix()
-        window.setStyleSheet(f'''
+        sheet = f'''
           QWidget {{color:{t['ink']};font-family:'Source Sans 3';font-size:22px;}}
           QWidget#Backdrop {{background:{t['bg']};}}
           QFrame#Panel {{background:{t['surface']};border-radius:26px;}}
@@ -349,7 +351,24 @@ def main():
           QPushButton#Link {{background:transparent;color:{t['ink']};border:0;text-align:left;font-size:21px;}}
           QPushButton:disabled {{background:{t['mint']};color:{t['muted']};}}
           QPushButton:focus, QComboBox:focus, QRadioButton:focus, QCheckBox:focus {{outline:2px solid {t['ink']};}}
-        ''')
+        '''
+        compact = window.width() < 1250 or window.height() < 850
+        responsive['compact'] = compact
+        if compact:
+            import re
+            sheet = re.sub(r'(\d+)px', lambda match: str(max(1, round(int(match[1]) * .76))) + 'px', sheet)
+            outer.setContentsMargins(18, 10, 18, 18)
+            frame.setContentsMargins(18, 18, 18, 18)
+            root.setSpacing(12)
+            for label in steps:
+                label.setMinimumHeight(40)
+        else:
+            outer.setContentsMargins(30, 12, 30, 50)
+            frame.setContentsMargins(20, 30, 40, 25)
+            root.setSpacing(20)
+            for label in steps:
+                label.setMinimumHeight(54)
+        window.setStyleSheet(sheet)
 
     def go(index):
         stack.setCurrentIndex(index)
@@ -382,6 +401,9 @@ def main():
 
     def resize(event):
         original_resize(event)
+        compact = window.width() < 1250 or window.height() < 850
+        if responsive['compact'] != compact:
+            style()
         update_scene()
 
     window.resizeEvent = resize
