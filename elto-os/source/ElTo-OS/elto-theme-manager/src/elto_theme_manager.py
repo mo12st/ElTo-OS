@@ -67,52 +67,113 @@ def restore():
 
 
 def window():
-    from PyQt6.QtWidgets import QWidget, QVBoxLayout, QLabel, QComboBox, QPushButton, QMessageBox
-    w = QWidget()
-    w.setWindowTitle('ElTo Theme Manager - palette preview')
-    lay = QVBoxLayout(w)
-    title = QLabel('<h2>Make it yours.</h2>Classic palette preview')
-    lay.addWidget(title)
-    scope = QLabel('Changes only the current user\'s KDE/Qt colors. Dolphin and other apps that follow system colors can inherit them. This is not a full theme-pack switch.')
-    scope.setWordWrap(True); lay.addWidget(scope)
-    choices = QComboBox(); choices.addItems(PALETTES); lay.addWidget(choices)
-    config, _ = paths()
-    status = QLabel('Current palette: ' + (current_scheme(config) or 'unknown'))
-    lay.addWidget(status)
-    def act(fn, confirmation):
-        if QMessageBox.question(w, 'ElTo palette preview', confirmation) != QMessageBox.StandardButton.Yes:
-            return
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtGui import QFont,QFontDatabase,QPixmap
+    from PyQt6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,QFrame,QLabel,QPushButton,QComboBox,QMessageBox,QScrollArea,QDialog)
+    assets=Path(__file__).resolve().parents[2]/'elto-welcome/assets'
+    if not assets.exists():assets=Path('/usr/share/elto/welcome')
+    for font in (assets/'fonts').glob('*.ttf'):QFontDatabase.addApplicationFont(str(font))
+    w=QWidget();w.setObjectName('Themes');w.setWindowTitle('ElTo Theme Center | palette preview')
+    dark='--dark' in sys.argv or w.palette().window().color().lightness()<128
+    c=json.loads((assets/'tokens.json').read_text())['dark' if dark else 'light']
+    w.setFont(QFont('Source Sans 3',13))
+    root=QVBoxLayout(w);root.setContentsMargins(28,24,28,24);root.setSpacing(22)
+    def label(text,size=16,serif=False,muted=False):
+        l=QLabel(text);l.setWordWrap(True);l.setFont(QFont('Lora' if serif else 'Source Sans 3',size))
+        if muted:l.setObjectName('muted')
+        return l
+    row=QHBoxLayout();row.addWidget(label('The worlds El remembers.',30,True),1)
+    gallery=QPushButton('Gallery');atlas=QPushButton('Journal index');row.addWidget(gallery);row.addWidget(atlas);root.addLayout(row)
+    root.addWidget(label('Nine journeys in the story. Available palettes and planned worlds are kept separate.',16,muted=True))
+    scroll=QScrollArea();scroll.setWidgetResizable(True);scroll.setFrameShape(QFrame.Shape.NoFrame);root.addWidget(scroll,1)
+    page=QWidget();lay=QVBoxLayout(page);lay.setSpacing(22);lay.setContentsMargins(0,0,4,0);scroll.setWidget(page)
+    hero=QFrame();hero.setObjectName('hero');hl=QHBoxLayout(hero);hl.setContentsMargins(26,22,26,22)
+    info=QVBoxLayout();info.addWidget(label('YOUR REPORTED PALETTE',12,muted=True))
+    config,state=paths();scheme=current_scheme(config)
+    status=label(scheme or 'Not reported',32,True);info.addWidget(status)
+    info.addWidget(label('A small beginning can become anything.',18,muted=True))
+    info.addWidget(label('Palette colors only. Full world switching is not implemented.',14,muted=True))
+    choices=QComboBox();choices.addItems(PALETTES);info.addWidget(choices)
+    actions=QHBoxLayout();preview=QPushButton('Preview colors');apply_btn=QPushButton('Apply palette');actions.addWidget(preview);actions.addWidget(apply_btn);info.addLayout(actions)
+    hl.addLayout(info,7)
+    art=QLabel();art.setPixmap(QPixmap(str(assets/('journal-dark.png' if dark else 'journal-light.png'))).scaledToWidth(360,Qt.TransformationMode.SmoothTransformation));art.setAccessibleName('El world journal artwork');hl.addWidget(art,3);lay.addWidget(hero)
+    def show_preview():
+        dialog=QDialog(w);dialog.setWindowTitle('Color preview, no changes');dl=QVBoxLayout(dialog)
+        dl.addWidget(label(choices.currentText()+' / color preview',23,True))
+        dl.addWidget(label('This preview does not apply colors, wallpaper or layout.',14,muted=True))
+        file={'Classic':'ElToClassic','Dark fallback':'ElToDark','Light fallback':'ElToLight'}[choices.currentText()]
+        paths_to_try=[Path('/usr/share/color-schemes')/(file+'.colors'),Path(__file__).resolve().parents[2]/'themes/colors'/(file+'.colors')]
+        cp=configparser.ConfigParser(interpolation=None,strict=False);cp.optionxform=str
+        selected=next((p for p in paths_to_try if p.is_file()),None)
+        if selected:
+            cp.read(selected)
+            for title,section,key in [('Window','Colors:Window','BackgroundNormal'),('Text','Colors:Window','ForegroundNormal'),('Selection','Colors:Selection','BackgroundNormal')]:
+                value=cp.get(section,key,fallback='')
+                try:
+                    parts=[int(x) for x in value.split(',')];assert len(parts)==3 and all(0<=x<=255 for x in parts)
+                    swatch=label(title+' / '+value,16);swatch.setStyleSheet('background:rgb('+value+');color:'+('#193f33' if sum(parts)>390 else '#ffffff')+';padding:18px;border:1px solid '+c['line']);dl.addWidget(swatch)
+                except (ValueError,AssertionError):dl.addWidget(label(title+': unavailable',14))
+        else:dl.addWidget(label('Palette file is not installed here. Nothing changed.',15))
+        close=QPushButton('Close preview');close.clicked.connect(dialog.accept);dl.addWidget(close);dialog.exec()
+    preview.clicked.connect(show_preview)
+    def act(fn,confirmation):
+        if QMessageBox.question(w,'ElTo palette preview',confirmation)!=QMessageBox.StandardButton.Yes:return
         try:
-            fn()
-            status.setText('Current palette: ' + current_scheme(config))
-            QMessageBox.information(w, 'ElTo', 'Palette confirmed. Some applications may need to reopen. Full VM integration testing is still pending.')
-        except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
-            QMessageBox.warning(w, 'ElTo', str(error))
-    apply_btn = QPushButton('Apply palette')
-    apply_btn.clicked.connect(lambda: act(lambda: apply(choices.currentText()), 'Save the current palette and apply this palette? Layout, files, login, boot and browser profiles stay unchanged.'))
-    lay.addWidget(apply_btn)
-    reset = QPushButton('Restore saved palette')
-    reset.clicked.connect(lambda: act(restore, 'Restore the palette saved before the first apply? Other settings will not be restored or overwritten.'))
-    lay.addWidget(reset)
-    limitations = QLabel('Planned packs: ' + PLANNED + '.\n\nNot managed yet: panel layout, lock/login, boot, icons, wallpaper, terminal profiles, Zen, media-player chrome, reduced motion or system-wide changes.')
-    limitations.setWordWrap(True); lay.addWidget(limitations)
-    kde = QPushButton('Open KDE Colors')
-    kde.setEnabled(shutil.which('systemsettings') is not None)
-    kde.clicked.connect(lambda: subprocess.Popen(['systemsettings', 'kcm_colors']))
-    lay.addWidget(kde)
-    lay.addStretch()
-    w.resize(540, 570)
+            fn();status.setText(current_scheme(config) or 'Not reported')
+            QMessageBox.information(w,'ElTo','Palette confirmed in KDE settings. Some apps may need to reopen.')
+        except (OSError,RuntimeError,ValueError,subprocess.TimeoutExpired) as error:QMessageBox.warning(w,'ElTo',str(error))
+    apply_btn.clicked.connect(lambda:act(lambda:apply(choices.currentText()),'Save the current palette and apply this palette? Layout, files, login, boot and browser profiles stay unchanged.'))
+    apply_btn.setEnabled(bool(shutil.which('plasma-apply-colorscheme')) and bool(scheme))
+    if not apply_btn.isEnabled():apply_btn.setToolTip('Requires installed Plasma color tool and a known current palette')
+    reset=QPushButton('Restore saved palette');reset.setEnabled((state/'previous.json').is_file());reset.clicked.connect(lambda:act(restore,'Restore the saved palette only?'));lay.addWidget(reset)
+    lay.addWidget(label('Places to explore',24,True))
+    caption=label('World journal concepts / not installed theme packs',14,muted=True);lay.addWidget(caption)
+    cards=QGridLayout();cards.setSpacing(18);lay.addLayout(cards);widgets=[]
+    worlds=[('Flow','The quiet current'),('Retro 95','The playful grid'),('95','A familiar window'),('Mono','Less, with intent'),('Aero','The glass horizon'),('Retro Aero','The floating garden'),('Y2K','A bright signal'),('Unix','The open terminal')]
+    for i,(name,story) in enumerate(worlds):
+        card=QFrame();card.setObjectName('card');cl=QVBoxLayout(card);cl.setContentsMargins(18,16,18,16)
+        thumb={'Flow':'flow','Retro 95':'retro95','Aero':'aero','Retro Aero':'retroaero'}.get(name)
+        if thumb:
+            image=QLabel();image.setPixmap(QPixmap(str(assets/('concept-'+thumb+'.png'))).scaledToWidth(260,Qt.TransformationMode.SmoothTransformation));image.setAccessibleName(name+' concept artwork, not installed');cl.addWidget(image)
+        cl.addWidget(label(name,23,True));cl.addWidget(label(story,15,muted=True));cl.addWidget(label('Story world / full pack planned',12,muted=True))
+        b=QPushButton('Full pack not available');b.setEnabled(False);cl.addWidget(b);cards.addWidget(card,i//4,i%4);widgets.append(card)
+    lay.addWidget(label('Visited is story history, never proof of installation. This app does not change login, boot, browser profiles or panel layout.',12,muted=True))
+    def mode(map_mode):
+        caption.setText('Journal index / conceptual destinations, no locations tracked' if map_mode else 'World journal concepts / not installed theme packs')
+        for i,card in enumerate(widgets):cards.removeWidget(card);cards.addWidget(card,i if map_mode else i//(2 if w.width()<1150 else 4),0 if map_mode else i%(2 if w.width()<1150 else 4))
+    gallery.clicked.connect(lambda:mode(False));atlas.clicked.connect(lambda:mode(True))
+    w.setStyleSheet(f'''
+      QWidget#Themes,QScrollArea,QScrollArea>QWidget>QWidget {{background:{c['surface']};}}
+      QWidget {{color:{c['ink']};}} QLabel {{background:transparent;}} QLabel#muted {{color:{c['muted']};}}
+      QFrame#hero {{background:{c['mint']};border-radius:18px;}}
+      QFrame#card {{background:{c['card']};border:1px solid {c['line']};border-radius:16px;}}
+      QPushButton,QComboBox {{background:{c['card']};border:1px solid {c['line']};border-radius:9px;padding:10px 14px;}}
+      QPushButton:disabled {{color:{c['muted']};background:{c['bg']};}}
+      QPushButton:focus,QComboBox:focus {{border:2px solid {c['gold']};}}
+    ''')
+    w.resize(1450,900);w.setMinimumSize(880,640)
+    old_resize=w.resizeEvent
+    def resized(event):
+        old_resize(event);art.setVisible(w.width()>=1150);mode(False)
+    w.resizeEvent=resized
     return w
 
 
 def main():
     from PyQt6.QtWidgets import QApplication
-    app = QApplication(sys.argv)
-    w = window(); w.show()
+    app=QApplication(sys.argv);w=window();w.show()
+    if '--smoke-test' in sys.argv:
+        from PyQt6.QtCore import QTimer
+        from PyQt6.QtWidgets import QPushButton
+        for b in w.findChildren(QPushButton):
+            if b.text() in ('Gallery','Journal index'):b.click()
+        print('Theme gallery/journal navigation passed; no palette applied')
+        QTimer.singleShot(0,app.quit)
     if '--preview-screenshot' in sys.argv:
         from PyQt6.QtCore import QTimer
-        output = sys.argv[sys.argv.index('--preview-screenshot') + 1]
-        QTimer.singleShot(250, lambda: (w.grab().save(output), app.quit()))
+        output=sys.argv[sys.argv.index('--preview-screenshot')+1]
+        if '--compact' in sys.argv:w.resize(1024,768)
+        QTimer.singleShot(250,lambda:(w.grab().save(output),app.quit()))
     sys.exit(app.exec())
 
 

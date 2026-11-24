@@ -144,7 +144,7 @@ def main():
     metrics=QGridLayout();metrics.setSpacing(18);shell.addLayout(metrics)
     metric_values=[];metric_notes=[];metric_cards=[]
     for i,title in enumerate(('CPU','MEMORY','ROOT FILESYSTEM','TEMPERATURE')):
-        card=QFrame();card.setObjectName('card');cl=QVBoxLayout(card);cl.setContentsMargins(20,16,20,16)
+        card=QFrame();card.setObjectName('card');card.setMinimumHeight(142);cl=QVBoxLayout(card);cl.setContentsMargins(20,16,20,16)
         cl.addWidget(label(title,12,muted=True));value=label('Sampling...',24,True);value.setMinimumHeight(46);cl.addWidget(value)
         note=label('',12,muted=True);cl.addWidget(note);metrics.addWidget(card,0,i);metric_values.append(value);metric_notes.append(note);metric_cards.append(card)
     body=QHBoxLayout();body.setSpacing(20);shell.addLayout(body,1)
@@ -300,11 +300,16 @@ def main():
     timer.start()
     window.resize(*map(int,args.size.split('x')))
     window.setMinimumSize(920,680)
+    table.setMinimumHeight(110)
     def responsive():
         compact=window.width()<1180
         inspector.setVisible(not compact);compact_detail.setVisible(compact)
         heading.setFont(QFont('Lora',23 if compact else 29))
-        for card in metric_cards:metrics.removeWidget(card)
+        for i,card in enumerate(metric_cards):
+            metrics.removeWidget(card);card.setMinimumHeight(96 if compact else 142)
+            metric_values[i].setFont(QFont('Lora',19 if compact else 24));metric_values[i].setMinimumHeight(30 if compact else 46)
+            metric_notes[i].setVisible(not compact)
+            card.layout().setContentsMargins(16,10 if compact else 16,16,10 if compact else 16)
         for i,card in enumerate(metric_cards):metrics.addWidget(card,i//2 if compact else 0,i%2 if compact else i)
     old_resize=window.resizeEvent
     def resized(event):
