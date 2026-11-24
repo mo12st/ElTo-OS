@@ -76,7 +76,7 @@ Our goals:
 - **Arabic-first design,** with native right-to-left (RTL) support.
 - **Performance-aware experiences** for different kinds of hardware.
 
-These are development goals, not claims about features available today. Check the [project status](PROJECT-STATUS.md) to see what already works.
+These are development goals, not claims about features available today. Check the [project status](#project-status) to see what already works.
 
 ---
 
@@ -103,23 +103,11 @@ You don't need to know the destination to enjoy the journey.
 
 ---
 
-## Technical project status and design gallery
+## Project status
 
-The original technical README and design gallery remain below, alongside the ElTo story.
+Technical status, design studies, source layout and development gates. Concepts and source-only work are separate from verified VM behavior.
 
-<div align="center">
-
-<img src="branding/themes/tagline-v9/banner/classic.png" alt="I'm El. ElTo... somewhere" width="100%">
-
-### I'm El. ElTo... somewhere
-
-A personal Arch Linux + KDE Plasma remix with a mint-snail identity and Arabic-first goals.
-
-**Private development preview · ISO build passed · Not a stable release**
-
-</div>
-
-## Visual identity
+### Visual identity
 
 Official tagline: "I'm El. ElTo... somewhere". The wording and punctuation are intentional name wordplay. The additive [v9 branding pack](branding/themes/tagline-v9/README.md) includes all nine identities. Older concept images may still show retired copy. Runtime tagline wiring and optional wallpaper variants are source-only until a new ISO/VM test.
 
@@ -139,13 +127,13 @@ Four wallpapers ship with the identity:
 | **Structure** | **Silence** |
 | ![Structure wallpaper: geometric grid in mint and pistachio](branding/v2/wallpaper-structure.png) | ![Silence wallpaper: faint spiral on mist white](branding/v2/wallpaper-silence.png) |
 
-## Theme concepts
+### Theme concepts
 
 Nine switchable system-wide packs are planned: ElTo Classic (default), ElTo Flow, Retro 95, 95, Aero, Retro Aero, Y2K, Mono and Unix. The visual target covers the logo, boot splash, login, colors, icons, wallpaper, window chrome and panels.
 
 **All images below are concept art, not working themes or VM screenshots.** System-wide switching and app styling remain planned until implemented and VM-tested. Static frost is not proof of live blur or equal performance on weaker hardware.
 
-### Latest concept studies, v6
+#### Latest concept studies, v6
 
 Classic is the default identity. The complete v6 pack contains 52 static scenes, 54 app-icon studies, nine separate companions, 28 font families with licenses, editable sources and checksums. Layouts use one top bar and one slim bottom taskbar, without an extra rail. These are design references, not installed themes or working UI.
 
@@ -169,7 +157,7 @@ Classic is the default identity. The complete v6 pack contains 52 static scenes,
 
 ![Nine six-app workspace concepts v6](branding/themes/previews-v6/apps-overview-v6.jpg)
 
-### Dedicated Zen design studies
+#### Dedicated Zen design studies
 
 ![Nine Zen concept boards v6, not running browser windows](branding/themes/previews-v6/zen-overview-v6.jpg)
 
@@ -181,7 +169,7 @@ Nine different browser/navigation structures and optional local-start companions
 
 A complete Theme Manager remains planned. The separate runtime source currently has a palette-only preview with a saved restore point, not this concept UI or system-wide switching. VM verification is pending. See [milestone M3](MILESTONES.md#m3-plasma-desktop-presets).
 
-### ElTo app studies
+#### ElTo app studies
 
 Control, Pulse and Monitor each have revised v7 nine-theme static studies with different structures per theme, superseding the rejected same-layout studies. Pulse is a notification bar/center. Monitor is a separate performance/task-manager concept. The existing Control Center runtime is only a settings-launcher scaffold; Pulse/Monitor are not implemented by these images. Live data, notification actions and End Task controls require separate implementation and VM proof.
 
@@ -193,13 +181,13 @@ Control, Pulse and Monitor each have revised v7 nine-theme static studies with d
 
 [Editable Control/Pulse/Monitor studies](branding/themes/app-studies-v7/README.md)
 
-### Boot studies
+#### Boot studies
 
 [Classic boot keyframe](branding/themes/concept-v6/concepts/classic-boot-v6.png) · [Unix boot keyframe](branding/themes/concept-v6/concepts/unix-boot-v6.png)
 
 Still artwork, not measured boot progress. Flow, faithful95 and Mono have app/lock/login studies but no standalone desktop/preferences/boot in this pack. [Sources and checksum notes](branding/themes/README.md). Superseded v5 concept files were removed only after the full v6 pack was pushed and its live image rendering confirmed; Git history remains intact. Retained wallpaper names inside the v6 archive preserve the approved pack's exact checksums.
 
-## Project status
+### Build and verification status
 
 | Area | Current evidence |
 | :--- | :--- |
@@ -217,7 +205,7 @@ Still artwork, not measured boot progress. Flow, faithful95 and Mono have app/lo
 
 *Actual QEMU capture from test #1. The job succeeded as an evidence capture, but the OS boot failed. This is not a desktop success.*
 
-### Actual interactive desktop evidence
+#### Actual interactive desktop evidence
 
 | Meta opens the launcher | Escape returns to the desktop |
 | :---: | :---: |
@@ -225,11 +213,11 @@ Still artwork, not measured boot progress. Flow, faithful95 and Mono have app/lo
 
 [Digest-verified test5 archive](https://github.com/mo12st/ElTo-OS/actions/runs/45287148405/artifacts/14874095189), ZIP SHA256 `396fd125f466ba2415ee0f525b620088d05f69fed55768457c2b9c3086b8e66a`. These are actual running-system captures, unlike the concept images above. They show the earlier build5 appearance, not v6 theme implementation. Opening the launcher is not proof that every listed application starts or works.
 
-### Boot-test history
+#### Boot-test history
 
 Test #1 failed at the initramfs root mount. Build #4 fixed the missing archiso-hook dependency. Test #2 reached systemd but stopped at interactive timezone setup. Build #5 fixes live-service initialization and reaches Plasma in test #3. This is boot evidence only, not proof of all applications, stability or installation.
 
-## What is in the source
+### What is in the source
 
 The goal is a small, understandable layer over Arch, not a new package manager or a heavily patched desktop.
 
@@ -247,7 +235,7 @@ The goal is a small, understandable layer over Arch, not a new package manager o
 
 The selected applications include Firefox, Dolphin, Konsole, Kate, Ark, Okular, Gwenview, Spectacle, KDE Connect, btop and fastfetch. The source keeps the full chosen package set rather than cutting features merely to fit the build runner.
 
-## Build and download
+### Build and download
 
 1. Open **Actions**, select **Build ElTo OS ISO**, and choose **Run workflow** on `main`.
 2. Wait for the run to finish. Check the final conclusion and artifact list.
@@ -260,7 +248,7 @@ Artifacts expire after **3 days**. They are development outputs, not permanent r
 
 The manual workflow uses an isolated privileged Arch container on an Ubuntu runner. It restores the source, applies a documented CI compatibility patch to add the missing live-image initramfs hooks package and drop the obsolete kms hook, initializes the Arch keyring, installs current build tools, validates the source, and runs `mkarchiso`. It uploads the ISO and build logs as artifacts.
 
-## Source map
+### Source map
 
 The OS source is now ordinary editable files under `source/ElTo-OS/`. All **164 original file entries** were imported byte-for-byte with executable bits preserved. The original compressed archive remains under `source-parts/` for provenance, not as the editing path. See [source provenance](source/ElTo-OS/SOURCE-PROVENANCE.md). The ISO workflow builds from the editable tree and applies its documented compatibility fixes in a disposable build copy.
 
@@ -285,13 +273,13 @@ ElTo-OS/
 
 The original documentation and license notices remain in the archive. Review the component notices before redistribution; this private preview is not a licensing audit.
 
-## Roadmap for review
+### Roadmap for review
 
 The complete approved scope and test gates are organized in [development milestones](MILESTONES.md), including localization, recovery, the Plasma Hyprland-like preset, guest isolation, Wine, sounds and Easter Eggs. All remain planned until their own evidence is recorded.
 
 The six discussed feature areas are approved for development, not implemented features. Changes that affect disks, updates or recovery need separate review and disposable-VM tests.
 
-### Release gates
+#### Release gates
 
 - [x] Produce an ISO and checksum through CI.
 - [ ] Inspect UEFI boot evidence and reach an interactive Plasma desktop.
@@ -300,7 +288,7 @@ The six discussed feature areas are approved for development, not implemented fe
 - [ ] Test full-system updates, interruption handling and documented recovery.
 - [ ] Review known issues, licenses and hardware coverage before a release candidate.
 
-### Proposed features
+#### Proposed features
 
 | Priority | Proposal | Acceptance target |
 | :--- | :--- | :--- |
@@ -316,13 +304,13 @@ The six discussed feature areas are approved for development, not implemented fe
 | P1 | Clean mint-snail boot splash | Plymouth artwork and a quiet normal boot, with diagnostic fallback. Boot speed is currently unmeasured; no delays may be hidden as optimization. |
 | Maintenance | Normal source tree and build metadata | Directly editable files, documented changes and captured versions; do not claim reproducible builds without proof. |
 
-### Recovery safety design
+#### Recovery safety design
 
 Before enabling update writes, detect the actual root filesystem and Snapper configuration, verify free space, prevent concurrent package transactions, and distinguish live sessions from installed systems. A snapshot must include a boot-compatible kernel/modules state; data such as home directories must not be silently reverted. Never automatically erase or prune the last known-good snapshot. A failed update must preserve logs and a recovery route, not trigger a reboot loop.
 
 VM acceptance must cover snapshot failure, low disk space, interrupted update, failed service, broken kernel boot, successful recovery and the normal healthy path. Encryption, bootloader and subvolume layouts need their own coverage. No automatic rollback or host disk changes are enabled in this preview.
 
-## Contributing to this private preview
+### Contributing to this private preview
 
 Keep changes small and explain their effect. Separate artwork, package selection, defaults and privileged actions. Add a test for behavior changes. Do not introduce automatic disk erasure, silent rollback, partial upgrades, or hidden telemetry. Record what was actually tested and what remains unknown.
 
