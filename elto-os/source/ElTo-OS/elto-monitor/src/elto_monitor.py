@@ -108,33 +108,132 @@ def gib(value):
 
 def main():
     import sys
+    import argparse
     from PyQt6.QtCore import Qt, QTimer
+    from PyQt6.QtGui import QFontDatabase
     from PyQt6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QLabel,
                                  QTableWidget, QTableWidgetItem, QPushButton,
-                                 QHeaderView, QAbstractItemView)
-    app = QApplication(sys.argv)
+                                 QHeaderView, QAbstractItemView, QHBoxLayout,
+                                 QFrame, QLineEdit, QListWidget)
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--capture')
+    parser.add_argument('--filter', default='')
+    parser.add_argument('--smoke-test', action='store_true')
+    args = parser.parse_args()
+    app = QApplication([sys.argv[0]])
+    fonts = Path(__file__).resolve().parents[2] / 'installer/questionnaire/assets/fonts'
+    if not fonts.exists():
+        fonts = Path('/usr/share/elto/installer-preview/assets/fonts')
+    for font in fonts.glob('*.ttf'):
+        QFontDatabase.addApplicationFont(str(font))
     window = QWidget()
-    window.setWindowTitle('ElTo Monitor | read-only foundation')
-    layout = QVBoxLayout(window)
-    heading = QLabel('ElTo Monitor')
-    heading.setStyleSheet('font-size:24px; font-weight:600;')
-    layout.addWidget(heading)
-    layout.addWidget(QLabel('Live Linux counters, refreshed every 2 seconds. No End Task action yet.'))
+    window.setWindowTitle('ElTo Monitor | Classic, read-only')
+    shell = QVBoxLayout(window)
+    shell.setContentsMargins(0, 0, 0, 0)
+    shell.setSpacing(0)
+    bar = QLabel('ElTo Monitor / Live Linux counters')
+    bar.setObjectName('Bar')
+    shell.addWidget(bar)
+    body = QHBoxLayout()
+    body.setSpacing(0)
+    shell.addLayout(body, 1)
+    sidebar = QFrame()
+    sidebar.setObjectName('Sidebar')
+    sidebar.setFixedWidth(220)
+    side = QVBoxLayout(sidebar)
+    side.setContentsMargins(22, 24, 18, 24)
+    side.addWidget(QLabel('Monitor'))
+    nav = QListWidget()
+    nav.setAccessibleName('Monitor sections')
+    for label in ('Overview', 'Processes', 'Storage'):
+        nav.addItem(label)
+    side.addWidget(nav, 1)
     summary = QLabel()
+    summary.setObjectName('Summary')
     summary.setWordWrap(True)
-    layout.addWidget(summary)
+    side.addWidget(summary)
+    body.addWidget(sidebar)
+    content = QWidget()
+    layout = QVBoxLayout(content)
+    layout.setContentsMargins(28, 24, 28, 22)
+    layout.setSpacing(14)
+    title_row = QHBoxLayout()
+    heading = QLabel('Processes')
+    heading.setObjectName('Heading')
+    title_row.addWidget(heading, 1)
+    search = QLineEdit()
+    search.setPlaceholderText('Search process or PID')
+    search.setAccessibleName('Filter processes by name or PID')
+    search.setMaximumWidth(270)
+    title_row.addWidget(search)
+    layout.addLayout(title_row)
+    intro = QLabel('Live counters, refreshed every 2 seconds. Read-only; no End Task action.')
+    intro.setWordWrap(True)
+    layout.addWidget(intro)
     table = QTableWidget(0, 5)
     table.setHorizontalHeaderLabels(['PID', 'Process', 'UID', 'CPU %', 'Memory (RSS)'])
     table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
     table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
     table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
     table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-    layout.addWidget(table)
+    table.verticalHeader().setVisible(False)
+    table.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+    table.setShowGrid(False)
+    table.setAlternatingRowColors(True)
+    table.setAccessibleName('Read-only live process list')
+    layout.addWidget(table, 1)
+    detail = QLabel('Select a process to inspect its identity. No signal is sent.')
+    detail.setWordWrap(True)
+    layout.addWidget(detail)
     status = QLabel()
+    status.setObjectName('Status')
     status.setWordWrap(True)
     layout.addWidget(status)
     pause = QPushButton('Pause updates')
-    layout.addWidget(pause)
+    layout.addWidget(pause, alignment=Qt.AlignmentFlag.AlignRight)
+    body.addWidget(content, 1)
+    window.setStyleSheet("""
+      QWidget {background:#fbfdfb;color:#174639;font-family:'Source Sans 3';font-size:16px;}
+      QLabel {background:transparent;}
+      QLabel#Bar {background:#dfebe4;padding:14px 24px;font-size:19px;font-weight:600;}
+      QFrame#Sidebar, QListWidget {background:#ecf3ee;border:0;}
+      QListWidget::item {padding:14px 12px;margin:3px 0;}
+      QListWidget::item:selected {background:#d4e2d9;color:#174639;font-weight:600;}
+      QLabel#Heading {font-family:Lora;font-size:34px;}
+      QLabel#Summary, QLabel#Status {font-size:14px;color:#507469;}
+      QTableWidget {border:0;alternate-background-color:#f0f6f2;selection-background-color:#cee3d8;selection-color:#174639;}
+      QTableWidget::item {padding:7px;border-bottom:1px solid #d2ddd6;}
+      QHeaderView::section {background:#fbfdfb;color:#174639;border:0;padding:8px;font-weight:600;}
+      QLineEdit, QPushButton {border:1px solid #9db9aa;border-radius:6px;padding:8px;background:#fbfdfb;}
+      QLineEdit:focus, QPushButton:focus, QListWidget:focus {outline:2px solid #267d5c;}
+    """)
+    def filter_rows():
+        query = search.text().strip().casefold()
+        for row in range(table.rowCount()):
+            values = [table.item(row, col).text().casefold() for col in (0, 1)
+                      if table.item(row, col) is not None]
+            table.setRowHidden(row, bool(query) and not any(query in value for value in values))
+
+    def selection():
+        row = table.currentRow()
+        if row >= 0 and table.item(row, 0) and table.item(row, 1):
+            detail.setText('Selected: ' + table.item(row, 1).text() + ' / PID ' +
+                           table.item(row, 0).text() + '. Read-only, no End Task action.')
+        else:
+            detail.setText('Select a process to inspect its identity. No signal is sent.')
+
+    search.textChanged.connect(filter_rows)
+    table.itemSelectionChanged.connect(selection)
+    def section(index):
+        heading.setText(('Overview', 'Processes', 'Storage')[index])
+        table.setVisible(index == 1)
+        search.setVisible(index == 1)
+        detail.setVisible(index == 1)
+        intro.setText(('CPU, memory, root filesystem and readable thermal counters are shown in the sidebar. No invented readings.',
+                       'Live counters, refreshed every 2 seconds. Read-only; no End Task action.',
+                       'Root filesystem usage is shown in the sidebar. A live overlay is not a physical drive; disk inventory is not implemented.')[index])
+    nav.currentRowChanged.connect(section)
+    nav.setCurrentRow(1)
     reader, prior, previous_cpu = Reader(), {}, None
     previous_time = None
     hz = os.sysconf('SC_CLK_TCK')
@@ -188,6 +287,8 @@ def main():
             prior = {}
             errors.append('Process list unavailable.')
         previous_time = now
+        filter_rows()
+        selection()
         status.setText(' '.join(errors) + ' CPU per process uses one logical CPU = 100%, so multithreaded tasks can exceed 100%. RSS includes shared pages. Root filesystem may be a live overlay, not a physical drive. Read-only; no signals or privilege escalation.')
 
     timer = QTimer(window)
@@ -208,8 +309,24 @@ def main():
     pause.clicked.connect(toggle)
     refresh()
     timer.start()
-    window.resize(880, 670)
+    window.resize(1180, 760)
     window.show()
+    search.setText(args.filter)
+    if args.smoke_test:
+        search.setText('zzzz-elto-no-match')
+        assert all(table.isRowHidden(row) for row in range(table.rowCount()))
+        search.clear()
+        assert all(not table.isRowHidden(row) for row in range(table.rowCount()))
+        for index in (0, 2, 1):
+            nav.setCurrentRow(index)
+        toggle()
+        assert not timer.isActive()
+        toggle()
+        assert timer.isActive()
+        print('Monitor filter/navigation/pause smoke passed; read-only')
+        QTimer.singleShot(0, app.quit)
+    if args.capture:
+        QTimer.singleShot(2300, lambda: (window.grab().save(args.capture), app.quit()))
     sys.exit(app.exec())
 
 

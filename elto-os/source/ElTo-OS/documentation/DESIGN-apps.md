@@ -43,3 +43,17 @@ real pages only where no good upstream module exists.
 ## Not started
 - Arabic localization of the apps (the user is Arabic-speaking; the
   system locale and fonts already support Arabic). Planned with Phase 4.
+
+## ElTo Monitor Classic source layout
+
+The process-first Classic layout now has a compact source list, real process
+filter, selection identity, sidebar counters and pause/resume. The original
+read-only Linux parsers remain in use. Overview and Storage are honest metric
+views, not invented charts or disk inventory. Temperature stays unavailable
+when no thermal zones can be read. No End Task action exists.
+
+Local parser tests (12), Qt filter/navigation/pause smoke and pixel inspection
+passed. These measurements are from the local test environment, not an ElTo
+ISO performance benchmark. The new layout is not in ISO8 and needs target-VM
+validation. Other theme structures and the Pulse notification backend remain
+unimplemented.
