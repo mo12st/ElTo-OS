@@ -98,3 +98,7 @@ Status: private development preview. No public release or spending is authorized
 ## Delivery rule
 
 Report milestones with commit/run/artifact evidence and a short known-issues list. Never convert a green build, installed package, mockup or scaffold into a claim that a feature works.
+
+## Native code and low-spec acceptance
+
+Rust is the user-selected direction for ElTo program logic. Stage1 adds a dependency-free metrics library and experimental CLI under source/ElTo-OS/rust, locally compiled/tested but not shipped in ISO or VM-verified. Keep existing Python scaffolds until parity and native Qt/Kirigami integration pass. No speed claim from language alone. See the Rust README and documentation/LOW-SPEC-TEST-PLAN.md for staged gates and proposed budgets. These are targets, not advertised minimum hardware requirements.
