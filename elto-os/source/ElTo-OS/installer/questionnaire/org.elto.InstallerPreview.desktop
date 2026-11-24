@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ElTo Installer Preview (no installation)
+Comment=Local setup journey prototype. Calamares untested. No disk operations.
+Exec=python /usr/share/elto/installer-preview/preview.py
+Icon=elto
+Terminal=false
+Categories=System;

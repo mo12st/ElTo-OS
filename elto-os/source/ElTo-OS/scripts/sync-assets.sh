@@ -99,3 +99,18 @@ for variant in "$ROOT"/wallpapers/tagline-v9/*; do
   install -Dm644 "$variant/metadata.json" "$target/metadata.json"
 done
 install -Dm644 "$ROOT/branding/tagline-v9/branding.json" "$A/usr/share/elto/branding/tagline-v9.json"
+
+# Safe local installer journey preview only. Does not launch Calamares or write disks.
+preview="$A/usr/share/elto/installer-preview"
+mkdir -p "$preview"
+cp "$ROOT/installer/questionnaire/"*.py "$ROOT/installer/questionnaire/"*.json "$preview/"
+cp -r "$ROOT/installer/questionnaire/assets" "$preview/"
+find "$preview" -name __pycache__ -type d -prune -exec rm -rf {} +
+install -Dm644 "$ROOT/installer/questionnaire/org.elto.InstallerPreview.desktop" "$A/usr/share/applications/org.elto.InstallerPreview.desktop"
+
+for pack in classic-v2 classic-dark-v1; do
+  master="$ROOT/../../branding/installer/$pack"
+  mkdir -p "$preview/packs/$pack"
+  cp "$master/tokens.json" "$preview/packs/$pack/"
+  cp -r "$master/assets" "$preview/packs/$pack/"
+done

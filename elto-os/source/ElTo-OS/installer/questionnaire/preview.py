@@ -6,7 +6,8 @@ import sys
 from pathlib import Path
 from model import plan, CATALOG
 
-PACK = Path(__file__).resolve().parents[4] / 'branding/installer/classic-v2'
+HERE = Path(__file__).resolve().parent
+PACK = HERE / 'packs/classic-v2' if (HERE / 'packs/classic-v2').exists() else HERE.parents[3] / 'branding/installer/classic-v2'
 
 
 def main():
