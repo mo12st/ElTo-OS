@@ -68,6 +68,8 @@ install -Dm644 "$ROOT/elto-control-center/org.elto.ControlCenter.desktop" "$A/us
 
 install -Dm644 "$ROOT/elto-theme-manager/org.elto.ThemeManager.desktop" "$A/usr/share/applications/org.elto.ThemeManager.desktop"
 
+install -Dm755 "$ROOT/elto-cli/elto.py" "$A/usr/local/bin/elto"
+
 # Live-only service defaults, previously applied only by CI (build5).
 # These links are inside the ISO profile, never the build host's /etc.
 live="$A/etc"

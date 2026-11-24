@@ -74,11 +74,18 @@ Status: private development preview. No public release or spending is authorized
 
 ## M6. Installation and platform hardening
 
-- Calamares remains a configuration skeleton, not shipped in the first ISO.
+- Graphical ISO installer requested: simple, light and polished, with several approved ElTo appearance choices. Evaluate Calamares as the current candidate, not a confirmed shipped choice. Implement after core OS foundations and before/alongside full theme work.
+- Calamares remains a configuration skeleton, not shipped in the first ISO. Keep appearance selection separate from partition/destructive confirmations. Theme choice must never hide disk, encryption or data-loss warnings.
 - Test explicit partition selection, clear destructive confirmation, successful install, boot after ISO removal and removal of live-only privileges/autologin.
 - Secure Boot, full-disk encryption, hardware-specific driver changes and broader hardware support stay planned until their own test coverage exists.
 - No host disk or personal data is used for installation/recovery tests.
 - Custom ElTo kernel is research only, no untested tuning or kernel fork planned for the first release.
+
+## M7. Theme store, after core OS and theme validation
+
+- Build core OS/apps and disposable-VM tests first, then nine system-wide theme packs, then a local/offline-first theme store.
+- Private repository only, no payments or publishing. Imported packs need a reviewed manifest, license, scoped files, integrity checks, preview, explicit install, restore and failure handling. No arbitrary install scripts.
+- A local catalog or design preview is not a working theme store.
 
 ## Delivery rule
 
