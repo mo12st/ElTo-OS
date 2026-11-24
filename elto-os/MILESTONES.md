@@ -102,3 +102,9 @@ Report milestones with commit/run/artifact evidence and a short known-issues lis
 ## Native code and low-spec acceptance
 
 Rust is the user-selected direction for ElTo program logic. Stage1 adds a dependency-free metrics library and experimental CLI under source/ElTo-OS/rust, locally compiled/tested but not shipped in ISO or VM-verified. Keep existing Python scaffolds until parity and native Qt/Kirigami integration pass. No speed claim from language alone. See the Rust README and documentation/LOW-SPEC-TEST-PLAN.md for staged gates and proposed budgets. These are targets, not advertised minimum hardware requirements.
+
+## Needs-based installer and small-tool follow-through
+
+Needs-based setup has a non-installing local questionnaire/model prototype,10 tests and untested generated Calamares dummy config under installer/questionnaire. No packages, services or disks change. Minimal target composition, browser/accessibility coverage and dependency-size resolution remain open before real disposable-disk install tests. The current full live root is not a minimal target.
+
+Main ElTo family remains Welcome, Control, Pulse notifications, Monitor/task manager and Theme Center/store. Do not replace these with the small-tool list. Candidate later utilities: Info reuses read-only CLI, Space scans chosen-folder usage without deletion, Quick reuses native settings, Capture reuses Spectacle. Notes waits for a missing workflow. No new always-running helpers or automatic cleaner.

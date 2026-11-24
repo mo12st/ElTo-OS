@@ -1,0 +1,11 @@
+---
+componentName: elto
+strings:
+  productName: ElTo questionnaire dummy preview
+  shortProductName: ElTo dummy preview
+  version: prototype
+  versionedName: ElTo questionnaire, NO INSTALLATION
+images:
+  productLogo: choice.png
+  productIcon: choice.png
+  productWelcome: choice.png
