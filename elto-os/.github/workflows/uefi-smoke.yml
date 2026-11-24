@@ -64,7 +64,8 @@ jobs:
             -drive if=pflash,format=raw,file=/tmp/elto-vars.fd \
             -cdrom "$(find iso -name '*.iso' -print -quit)" -boot d \
             -drive file=/tmp/elto-testcd.iso,media=cdrom,readonly=on,index=3 \
-            -drive file=/tmp/elto-disposable-test.qcow2,format=qcow2,if=virtio,serial=ELTO-DISPOSABLE \
+            -drive file=/tmp/elto-disposable-test.qcow2,format=qcow2,if=none,id=eltotarget \
+            -device virtio-blk-pci,drive=eltotarget,serial=ELTO-DISPOSABLE \
             -nic user,model=virtio-net-pci -vga virtio \
             -display none -serial file:evidence/serial.log \
             -qmp unix:/tmp/elto-qmp.sock,server=on,wait=off \
