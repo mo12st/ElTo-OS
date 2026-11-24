@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Optional desktop field guide, distinct from the disk installer.
-Classic v10 UI. Tools are guarded by real installed paths. No background
+Classic v12 UI. Tools are guarded by real installed paths. No background
 service, network request or autostart write occurs at launch. Optional
 package installs retain a separate confirmation and native authorization.
 """
@@ -111,6 +111,19 @@ def set_login_enabled(enabled):
                       'Terminal=false\nHidden=' + ('false' if enabled else 'true') + '\n')
 
 
+def svg_pixmap(path, size):
+    from PyQt6.QtCore import Qt, QRectF
+    from PyQt6.QtGui import QPixmap, QPainter
+    from PyQt6.QtSvg import QSvgRenderer
+    renderer = QSvgRenderer(str(path))
+    pixmap = QPixmap(size, size)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    renderer.render(painter, QRectF(0, 0, size, size))
+    painter.end()
+    return pixmap
+
+
 def main():
     import json
     from pathlib import Path
@@ -133,19 +146,33 @@ def main():
     colors = json.loads((assets / 'tokens.json').read_text())
     dark = '--dark' in sys.argv or (app.palette().window().color().lightness() < 128 and '--light' not in sys.argv)
     c = colors['dark' if dark else 'light']
+    mode = 'dark' if dark else 'light'
+
+    def art_pixmap(name, width):
+        return QPixmap(str(assets / 'art' / f'{name}-{mode}.png')).scaledToWidth(
+            width, Qt.TransformationMode.SmoothTransformation)
+
+    def icon(name, size=24):
+        return svg_pixmap(assets / 'icons' / f'{name}-{mode}.svg', size)
+
     win.setStyleSheet(f'''
         QWidget {{ color: {c['ink']}; }}
-        QWidget#home {{ background: {c['surface']}; }}
-        QScrollArea {{ border: none; background: {c['surface']}; }}
+        QWidget#home {{ background: {c['bg']}; }}
+        QScrollArea {{ border: none; background: {c['bg']}; }}
+        QLabel {{ background: transparent; }}
         QLabel#muted {{ color: {c['muted']}; }}
-        QFrame#card {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 18px; }}
-        QFrame#footer {{ background: {c['pale']}; border-radius: 12px; }}
-        QLabel#badge {{ background: {c['mint']}; border-radius: 10px; padding: 7px; }}
+        QFrame#card {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 17px; }}
+        QFrame#card:hover {{ border: 2px solid {c['gold']}; }}
+        QFrame#footer {{ background: {c['paper']}; border: 1px solid {c['line']}; border-radius: 12px; }}
+        QLabel#badge {{ background: {c['mint']}; color: {c['forest']}; border-radius: 10px; padding: 6px 10px; font-weight: 600; }}
+        QLabel#well {{ background: {c['mint']}; border-radius: 12px; padding: 8px; }}
         QPushButton {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 9px; padding: 10px 18px; }}
-        QPushButton#primary {{ background: {c['deep']}; color: {c['on']}; border-color: {c['deep']}; }}
-        QPushButton#cardlink {{text-align:left;border:0;background:transparent;font-weight:600;padding:8px 0;}}
+        QPushButton:hover {{ border: 2px solid {c['gold']}; }}
+        QPushButton#primary {{ background: {c['forest']}; color: {c['on']}; border-color: {c['forest']}; font-weight: 600; }}
+        QPushButton#cardlink {{ text-align: left; border: 0; background: transparent; font-weight: 600; color: {c['forest']}; padding: 8px 0 0 0; }}
         QPushButton:focus {{ border: 2px solid {c['gold']}; }}
         QPushButton:disabled {{ color: {c['muted']}; background: {c['bg']}; }}
+        QCheckBox {{ padding: 4px; }}
     ''')
     win.setObjectName('home')
     outer = QVBoxLayout(win)
@@ -153,7 +180,7 @@ def main():
     scroll = QScrollArea(); scroll.setWidgetResizable(True)
     content = QWidget(); content.setObjectName('home')
     scroll.setWidget(content); outer.addWidget(scroll)
-    root = QVBoxLayout(content); root.setContentsMargins(38, 34, 38, 26); root.setSpacing(26)
+    root = QVBoxLayout(content); root.setContentsMargins(38, 34, 38, 26); root.setSpacing(20)
 
     def label(text, size=17, serif=False, muted=False):
         w = QLabel(text); w.setWordWrap(True)
@@ -171,7 +198,7 @@ def main():
         'Files': ['dolphin'], 'Terminal': ['konsole'], 'System information': ['kinfocenter'],
     }
     def available(command):
-        if len(command)>1 and command[1].endswith('.py'):
+        if len(command) > 1 and command[1].endswith('.py'):
             return Path(command[1]).is_file()
         return bool(shutil.which(command[0]))
 
@@ -209,42 +236,61 @@ def main():
         lay.addWidget(button('Optional software', optional_software))
         lay.addWidget(button('Close', dialog.accept)); dialog.resize(500, 540); dialog.exec()
 
+    # Hero: editorial field-guide copy beside the desk illustration.
     hero = QHBoxLayout(); hero.setSpacing(28)
     copy = QVBoxLayout(); copy.setSpacing(12)
-    copy.addWidget(label('YOUR DESKTOP FIELD GUIDE', 12, muted=True))
-    title = label('Somewhere to call your own.', 33, True); copy.addWidget(title)
+    badge = label('FIELD GUIDE / 01', 12); badge.setObjectName('badge'); badge.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Maximum)
+    copy.addWidget(badge)
+    title = label('A desktop with a story.', 33, True); copy.addWidget(title)
     copy.addWidget(label("I'm El. ElTo... somewhere", 20))
-    copy.addWidget(label('You are home. Take a look around, or get straight to work.', 18, muted=True))
+    copy.addWidget(label('El has seen nine worlds. This little corner is yours.', 18, muted=True))
     actions = QHBoxLayout()
-    actions.addWidget(button('Explore my desktop', browse, True))
+    actions.addWidget(button('Explore the desktop', browse, True))
     actions.addWidget(button('Close Welcome', win.close)); actions.addStretch()
     copy.addSpacing(12); copy.addLayout(actions); copy.addStretch()
     hero.addLayout(copy, 7)
-    art = QLabel(); art.setPixmap(QPixmap(str(assets / ('journal-dark.png' if dark else 'journal-light.png'))).scaledToWidth(360, Qt.TransformationMode.SmoothTransformation))
-    art.setAccessibleName('El in the orbital field journal'); art.setFixedWidth(360)
-    art.setStyleSheet('border-radius:18px;');hero.addWidget(art, 3); root.addLayout(hero)
-    rule = QFrame(); rule.setFrameShape(QFrame.Shape.HLine); root.addWidget(rule)
-    heading = QHBoxLayout(); heading.addWidget(label('Make it feel like you.', 24, True)); heading.addStretch()
-    note = label('A guide, never a required checklist', 14, muted=True); note.setMinimumWidth(320); heading.addWidget(note); root.addLayout(heading)
+    art = QLabel(); art.setPixmap(art_pixmap('desk-585x335', 360))
+    art.setAccessibleName('El at a desk, an open field note'); art.setFixedWidth(360)
+    hero.addWidget(art, 3); root.addLayout(hero)
+    rule = QFrame(); rule.setFrameShape(QFrame.Shape.HLine); rule.setStyleSheet('color: ' + c['line']); root.addWidget(rule)
+
+    heading = QHBoxLayout(); heading.addWidget(label('Where would you like to begin?', 24, True)); heading.addStretch()
+    note = label('OPTIONAL / NO SETUP REQUIRED', 12, muted=True); note.setMinimumWidth(240); heading.addWidget(note); root.addLayout(heading)
+
     grid = QGridLayout(); grid.setSpacing(20)
     cards = []
-    specs = [('01', 'Find your world', 'Explore the available palette previews.', 'Themes & the atlas'),
-             ('02', 'Settle in', 'Display, sound and shortcuts.', 'Open Control'),
-             ('03', 'Meet your tools', 'A small, useful ElTo family.', 'Browse tools')]
-    for i, (number, name, description, action) in enumerate(specs):
-        card = QFrame(); card.setObjectName('card'); lay = QVBoxLayout(card); lay.setContentsMargins(22, 20, 22, 20); lay.setSpacing(13)
-        badge = label(number, 17); badge.setObjectName('badge'); badge.setFixedWidth(48); lay.addWidget(badge)
-        lay.addWidget(label(name, 23, True)); lay.addWidget(label(description, 17, muted=True)); lay.addStretch()
-        cmd = tools.get(action)
-        b = button(action + '  >', (lambda _=False, command=cmd: launch(command)) if cmd else browse)
-        if cmd:
+    specs = [
+        ('atlas-510x139', 'map', 'Find your world', 'An atlas of places El remembers.', 'Open Theme Center', tools['Themes & the atlas']),
+        ('tools-510x139', 'sliders', 'Make room for you', 'Display, sound and small details.', 'Open Control', tools['Open Control']),
+        ('bridge-510x139', 'book', 'Meet the ElTo tools', 'A useful family, with no busywork.', None, None),
+    ]
+    for i, (strip, symbol, name, description, action, cmd) in enumerate(specs):
+        card = QFrame(); card.setObjectName('card'); card.setAttribute(Qt.WidgetAttribute.WA_Hover, True)
+        lay = QVBoxLayout(card); lay.setContentsMargins(18, 16, 18, 18); lay.setSpacing(10)
+        scene = QLabel(); scene.setPixmap(art_pixmap(strip, 300)); scene.setAccessibleName('Decorative El field-note scene')
+        scene.setStyleSheet(f'border-radius: 10px; border: 1px solid {c["line"]};')
+        scene.setMinimumHeight(88); scene.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        lay.addWidget(scene)
+        row = QHBoxLayout(); row.setSpacing(10)
+        well = QLabel(); well.setObjectName('well'); well.setPixmap(icon(symbol, 22)); well.setFixedSize(40, 40)
+        well.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        row.addWidget(well); row.addWidget(label(name, 22, True), 1); lay.addLayout(row)
+        lay.addWidget(label(description, 16, muted=True)); lay.addStretch()
+        if cmd is not None:
+            b = button(action + '  >', (lambda _=False, command=cmd: launch(command)))
             b.setEnabled(available(cmd)); b.setToolTip('Open tool' if available(cmd) else 'Not installed on this system')
-        lay.addWidget(b); effect=QGraphicsDropShadowEffect(card);effect.setBlurRadius(2);effect.setOffset(2,4);effect.setColor(QColor('#20362b' if dark else '#d3dece'));card.setGraphicsEffect(effect)
-        b.setObjectName('cardlink');card.setMinimumHeight(228); grid.addWidget(card, 0, i); cards.append(card)
+        else:
+            b = button('Browse your tools  >', browse)
+        b.setObjectName('cardlink'); lay.addWidget(b)
+        effect = QGraphicsDropShadowEffect(card); effect.setBlurRadius(2); effect.setOffset(2, 4)
+        effect.setColor(QColor('#20362b' if dark else '#d3dece')); card.setGraphicsEffect(effect)
+        card.setMinimumHeight(268); grid.addWidget(card, 0, i); cards.append(card)
     root.addLayout(grid)
+
     footer = QFrame(); footer.setObjectName('footer'); foot = QHBoxLayout(footer); foot.setContentsMargins(18, 12, 18, 12)
-    footer_text = label('Start here whenever you like.', 16); footer_text.setMinimumWidth(330); foot.addWidget(footer_text); foot.addStretch()
-    check = QCheckBox('Show Welcome at login'); check.setChecked(login_enabled())
+    footer_text = label('A home hub, not an installer. Come back whenever you like.', 15)
+    footer_text.setMinimumWidth(330); foot.addWidget(footer_text); foot.addStretch()
+    check = QCheckBox('Show at login'); check.setChecked(login_enabled())
     def save_login(checked):
         try: set_login_enabled(checked)
         except OSError:
@@ -260,14 +306,14 @@ def main():
         title.setFont(QFont('Lora', 27 if compact else 33))
         for card in cards: grid.removeWidget(card)
         for i, card in enumerate(cards): grid.addWidget(card, i if compact else 0, 0 if compact else i)
-    win.resize(1480, 850); win.show(); responsive()
+    win.resize(1480, 880); win.show(); responsive()
     old_resize = win.resizeEvent
     def resized(event):
         old_resize(event); responsive()
     win.resizeEvent = resized
     if os.environ.get('ELTO_SCREENSHOT'):
         def capture():
-            size = os.environ.get('ELTO_SCREENSHOT_SIZE', '1480x850').split('x')
+            size = os.environ.get('ELTO_SCREENSHOT_SIZE', '1480x880').split('x')
             win.resize(*map(int, size)); responsive()
             QTimer.singleShot(150, lambda: (win.grab().save(os.environ['ELTO_SCREENSHOT']), app.quit()))
         QTimer.singleShot(150, capture)
