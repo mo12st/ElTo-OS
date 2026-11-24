@@ -4,6 +4,8 @@ set -euxo pipefail
 grep -q archisobasedir /proc/cmdline
 # Verify that no target hard disk was attached at all.
 test -z "$(lsblk -dn -o TYPE | grep '^disk$' || true)"
+sudo pacman-key --init
+sudo pacman-key --populate archlinux
 sudo pacman -Sy --noconfirm yaml-cpp
 sudo tar -C / -xzf /mnt/calamares-visual-only.tar.gz
 sudo ldconfig
