@@ -72,3 +72,13 @@ launcher and has not passed inside a VM with a disposable disk. Target cleanup
 is a dry-run plan only. The separate build-vm-installer.sh uses a narrow module
 allowlist, enables Python/KPMCore requirements and disables unsafe partition
 flags. It has shell-syntax validation only, not a completed native build.
+
+## Schema check caveat
+
+All nine module drafts were checked against the shipped 3.4.3 JSON schemas.
+This caught and fixed missing users.autologinGroup. The upstream partition
+schema omits defaultPartitionTableType and requiredPartitionTableType even
+though its example config documents them and its implementation reads them.
+Those two keys were reviewed against the code separately; the remaining
+partition object passes its schema. This is static evidence, not a runtime
+partitioning test.
