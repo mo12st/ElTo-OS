@@ -5,7 +5,7 @@ exec > >(tee /tmp/native-preflight-session.log | sudo tee /dev/ttyS0) 2>&1
 python /mnt/vm-install/guard.py
 sudo pacman-key --init
 sudo pacman-key --populate archlinux
-sudo pacman -Sy --noconfirm yaml-cpp kpmcore squashfs-tools
+sudo pacman -Sy --noconfirm yaml-cpp kpmcore squashfs-tools libpwquality os-prober smartmontools
 unsquashfs -ll /run/archiso/bootmnt/elto/x86_64/airootfs.sfs boot etc/mkinitcpio.d usr/lib/modules
 sudo tar -C / -xzf /mnt/calamares-vm-installer-UNTESTED.tar.gz
 sudo ldconfig
