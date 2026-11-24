@@ -1,32 +1,58 @@
 {
+  "ew-resize": [
+    "h_double_arrow",
+    "sb_h_double_arrow",
+    "col-resize",
+    "size_hor"
+  ],
+  "nwse-resize": [
+    "size_fdiag",
+    "bd_double_arrow",
+    "top_left_corner",
+    "bottom_right_corner"
+  ],
+  "not-allowed": [
+    "crossed_circle",
+    "forbidden",
+    "no-drop"
+  ],
   "default": [
-    "left_ptr",
     "arrow",
+    "left_ptr",
     "top_left_arrow"
   ],
-  "pointer": [
-    "hand2",
-    "hand1",
-    "pointing_hand"
+  "nesw-resize": [
+    "bottom_left_corner",
+    "fd_double_arrow",
+    "size_bdiag",
+    "top_right_corner"
   ],
-  "text": [
-    "xterm",
-    "ibeam"
-  ],
-  "crosshair": [
-    "cross",
-    "cross_reverse"
+  "grab": [
+    "openhand"
   ],
   "move": [
     "fleur",
     "size_all",
     "all-scroll"
   ],
-  "ew-resize": [
-    "sb_h_double_arrow",
-    "h_double_arrow",
-    "size_hor",
-    "col-resize"
+  "pointer": [
+    "hand2",
+    "pointing_hand",
+    "hand1"
+  ],
+  "crosshair": [
+    "cross",
+    "cross_reverse"
+  ],
+  "wait": [
+    "watch"
+  ],
+  "grabbing": [
+    "closedhand"
+  ],
+  "help": [
+    "question_arrow",
+    "whats_this"
   ],
   "ns-resize": [
     "sb_v_double_arrow",
@@ -34,38 +60,12 @@
     "size_ver",
     "row-resize"
   ],
-  "nwse-resize": [
-    "bd_double_arrow",
-    "size_fdiag",
-    "top_left_corner",
-    "bottom_right_corner"
-  ],
-  "nesw-resize": [
-    "fd_double_arrow",
-    "size_bdiag",
-    "top_right_corner",
-    "bottom_left_corner"
-  ],
-  "wait": [
-    "watch"
-  ],
   "progress": [
     "left_ptr_watch",
     "half-busy"
   ],
-  "not-allowed": [
-    "crossed_circle",
-    "forbidden",
-    "no-drop"
-  ],
-  "help": [
-    "question_arrow",
-    "whats_this"
-  ],
-  "grab": [
-    "openhand"
-  ],
-  "grabbing": [
-    "closedhand"
+  "text": [
+    "xterm",
+    "ibeam"
   ]
 }
