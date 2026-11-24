@@ -21,7 +21,7 @@ images:
     productIcon:         "el-snail.png"
     productWelcome:      "el-scene-1.png"
 
-# Source schema checked, runtime UNTESTED. Native navigation retained.
+# Native navigation retained. VM visual test, not an installation test.
 windowExpanding: normal
 windowSize: 1024px,768px
 style:
@@ -29,3 +29,10 @@ style:
   SidebarText: "#deeee1"
   SidebarTextCurrent: "#deeee1"
   SidebarBackgroundCurrent: "#294d3c"
+
+windowPlacement: center
+sidebar: widget,left
+navigation: widget,bottom
+slideshow: [ "el-scene-1.png" ]
+uploadServer:
+  type: none
