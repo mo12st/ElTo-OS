@@ -25,16 +25,20 @@ Final design:
 - errors shown verbatim from the tool, plus a one-line hint; never
   swallowed
 
-## ElTo Control Center (scaffold shipped)
+## ElTo Control Center (launcher, Classic layout in source)
 A launcher over KDE System Settings modules, per spec rule "use existing
 interfaces". Sections map to kcms: appearance (lookandfeel, colors,
 icons, cursors, fonts, wallpaper, kwin effects), system (autostart,
 systemd via kcm_systemd, about), performance (powerdevil profiles,
 plasma-systemmonitor), software (ElTo Update Manager, kcm_flatpak).
-Buttons whose kcm is not installed are disabled with a tooltip instead of
-failing. Buttons with no upstream module (Nix, Git identity, dev
-environments) show an honest info box. Later phases replace info boxes
-with real pages only where no good upstream module exists.
+The Classic source-list layout follows the v7 board structure, with a narrow
+section list and plain setting rows rather than the old wall of buttons.
+KDE modules are checked against kcmshell6 --list before enabling launchers.
+Python-tool paths must exist too. Missing or unverified tools and planned
+pages stay disabled with a reason. Opening the window changes no setting.
+This layout has local Qt navigation/availability tests and screenshots,
+not a target-ISO runtime claim. Later phases can replace planned rows with
+real pages only where no good upstream module exists.
 
 ## Not started
 - Arabic localization of the apps (the user is Arabic-speaking; the
