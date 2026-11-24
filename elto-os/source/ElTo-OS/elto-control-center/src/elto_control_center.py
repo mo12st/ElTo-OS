@@ -34,7 +34,8 @@ SECTIONS = [
     ]),
     ("Performance", [
         ("Power profiles", ["systemsettings", "kcm_powerdevilprofilesconfig"]),
-        ("Resource monitor", ["plasma-systemmonitor"]),
+        ("ElTo Monitor (read-only)", [sys.executable, "/usr/lib/elto/elto-monitor/elto_monitor.py"]),
+        ("KDE System Monitor", ["plasma-systemmonitor"]),
         ("Gaming (GameMode/MangoHud)", ["systemsettings", "kcm_gameview"]),  # guarded
     ]),
     ("Software", [

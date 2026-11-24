@@ -59,7 +59,7 @@ install -Dm644 "$ROOT/configs/zram-generator.conf"   "$A/usr/share/elto/tuning/z
 install -Dm644 "$ROOT/configs/elto-polkit.desktop"   "$A/etc/xdg/autostart/elto-polkit.desktop"
 install -Dm644 "$ROOT/configs/elto-welcome-live.desktop" "$A/etc/xdg/autostart/elto-welcome-live.desktop"
 
-for app in elto-welcome elto-updater elto-control-center elto-theme-manager; do
+for app in elto-welcome elto-updater elto-control-center elto-theme-manager elto-monitor; do
   install -Dm755 "$ROOT/$app/src/${app//-/_}.py" "$A/usr/lib/elto/$app/${app//-/_}.py"
 done
 install -Dm644 "$ROOT/elto-welcome/org.elto.Welcome.desktop"           "$A/usr/share/applications/org.elto.Welcome.desktop"
@@ -67,6 +67,8 @@ install -Dm644 "$ROOT/elto-updater/org.elto.Updater.desktop"           "$A/usr/s
 install -Dm644 "$ROOT/elto-control-center/org.elto.ControlCenter.desktop" "$A/usr/share/applications/org.elto.ControlCenter.desktop"
 
 install -Dm644 "$ROOT/elto-theme-manager/org.elto.ThemeManager.desktop" "$A/usr/share/applications/org.elto.ThemeManager.desktop"
+
+install -Dm644 "$ROOT/elto-monitor/org.elto.Monitor.desktop" "$A/usr/share/applications/org.elto.Monitor.desktop"
 
 install -Dm755 "$ROOT/elto-cli/elto.py" "$A/usr/local/bin/elto"
 

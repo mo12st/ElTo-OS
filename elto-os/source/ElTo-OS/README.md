@@ -5,9 +5,7 @@ curated packages, a distinctive KDE Plasma desktop (ElTo Plasma), a
 minimalist snail identity, and a reliability plan built on Btrfs
 snapshots. Close to upstream Arch; no forks, no new package ecosystem.
 
-Status: **source prototype 0.1**. It has never been built into an ISO or
-booted - the authoring environment has no Arch tooling. See
-documentation/TESTING.md for exactly what is and is not verified.
+Status: **private development preview**. CI has built live ISOs; earlier no-disk QEMU tests reached Plasma. New source changes need their own ISO and VM checks. See the repository MILESTONES.md for current evidence and boundaries, and documentation/TESTING.md for the original source test plan.
 
 ## Layout (spec section 13)
 
@@ -20,11 +18,12 @@ themes/           SDDM, GRUB, Plymouth, Konsole themes
 wallpapers/       ElTo Dark / ElTo Light masters
 branding/         snail mascot, logo, wordmark, fastfetch identity
 scripts/          build, asset sync, validation, offline package check
-kernel/           kernel policy (linux default, linux-lts fallback)
+kernel/           kernel policy (linux default, linux-lts fallback planned)
 installer/        Calamares evaluation + config skeleton
 elto-welcome/     first-boot app (Phase 4 scaffold)
 elto-updater/     update manager (Phase 4 scaffold; read-only checks work)
-elto-control-center/  unified settings launcher (Phase 4 scaffold)
+elto-control-center/  unified settings launcher (scaffold)
+elto-monitor/     read-only Linux metrics foundation (VM check pending)
 recovery/         recovery design pointer (Phase 5 comes later, on purpose)
 documentation/    roadmap, design docs, testing
 ```
@@ -43,6 +42,6 @@ sudo bash scripts/build.sh --plymouth # with the (untested) boot splash
   documentation/DESIGN-snapshots.md is prototyped and VM-tested.
 - Installer: Calamares is evaluated and configured as a skeleton, but not
   shipped in the ISO until it has actually been launched once.
-- The live ISO boots `linux`; `linux-lts` is added by the installer.
+- The live ISO boots standard Arch `linux`; `linux-lts` is a planned fallback, not installed by the unimplemented installer.
 - No AUR packages, no binary blobs, no NVIDIA driver by default
   (optional install in ElTo Welcome).
