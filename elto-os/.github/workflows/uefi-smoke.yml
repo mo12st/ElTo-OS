@@ -32,7 +32,7 @@ jobs:
       - name: Verify ISO checksum
         run: cd iso && sha256sum -c SHA256SUMS
       - name: Install VM tools
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf ffmpeg
       - name: Boot read-only ISO with UEFI and capture evidence
         timeout-minutes: 13
         run: |
@@ -68,33 +68,43 @@ jobs:
           def command(name,arguments=None):
               f.write((json.dumps({'execute':name,'arguments':arguments or {}})+'\n').encode());return receive()
           command('qmp_capabilities')
+          import threading
+          lock=threading.Lock()
+          original_command=command
+          def command(name,arguments=None):
+              with lock:return original_command(name,arguments)
+          frames=pathlib.Path('evidence/frames');frames.mkdir()
+          running=True
+          def capture():
+              i=0
+              while running:
+                  command('screendump',{'filename':str((frames/('%05d.ppm'%i)).resolve())})
+                  i+=1;time.sleep(1)
+          worker=threading.Thread(target=capture);worker.start()
+          def key(*names):
+              command('send-key',{'keys':[{'type':'qcode','data':n} for n in names]})
+          def text(value):
+              for ch in value:
+                  key('spc' if ch==' ' else 'minus' if ch=='-' else ch)
+                  time.sleep(.1)
           start=time.monotonic()
-          for when in [30,90,180,300,480,660]:
+          events=[(180,'launcher'),(190,'desktop'),(205,'dolphin'),(240,'konsole'),(280,'manager')]
+          for when,event in events:
               time.sleep(max(0,start+when-time.monotonic()))
-              result=command('screendump',{'filename':str(pathlib.Path('evidence/boot-%03d.ppm'%when).resolve())})
-              print(when,result,flush=True)
-              if when==180:
-                  command('send-key',{'keys':[{'type':'qcode','data':'meta_l'}]})
-                  time.sleep(3)
-                  command('screendump',{'filename':str(pathlib.Path('evidence/early-launcher.ppm').resolve())})
-                  command('send-key',{'keys':[{'type':'qcode','data':'esc'}]})
-                  time.sleep(2)
-                  command('screendump',{'filename':str(pathlib.Path('evidence/early-desktop.ppm').resolve())})
-          # Wake the idle display, then exercise only reversible desktop controls.
-          command('input-send-event',{'events':[{'type':'rel','data':{'axis':'x','value':20}}]})
-          time.sleep(3)
-          command('send-key',{'keys':[{'type':'qcode','data':'shift'}]})
-          time.sleep(5)
-          command('screendump',{'filename':str(pathlib.Path('evidence/wake-668.ppm').resolve())})
-          # Meta opens the application launcher, no install or disk action.
-          command('send-key',{'keys':[{'type':'qcode','data':'meta_l'}]})
-          time.sleep(3)
-          command('screendump',{'filename':str(pathlib.Path('evidence/launcher-671.ppm').resolve())})
-          command('send-key',{'keys':[{'type':'qcode','data':'esc'}]})
-          time.sleep(2)
-          command('screendump',{'filename':str(pathlib.Path('evidence/desktop-673.ppm').resolve())})
+              if event=='launcher':key('meta_l')
+              elif event=='desktop':key('esc')
+              else:
+                  key('alt','spc');time.sleep(2)
+                  text({'dolphin':'dolphin','konsole':'konsole','manager':'python /usr/lib/elto/elto-theme-manager/elto_theme_manager.py'}[event]) if event!='manager' else text('elto theme manager')
+                  key('ret')
+              time.sleep(8)
+              command('screendump',{'filename':str(pathlib.Path('evidence/'+event+'.ppm').resolve())})
+          time.sleep(30)
+          running=False;worker.join()
           command('quit')
           PY
+          ffmpeg -hide_banner -loglevel warning -framerate 1 -i evidence/frames/%05d.ppm -vf 'scale=1280:-2' -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p -movflags +faststart evidence/elto-build6-real-vm.mp4
+          rm -rf evidence/frames
           sudo chown -R "$(id -u):$(id -g)" evidence
       - name: Upload VM evidence
         if: always()
