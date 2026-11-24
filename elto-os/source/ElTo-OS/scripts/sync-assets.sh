@@ -109,7 +109,7 @@ find "$preview" -name __pycache__ -type d -prune -exec rm -rf {} +
 install -Dm644 "$ROOT/installer/questionnaire/org.elto.InstallerPreview.desktop" "$A/usr/share/applications/org.elto.InstallerPreview.desktop"
 
 for pack in classic-v2 classic-dark-v1; do
-  master="$ROOT/../../branding/installer/$pack"
+  master="$ROOT/installer/questionnaire/packs/$pack"
   mkdir -p "$preview/packs/$pack"
   cp "$master/tokens.json" "$preview/packs/$pack/"
   cp -r "$master/assets" "$preview/packs/$pack/"
