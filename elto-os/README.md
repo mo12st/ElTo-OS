@@ -70,6 +70,18 @@ Nine different browser/navigation structures and optional local-start companions
 
 A complete Theme Manager remains planned. The separate runtime source currently has a palette-only preview with a saved restore point, not this concept UI or system-wide switching. VM verification is pending. See [milestone M3](MILESTONES.md#m3-plasma-desktop-presets).
 
+### ElTo app studies
+
+Control, Pulse and Monitor each have nine-theme static studies. Pulse is a notification bar/center. Monitor is a separate performance/task-manager concept. The existing Control Center runtime is only a settings-launcher scaffold; Pulse/Monitor are not implemented by these images. Live data, notification actions and End Task controls require separate implementation and VM proof.
+
+![ElTo Control nine-theme concepts, not a working app](branding/themes/app-studies-v6/elto-control-nine-themes.jpg)
+
+![ElTo Pulse nine-theme concepts, not live notifications](branding/themes/app-studies-v6/elto-pulse-nine-themes.jpg)
+
+![ElTo Monitor nine-theme concepts, not live process data](branding/themes/app-studies-v6/elto-monitor-nine-themes.jpg)
+
+[Editable Control/Pulse/Monitor studies](branding/themes/app-studies-v6/README.md)
+
 ### Boot studies
 
 [Classic boot keyframe](branding/themes/concept-v6/concepts/classic-boot-v6.png) · [Unix boot keyframe](branding/themes/concept-v6/concepts/unix-boot-v6.png)

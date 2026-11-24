@@ -65,7 +65,8 @@ Status: private development preview. No public release or spending is authorized
 
 - ElTo Pulse: user-defined notification bar/center, planned with no module shipped yet. Build on existing KDE notification infrastructure where possible, not a substitute system monitor or updater. Preserve notification actions, privacy, Do Not Disturb and accessibility. The separate performance monitor remains a distinct app requirement.
 - ElTo Control: current ElTo Control Center is a PyQt6 settings-launcher scaffold, not the finished app.
-- Both must adapt to all nine approved identities: Classic, Flow, Retro95, faithful95, Aero, Retro Aero, Y2K, Mono and Unix. Inherit supported theme tokens and preserve readable focus/error/security states. No fake controls or palette-only completion claim for custom layouts.
+- ElTo Monitor is a working name for the separate performance monitor: real CPU/RAM/disk/temperature/process data, with explicit unavailable states. Planned, not built. Integrate the requested task-manager process list and End Task controls here, without silently expanding read-only monitoring into actions. End Task needs an explicit per-process confirmation, identity recheck against PID reuse, same-user scope and clear unsaved-work warning; no automatic killing or privilege escalation.
+- Pulse, Control and the separate Monitor/task-manager must adapt to all nine approved identities: Classic, Flow, Retro95, faithful95, Aero, Retro Aero, Y2K, Mono and Unix. Inherit supported theme tokens and preserve readable focus/error/security states. No fake controls or palette-only completion claim for custom layouts.
 - Gate for each app/theme: real VM screenshot plus functional navigation, keyboard, RTL/mixed text, HiDPI, contrast, reduce-motion and restore tests. All nine adaptations are currently unverified.
 
 ## M5. Safe updates and recovery
