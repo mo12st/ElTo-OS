@@ -29,14 +29,26 @@ jobs:
           path: iso
           github-token: ${{ github.token }}
           run-id: ${{ inputs.iso_run_id }}
+      - uses: actions/checkout@v4
+      - name: Download visual-only Calamares build
+        uses: actions/download-artifact@v4
+        with:
+          name: calamares-visual-only
+          path: cala
+          github-token: ${{ github.token }}
+          run-id: '45320665166'
       - name: Verify ISO checksum
         run: cd iso && sha256sum -c SHA256SUMS
       - name: Install VM tools
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf ffmpeg genisoimage
       - name: Boot read-only ISO with UEFI and capture evidence
         timeout-minutes: 13
         run: |
-          mkdir -p evidence
+          mkdir -p evidence testcd
+          cp cala/calamares-visual-only.tar.gz testcd/
+          cp -r source/ElTo-OS/installer/calamares/branding source/ElTo-OS/installer/calamares/test-preview testcd/
+          cp source/ElTo-OS/installer/calamares/build-test/run-in-vm.sh testcd/run.sh
+          genisoimage -quiet -R -o /tmp/elto-testcd.iso testcd
           cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/elto-vars.fd
           accel=tcg
           if [ -c /dev/kvm ]; then accel=kvm; fi
@@ -47,6 +59,7 @@ jobs:
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
             -drive if=pflash,format=raw,file=/tmp/elto-vars.fd \
             -cdrom "$(find iso -name '*.iso' -print -quit)" -boot d \
+            -drive file=/tmp/elto-testcd.iso,media=cdrom,readonly=on,index=3 \
             -nic user,model=virtio-net-pci -vga virtio \
             -display none -serial file:evidence/serial.log \
             -qmp unix:/tmp/elto-qmp.sock,server=on,wait=off \
@@ -88,16 +101,15 @@ jobs:
                   key('shift','minus') if ch == '_' else key({' ':'spc','-':'minus','/':'slash','.':'dot'}.get(ch,ch))
                   time.sleep(.1)
           start=time.monotonic()
-          events=[(180,'launcher'),(190,'desktop'),(205,'dolphin'),(240,'konsole'),(280,'monitor'),(320,'manager'),(365,'preview')]
+          events=[(185,'terminal'),(205,'mount'),(220,'run'),(275,'light'),(335,'dark'),(395,'end')]
           for when,event in events:
               time.sleep(max(0,start+when-time.monotonic()))
-              if event=='launcher':key('meta_l')
-              elif event=='desktop':key('esc')
-              else:
-                  key('alt','spc');time.sleep(2)
-                  text({'dolphin':'dolphin','konsole':'konsole','monitor':'python /usr/lib/elto/elto-monitor/elto_monitor.py','manager':'python /usr/lib/elto/elto-theme-manager/elto_theme_manager.py','preview':'python /usr/share/elto/installer-preview/preview.py'}[event])
-                  key('ret')
-              time.sleep(8)
+              if event=='terminal':
+                  key('alt','spc');time.sleep(2);text('konsole');key('ret')
+              elif event=='mount':
+                  text('sudo mount /dev/sr1 /mnt');key('ret')
+              elif event=='run':
+                  text('bash /mnt/run.sh');key('ret')
               command('screendump',{'filename':str(pathlib.Path('evidence/'+event+'.ppm').resolve())})
           time.sleep(30)
           running=False;worker.join()
