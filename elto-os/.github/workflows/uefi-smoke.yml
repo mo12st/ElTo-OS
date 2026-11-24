@@ -5,11 +5,11 @@ on:
       iso_run_id:
         description: Successful ISO build run ID
         required: true
-        default: '45268957932'
+        default: '45342496323'
       iso_artifact:
         description: Exact ISO artifact name from that run
         required: true
-        default: elto-os-iso-5
+        default: elto-os-iso-9
 permissions:
   contents: read
   actions: read
@@ -30,37 +30,41 @@ jobs:
           path: iso
           github-token: ${{ github.token }}
           run-id: ${{ inputs.iso_run_id }}
-      - name: Download visual-only Calamares build
+      - name: Download full native module build (no install)
         uses: actions/download-artifact@v4
         with:
           name: calamares-visual-only
           path: cala
           github-token: ${{ github.token }}
-          run-id: '45320665166'
+          run-id: '45347740820'
       - name: Verify ISO checksum
         run: cd iso && sha256sum -c SHA256SUMS
       - name: Install VM tools
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf ffmpeg genisoimage
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf ffmpeg genisoimage
       - name: Boot read-only ISO with UEFI and capture evidence
         timeout-minutes: 13
         run: |
           rm -rf evidence
           mkdir -p evidence testcd
-          cp cala/calamares-visual-only.tar.gz testcd/
+          cp cala/calamares-vm-installer-UNTESTED.tar.gz testcd/
           cp -r source/ElTo-OS/installer/calamares/branding source/ElTo-OS/installer/calamares/test-preview testcd/
-          cp source/ElTo-OS/installer/calamares/build-test/run-in-vm.sh testcd/run.sh
+          cp -r source/ElTo-OS/installer/calamares/vm-install testcd/
+          cp source/ElTo-OS/installer/calamares/build-test/run-native-preflight.sh testcd/run.sh
           genisoimage -quiet -R -o /tmp/elto-testcd.iso testcd
           cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/elto-vars.fd
           accel=tcg
           if [ -c /dev/kvm ]; then accel=kvm; fi
           echo "Acceleration: $accel" | tee evidence/runner.txt
           df -h / >> evidence/runner.txt
+          qemu-img create -f qcow2 /tmp/elto-disposable-test.qcow2 32G
+          qemu-img create -f qcow2 /tmp/elto-blank-reference.qcow2 32G
           sudo qemu-system-x86_64 \
             -machine q35,accel=$accel -cpu max -smp 2 -m 4096 \
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
             -drive if=pflash,format=raw,file=/tmp/elto-vars.fd \
             -cdrom "$(find iso -name '*.iso' -print -quit)" -boot d \
             -drive file=/tmp/elto-testcd.iso,media=cdrom,readonly=on,index=3 \
+            -drive file=/tmp/elto-disposable-test.qcow2,format=qcow2,if=virtio,serial=ELTO-DISPOSABLE \
             -nic user,model=virtio-net-pci -vga virtio \
             -display none -serial file:evidence/serial.log \
             -qmp unix:/tmp/elto-qmp.sock,server=on,wait=off \
@@ -117,6 +121,7 @@ jobs:
           command('quit')
           PY
           ffmpeg -hide_banner -loglevel warning -framerate 1 -i evidence/frames/%05d.ppm -vf 'scale=1280:960:force_original_aspect_ratio=decrease,pad=1280:960:(ow-iw)/2:(oh-ih)/2,setsar=1' -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p -movflags +faststart evidence/elto-current-source-real-vm.mp4
+          qemu-img compare /tmp/elto-blank-reference.qcow2 /tmp/elto-disposable-test.qcow2 | tee evidence/blank-disk-comparison.txt
           sudo chown -R "$(id -u):$(id -g)" evidence
           rm -rf evidence/frames
       - name: Upload VM evidence
@@ -130,4 +135,4 @@ jobs:
       - name: Record test boundary
         if: always()
         run: |
-          echo 'UEFI read-only ISO boot, no virtual hard disk attached. Screenshots need human inspection. A green job does not itself prove Plasma reached the desktop. No installation or physical hardware test.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'UEFI ISO boot with one new disposable32GiB qcow2, explicit ELTO-DISPOSABLE serial. Show-only native preflight, no exec phase. Screenshots need human inspection. A green job does not itself prove Plasma reached the desktop. No installation or physical hardware test.' >> "$GITHUB_STEP_SUMMARY"
