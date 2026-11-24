@@ -72,15 +72,15 @@ A complete Theme Manager remains planned. The separate runtime source currently 
 
 ### ElTo app studies
 
-Control, Pulse and Monitor each have nine-theme static studies. Pulse is a notification bar/center. Monitor is a separate performance/task-manager concept. The existing Control Center runtime is only a settings-launcher scaffold; Pulse/Monitor are not implemented by these images. Live data, notification actions and End Task controls require separate implementation and VM proof.
+Control, Pulse and Monitor each have revised v7 nine-theme static studies with different structures per theme, superseding the rejected same-layout studies. Pulse is a notification bar/center. Monitor is a separate performance/task-manager concept. The existing Control Center runtime is only a settings-launcher scaffold; Pulse/Monitor are not implemented by these images. Live data, notification actions and End Task controls require separate implementation and VM proof.
 
-![ElTo Control nine-theme concepts, not a working app](branding/themes/app-studies-v6/elto-control-nine-themes.jpg)
+![ElTo Control nine-theme concepts, not a working app](branding/themes/app-studies-v7/elto-control-nine-themes-v7.jpg)
 
-![ElTo Pulse nine-theme concepts, not live notifications](branding/themes/app-studies-v6/elto-pulse-nine-themes.jpg)
+![ElTo Pulse nine-theme concepts, not live notifications](branding/themes/app-studies-v7/elto-pulse-nine-themes-v7.jpg)
 
-![ElTo Monitor nine-theme concepts, not live process data](branding/themes/app-studies-v6/elto-monitor-nine-themes.jpg)
+![ElTo Monitor nine-theme concepts, not live process data](branding/themes/app-studies-v7/elto-monitor-nine-themes-v7.jpg)
 
-[Editable Control/Pulse/Monitor studies](branding/themes/app-studies-v6/README.md)
+[Editable Control/Pulse/Monitor studies](branding/themes/app-studies-v7/README.md)
 
 ### Boot studies
 
