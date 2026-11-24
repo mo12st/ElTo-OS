@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
+      - uses: actions/checkout@v4
       - name: Reclaim disposable disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /opt/az
@@ -29,7 +30,6 @@ jobs:
           path: iso
           github-token: ${{ github.token }}
           run-id: ${{ inputs.iso_run_id }}
-      - uses: actions/checkout@v4
       - name: Download visual-only Calamares build
         uses: actions/download-artifact@v4
         with:
@@ -44,6 +44,7 @@ jobs:
       - name: Boot read-only ISO with UEFI and capture evidence
         timeout-minutes: 13
         run: |
+          rm -rf evidence
           mkdir -p evidence testcd
           cp cala/calamares-visual-only.tar.gz testcd/
           cp -r source/ElTo-OS/installer/calamares/branding source/ElTo-OS/installer/calamares/test-preview testcd/
