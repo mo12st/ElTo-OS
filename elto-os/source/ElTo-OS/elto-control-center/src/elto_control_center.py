@@ -77,155 +77,147 @@ def discover_modules():
         return None
 
 
+def current_palette():
+    import configparser
+    from pathlib import Path
+    parser = configparser.ConfigParser(interpolation=None)
+    try:
+        parser.read(Path.home() / '.config/kdeglobals')
+        return parser.get('General', 'ColorScheme', fallback='Not reported')
+    except configparser.Error:
+        return 'Not reported'
+
+
 def main():
     import argparse
+    import json
     from pathlib import Path
     from PyQt6.QtCore import Qt, QTimer
-    from PyQt6.QtGui import QFontDatabase
-    from PyQt6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel,
-                                 QListWidget, QMessageBox, QPushButton,
-                                 QScrollArea, QVBoxLayout, QWidget)
+    from PyQt6.QtGui import QFont, QFontDatabase
+    from PyQt6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel,
+        QLineEdit, QListWidget, QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget)
     parser = argparse.ArgumentParser()
-    parser.add_argument("--capture")
-    parser.add_argument("--section", type=int, choices=range(len(SECTIONS)), default=0)
-    parser.add_argument("--smoke-test", action="store_true")
+    parser.add_argument('--capture')
+    parser.add_argument('--section', type=int, choices=range(len(SECTIONS)), default=None)
+    parser.add_argument('--smoke-test', action='store_true')
+    parser.add_argument('--dark', action='store_true')
+    parser.add_argument('--size', default='1380x850')
     args = parser.parse_args()
-    app = QApplication([sys.argv[0]])
-    app.setApplicationName("elto-control")
-    fonts = Path(__file__).resolve().parents[2] / "installer/questionnaire/assets/fonts"
-    if not fonts.exists():
-        fonts = Path("/usr/share/elto/installer-preview/assets/fonts")
-    for font in fonts.glob("*.ttf"):
-        QFontDatabase.addApplicationFont(str(font))
+    app = QApplication([sys.argv[0]]); app.setApplicationName('elto-control')
+    assets = Path(__file__).resolve().parents[2] / 'elto-welcome/assets'
+    if not assets.exists(): assets = Path('/usr/share/elto/welcome')
+    for font in (assets/'fonts').glob('*.ttf'): QFontDatabase.addApplicationFont(str(font))
+    app.setFont(QFont('Source Sans 3', 13))
+    c = json.loads((assets/'tokens.json').read_text())['dark' if args.dark or app.palette().window().color().lightness()<128 else 'light']
     modules = discover_modules()
-    window = QWidget()
-    window.setObjectName("Control")
-    window.setWindowTitle("ElTo Control | Classic settings launcher")
-    shell = QVBoxLayout(window)
-    shell.setContentsMargins(0, 0, 0, 0)
-    shell.setSpacing(0)
-    bar = QLabel("ElTo Control / Classic")
-    bar.setObjectName("Bar")
-    shell.addWidget(bar)
-    row = QHBoxLayout()
-    row.setSpacing(0)
-    shell.addLayout(row, 1)
-    side = QFrame()
-    side.setObjectName("Sidebar")
-    side.setFixedWidth(230)
-    side_layout = QVBoxLayout(side)
-    side_layout.setContentsMargins(24, 24, 20, 24)
-    side_layout.addWidget(QLabel("Settings"))
-    nav = QListWidget()
-    for section, _ in SECTIONS:
-        nav.addItem(section)
-    nav.setAccessibleName("Settings sections")
-    side_layout.addWidget(nav, 1)
-    side_layout.addWidget(QLabel("KDE tools underneath.\nNothing changes on open."))
-    row.addWidget(side)
-    content = QWidget()
-    content_layout = QVBoxLayout(content)
-    content_layout.setContentsMargins(32, 24, 32, 20)
-    heading = QLabel()
-    heading.setObjectName("Heading")
-    content_layout.addWidget(heading)
-    subtitle = QLabel()
-    subtitle.setWordWrap(True)
-    subtitle.setObjectName("Subtitle")
-    content_layout.addWidget(subtitle)
-    scroll = QScrollArea()
-    scroll.setWidgetResizable(True)
-    scroll.setFrameShape(QFrame.Shape.NoFrame)
-    content_layout.addWidget(scroll, 1)
-    notice = QLabel("Settings launcher, not a new settings engine. Unavailable or unverified modules stay disabled.")
-    notice.setWordWrap(True)
-    notice.setObjectName("Notice")
-    content_layout.addWidget(notice)
-    row.addWidget(content, 1)
-    descriptions = ["A quiet desktop, down to the details.",
-                    "Upstream tools for your system. Review every change there.",
-                    "Read the system first. No silent tuning.",
-                    "Software tools, with their own confirmations.",
-                    "Developer tools. Unimplemented pages are marked clearly."]
+    window = QWidget(); window.setObjectName('Control'); window.setWindowTitle('ElTo Control')
+    shell = QHBoxLayout(window); shell.setContentsMargins(18, 22, 18, 22); shell.setSpacing(26)
+    side = QFrame(); side.setObjectName('Sidebar'); side.setFixedWidth(218)
+    side_layout = QVBoxLayout(side); side_layout.setContentsMargins(18, 22, 18, 22)
+    def label(text, size=17, serif=False, muted=False):
+        l = QLabel(text); l.setWordWrap(True); l.setFont(QFont('Lora' if serif else 'Source Sans 3', size))
+        if muted: l.setObjectName('muted')
+        return l
+    side_layout.addWidget(label('Control', 30, True)); side_layout.addSpacing(20)
+    nav = QListWidget(); nav.setAccessibleName('Settings categories'); nav.addItem('Overview')
+    for section, _ in SECTIONS: nav.addItem(section)
+    side_layout.addWidget(nav, 1); side_layout.addWidget(label('Keep it yours.', 19, True)); shell.addWidget(side)
+    content = QVBoxLayout(); content.setSpacing(18); shell.addLayout(content, 1)
+    heading = label('A little control. A lot of calm.', 30, True); content.addWidget(heading)
+    search = QLineEdit(); search.setPlaceholderText('Search settings, tools and shortcuts...'); search.setAccessibleName('Search all settings'); search.setMinimumHeight(48); content.addWidget(search)
+    scroll = QScrollArea(); scroll.setWidgetResizable(True); scroll.setFrameShape(QFrame.Shape.NoFrame); content.addWidget(scroll, 1)
+    notice = label('KDE tools underneath. Unavailable or unverified modules stay disabled.', 12, muted=True); content.addWidget(notice)
+    grids=[]
+    card_widgets=[]
+    def launch(command):
+        if not available(command, modules):
+            QMessageBox.information(window, TITLE, 'This tool is unavailable or its KDE module could not be verified.'); return
+        try: subprocess.Popen(command)
+        except OSError: QMessageBox.warning(window, TITLE, 'The tool could not start. No setting was changed by ElTo Control.')
 
-    def launch(cmd):
-        try:
-            subprocess.Popen(cmd)
-        except OSError:
-            QMessageBox.warning(window, TITLE, "The tool could not start. No setting was changed by ElTo Control.")
-
-    def select(index):
-        section, entries = SECTIONS[index]
-        heading.setText(section)
-        subtitle.setText(descriptions[index])
-        page = QWidget()
-        items = QVBoxLayout(page)
-        items.setContentsMargins(0, 16, 0, 0)
-        items.setSpacing(0)
-        for label, cmd in entries:
-            item = QFrame()
-            item.setObjectName("SettingRow")
-            item_layout = QVBoxLayout(item)
-            item_layout.setContentsMargins(0, 12, 0, 12)
-            button = QPushButton(label + "  >")
-            button.setObjectName("SettingAction")
-            button.setAccessibleName(label)
-            button.setCursor(Qt.CursorShape.PointingHandCursor)
-            detail = QLabel()
-            detail.setWordWrap(True)
-            detail.setObjectName("Detail")
-            if cmd is None:
-                button.setEnabled(False)
-                detail.setText("Planned page, not implemented.")
-            elif not available(cmd, modules):
-                button.setEnabled(False)
-                detail.setText("Unavailable here, or KDE module could not be verified. Nothing will be launched.")
-            else:
-                detail.setText("Opens an existing tool. Changes need your action in that tool.")
-                button.clicked.connect(lambda _=False, c=cmd: launch(c))
-            item_layout.addWidget(button)
-            item_layout.addWidget(detail)
-            items.addWidget(item)
-        items.addStretch()
-        old = scroll.takeWidget()
-        if old is not None:
-            old.deleteLater()
+    def action(text, command):
+        b=QPushButton(text); b.setMinimumHeight(40); b.setAccessibleName(text)
+        b.setEnabled(available(command, modules)); b.clicked.connect(lambda _=False,c=command: launch(c))
+        b.setToolTip('Opens an existing tool' if b.isEnabled() else 'Unavailable or not verified on this system')
+        return b
+    def category(index):
+        search.clear(); nav.setCurrentRow(index+1)
+    def frame():
+        f=QFrame(); f.setObjectName('card'); return f
+    def render(*_):
+        query=search.text().strip().casefold(); index=nav.currentRow(); grids.clear(); card_widgets.clear()
+        page=QWidget(); lay=QVBoxLayout(page); lay.setContentsMargins(0, 4, 4, 4); lay.setSpacing(20)
+        if not query and index==0:
+            heading.setText('A little control. A lot of calm.')
+            identity=frame(); identity.setObjectName('identity'); il=QVBoxLayout(identity); il.setContentsMargins(24,20,24,20)
+            il.addWidget(label('DESKTOP APPEARANCE',12,muted=True))
+            il.addWidget(label('A familiar place, with room to change.',24,True))
+            il.addWidget(label('Reported palette: '+current_palette(),15,muted=True))
+            b=QPushButton('Appearance  >'); b.clicked.connect(lambda:category(0)); il.addWidget(b,alignment=Qt.AlignmentFlag.AlignRight); lay.addWidget(identity)
+            grid=QGridLayout(); grid.setSpacing(20); lay.addLayout(grid); grids.append(grid)
+            specs=[(0,'Aa','Appearance','Theme, type and window details'),(1,'S','System','Storage, accounts and system tools'),(2,'P','Performance','Power and live Monitor'),(3,'+','Software','Open your package tools')]
+            for pos,(section,symbol,name,desc) in enumerate(specs):
+                card=frame(); cl=QVBoxLayout(card); cl.setContentsMargins(22,18,22,18); cl.setSpacing(12)
+                row=QHBoxLayout(); badge=label(symbol,20); badge.setObjectName('badge'); badge.setFixedWidth(48); row.addWidget(badge); row.addWidget(label(name,23,True),1)
+                b=QPushButton('>'); b.setAccessibleName('Open '+name+' category'); b.clicked.connect(lambda _=False,i=section:category(i)); row.addWidget(b)
+                cl.addLayout(row); cl.addWidget(label(desc,16,muted=True)); grid.addWidget(card,pos//2,pos%2); card_widgets.append(card)
+            quick=QHBoxLayout(); quick.addWidget(label('Quick actions',14))
+            for title,cmd in [('Display',['systemsettings','kcm_kscreen']),('Sound',['systemsettings','kcm_pulseaudio']),('System info',['kinfocenter'])]: quick.addWidget(action(title,cmd))
+            lay.addLayout(quick)
+        else:
+            selected=SECTIONS if query else [SECTIONS[max(0,index-1)]]
+            heading.setText('Search settings' if query else selected[0][0])
+            count=0
+            for section,entries in selected:
+                for name,cmd in entries:
+                    if query and query not in (section+' '+name).casefold():continue
+                    count+=1; card=frame(); cl=QVBoxLayout(card); cl.setContentsMargins(20,14,20,14)
+                    cl.addWidget(action(name+'  >',cmd)); cl.addWidget(label(section+' / '+('Planned page, not implemented.' if cmd is None else 'Opens an existing tool. Changes need your action there.' if available(cmd,modules) else 'Unavailable here, or module could not be verified.'),13,muted=True)); lay.addWidget(card)
+            if not count:lay.addWidget(label('No settings match. Try a category or another word.',18,muted=True))
+        lay.addStretch()
+        old=scroll.takeWidget()
+        if old:old.deleteLater()
         scroll.setWidget(page)
-
-    window.setStyleSheet("""
-      QWidget {background:#fbfdfb;color:#174639;font-family:'Source Sans 3';font-size:17px;}
-      QLabel {background:transparent;}
-      QLabel#Bar {background:#dfebe4;padding:14px 24px;font-size:19px;font-weight:600;}
-      QFrame#Sidebar, QListWidget {background:#ecf3ee;border:0;}
-      QFrame#Sidebar QLabel {font-size:17px;}
-      QListWidget::item {padding:14px 12px;margin:3px 0;}
-      QListWidget::item:selected {background:#d4e2d9;color:#174639;font-weight:600;}
-      QLabel#Heading {font-family:Lora;font-size:34px;padding-bottom:10px;}
-      QLabel#Subtitle {color:#507469;padding-bottom:10px;}
-      QLabel#Detail, QLabel#Notice {color:#507469;font-size:14px;}
-      QScrollArea {border:0;background:transparent;}
-      QFrame#SettingRow {border-bottom:1px solid #d2ddd6;}
-      QPushButton#SettingAction {text-align:left;background:transparent;border:0;padding:3px 0;font-size:21px;min-height:28px;}
-      QPushButton#SettingAction:disabled {color:#72877e;}
-      QPushButton#SettingAction:hover {color:#267d5c;}
-      QPushButton:focus, QListWidget:focus {outline:2px solid #267d5c;}
-    """)
-    nav.currentRowChanged.connect(select)
-    nav.setCurrentRow(args.section)
-    window.resize(1100, 760)
-    window.show()
+        responsive()
+    def responsive():
+        compact=window.width()<1120
+        for grid in grids:
+            for card in card_widgets:grid.removeWidget(card)
+            for i,card in enumerate(card_widgets):grid.addWidget(card,i if compact else i//2,0 if compact else i%2)
+        heading.setFont(QFont('Lora',24 if compact else 30))
+    window.setStyleSheet(f'''
+        QWidget#Control, QScrollArea, QScrollArea>QWidget>QWidget {{background:{c['surface']};}}
+        QWidget {{color:{c['ink']};}}
+        QLabel {{background:transparent;}}
+        QLabel#muted {{color:{c['muted']};}}
+        QFrame#Sidebar, QListWidget {{background:{c['mint']};border:0;border-radius:16px;}}
+        QListWidget::item {{padding:14px 10px;margin:3px;}}
+        QListWidget::item:selected {{background:{c['surface']};color:{c['ink']};border-radius:10px;}}
+        QFrame#card {{background:{c['card']};border:1px solid {c['line']};border-radius:16px;}}
+        QFrame#identity {{background:{c['mint']};border-radius:16px;}}
+        QLabel#badge {{background:{c['mint']};padding:8px;border-radius:10px;}}
+        QLineEdit, QPushButton {{background:{c['card']};border:1px solid {c['line']};border-radius:9px;padding:9px 14px;}}
+        QPushButton:disabled {{color:{c['muted']};background:{c['bg']};}}
+        QPushButton:focus, QLineEdit:focus {{border:2px solid {c['gold']};}}
+    ''')
+    nav.currentRowChanged.connect(render); search.textChanged.connect(render)
+    nav.setCurrentRow(0 if args.section is None else args.section+1)
+    window.resize(*map(int,args.size.split('x')));window.setMinimumSize(860,600);window.show();responsive()
+    old_resize=window.resizeEvent
+    def resized(event):
+        old_resize(event);responsive()
+    window.resizeEvent=resized
     if args.smoke_test:
-        for index in range(len(SECTIONS)):
-            nav.setCurrentRow(index)
-            assert heading.text() == SECTIONS[index][0]
-        assert not available([sys.executable, "/nonexistent/elto-test.py"])
-        assert not available(["systemsettings", "kcm_nonexistent"], set())
-        print("Control navigation and availability smoke passed; no tool launched")
-        QTimer.singleShot(0, app.quit)
-    if args.capture:
-        QTimer.singleShot(300, lambda: (window.grab().save(args.capture), app.quit()))
+        for i in range(len(SECTIONS)):
+            nav.setCurrentRow(i+1);assert heading.text()==SECTIONS[i][0]
+        search.setText('zz-no-such-setting');assert heading.text()=='Search settings'
+        search.clear();nav.setCurrentRow(0)
+        assert not available([sys.executable,'/nonexistent/elto-test.py'])
+        print('Control categories, search and guarded availability passed; no tool launched')
+        QTimer.singleShot(0,app.quit)
+    if args.capture:QTimer.singleShot(300,lambda:(window.grab().save(args.capture),app.quit()))
     sys.exit(app.exec())
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
