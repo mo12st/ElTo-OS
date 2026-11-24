@@ -70,6 +70,12 @@ install -Dm644 "$ROOT/elto-theme-manager/org.elto.ThemeManager.desktop" "$A/usr/
 
 install -Dm755 "$ROOT/elto-cli/elto.py" "$A/usr/local/bin/elto"
 
+# Install approved cursor packs as selectable assets; never select them for users.
+for cursor_theme in "$ROOT"/themes/cursors/ElTo-*; do
+  mkdir -p "$A/usr/share/icons/$(basename "$cursor_theme")"
+  cp -a "$cursor_theme/." "$A/usr/share/icons/$(basename "$cursor_theme")/"
+done
+
 # Live-only service defaults, previously applied only by CI (build5).
 # These links are inside the ISO profile, never the build host's /etc.
 live="$A/etc"

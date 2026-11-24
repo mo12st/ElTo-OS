@@ -42,3 +42,6 @@ plymouth
 
 # Required live-image initramfs hooks, proven by build5.
 mkinitcpio-archiso
+
+# Fallback for explicitly selectable ElTo cursor packs.
+adwaita-cursors
