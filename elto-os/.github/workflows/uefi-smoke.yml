@@ -85,17 +85,17 @@ jobs:
               command('send-key',{'keys':[{'type':'qcode','data':n} for n in names]})
           def text(value):
               for ch in value:
-                  key('spc' if ch==' ' else 'minus' if ch=='-' else ch)
+                  key('shift','minus') if ch == '_' else key({' ':'spc','-':'minus','/':'slash','.':'dot'}.get(ch,ch))
                   time.sleep(.1)
           start=time.monotonic()
-          events=[(180,'launcher'),(190,'desktop'),(205,'dolphin'),(240,'konsole'),(280,'manager')]
+          events=[(180,'launcher'),(190,'desktop'),(205,'dolphin'),(240,'konsole'),(280,'monitor'),(320,'manager'),(365,'preview')]
           for when,event in events:
               time.sleep(max(0,start+when-time.monotonic()))
               if event=='launcher':key('meta_l')
               elif event=='desktop':key('esc')
               else:
                   key('alt','spc');time.sleep(2)
-                  text({'dolphin':'dolphin','konsole':'konsole','manager':'python /usr/lib/elto/elto-theme-manager/elto_theme_manager.py'}[event]) if event!='manager' else text('elto theme manager')
+                  text({'dolphin':'dolphin','konsole':'konsole','monitor':'python /usr/lib/elto/elto-monitor/elto_monitor.py','manager':'python /usr/lib/elto/elto-theme-manager/elto_theme_manager.py','preview':'python /usr/share/elto/installer-preview/preview.py'}[event])
                   key('ret')
               time.sleep(8)
               command('screendump',{'filename':str(pathlib.Path('evidence/'+event+'.ppm').resolve())})
@@ -103,7 +103,7 @@ jobs:
           running=False;worker.join()
           command('quit')
           PY
-          ffmpeg -hide_banner -loglevel warning -framerate 1 -i evidence/frames/%05d.ppm -vf 'scale=1280:960:force_original_aspect_ratio=decrease,pad=1280:960:(ow-iw)/2:(oh-ih)/2,setsar=1' -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p -movflags +faststart evidence/elto-build6-real-vm.mp4
+          ffmpeg -hide_banner -loglevel warning -framerate 1 -i evidence/frames/%05d.ppm -vf 'scale=1280:960:force_original_aspect_ratio=decrease,pad=1280:960:(ow-iw)/2:(oh-ih)/2,setsar=1' -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p -movflags +faststart evidence/elto-current-source-real-vm.mp4
           sudo chown -R "$(id -u):$(id -g)" evidence
           rm -rf evidence/frames
       - name: Upload VM evidence
