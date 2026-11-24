@@ -1,0 +1,102 @@
+{
+  "status": "Proposed lore and UI concept only, not implemented",
+  "premise": "The nine themes are worlds El has already visited. Each future world he visits becomes a new theme.",
+  "tagline": "I'm El. ElTo... somewhere",
+  "worlds": [
+    {
+      "id": "flow",
+      "theme": "Flow",
+      "world_title": "The quiet current",
+      "story": "El follows a green current into a world that gives every task room to breathe.",
+      "arrival": "He arrives on a leaf carried by the current.",
+      "story_ar": "ايل ماشي ورا تيار أخضر لحد عالم بيدي كل حاجة مساحتها.",
+      "arrival_ar": "بيوصل على ورقة شجر شايلها التيار."
+    },
+    {
+      "id": "classic",
+      "theme": "Classic",
+      "world_title": "The mint home",
+      "story": "El finds a mint-green home where a small beginning can become anything.",
+      "arrival": "He arrives along a garden path, then leaves the gate open.",
+      "story_ar": "ايل لقى بيت بلون المينت، أي بداية صغيرة فيه ممكن تكبر لأي حاجة.",
+      "arrival_ar": "بيوصل من ممر في جنينة، ويسيب البوابة مفتوحة للي بعده."
+    },
+    {
+      "id": "retro95",
+      "theme": "Retro 95",
+      "world_title": "The playful grid",
+      "story": "El crosses a lavender grid where yesterday comes back with a mischievous smile.",
+      "arrival": "He arrives through a pixel door beneath a striped sunset.",
+      "story_ar": "ايل عدى شبكة بنفسجية، في عالم امبارح راجع فيه بروح لعب جديدة.",
+      "arrival_ar": "بيوصل من باب بكسلات تحت غروب مخطط."
+    },
+    {
+      "id": "faithful",
+      "theme": "95 Faithful",
+      "world_title": "The familiar room",
+      "story": "El visits a careful little world where every button still knows its place.",
+      "arrival": "He arrives through an old desktop shortcut that never stopped working.",
+      "story_ar": "ايل زار عالم صغير، كل زرار فيه لسه فاكر مكانه.",
+      "arrival_ar": "بيوصل من اختصار قديم على سطح المكتب، عمره ما بطل يشتغل."
+    },
+    {
+      "id": "aero",
+      "theme": "Aero",
+      "world_title": "The glass horizon",
+      "story": "El climbs into a blue sky of glass, light and wide-open views.",
+      "arrival": "He arrives inside a drifting bubble that settles on a glass bridge.",
+      "story_ar": "ايل طلع لسما زرقا من زجاج ونور، والمنظر فيها مفتوح للآخر.",
+      "arrival_ar": "بيوصل جوا فقاعة بتنزل بهدوء على كوبري زجاج."
+    },
+    {
+      "id": "retroaero",
+      "theme": "Retro Aero Pearl",
+      "world_title": "The floating garden",
+      "story": "El discovers a pearl-lit water garden where the future still feels full of wonder.",
+      "arrival": "He arrives on a floating seed beside a bright lagoon.",
+      "story_ar": "ايل اكتشف جنينة فوق الميه بنور لؤلؤي، المستقبل فيها لسه مليان دهشة.",
+      "arrival_ar": "بيوصل على بذرة عايمة جنب بحيرة منورة."
+    },
+    {
+      "id": "y2k",
+      "theme": "Y2K",
+      "world_title": "The signal city",
+      "story": "El tunes into a chrome city where every signal points toward a possible tomorrow.",
+      "arrival": "He arrives as a tiny green blip on a midnight frequency.",
+      "story_ar": "ايل لقط إشارة مدينة كروم، كل تردد فيها فاتح احتمال لبكرة.",
+      "arrival_ar": "بيوصل كنقطة خضرا صغيرة على تردد نص الليل."
+    },
+    {
+      "id": "mono",
+      "theme": "Mono",
+      "world_title": "The room of light",
+      "story": "El steps into a world of paper, shadow and type, and learns how much less can say.",
+      "arrival": "He arrives through the white margin of an unfinished page.",
+      "story_ar": "ايل دخل عالم ورق وضِل وخطوط، واتعلم قد إيه القليل يقدر يقول كتير.",
+      "arrival_ar": "بيوصل من الهامش الأبيض لصفحة لسه ما خلصتش."
+    },
+    {
+      "id": "unix",
+      "theme": "Unix",
+      "world_title": "The amber outpost",
+      "story": "El reaches a quiet terminal outpost where a few clear commands open a whole world.",
+      "arrival": "He arrives at a blinking cursor and types his first hello.",
+      "story_ar": "ايل وصل لمحطة طرفية هادية، كام أمر واضح فيها يفتحوا عالم كامل.",
+      "arrival_ar": "بيوصل عند مؤشر بيومض، ويكتب أول سلام."
+    }
+  ],
+  "store": {
+    "heading": "New world discovered",
+    "body": "El found somewhere new. Take a look before you visit.",
+    "primary_action": "Explore world",
+    "secondary_action": "Keep my current world",
+    "rules": [
+      "Preview never applies a theme.",
+      "Show actual availability, download size, compatibility and effect level separately from lore.",
+      "Install and apply require distinct explicit actions.",
+      "Do not mark concept-only worlds as installable.",
+      "No forced online feed, background service or gamified unlock requirement.",
+      "Classic remains the default. Lore is optional and skippable."
+    ]
+  }
+}

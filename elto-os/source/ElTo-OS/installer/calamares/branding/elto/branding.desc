@@ -17,12 +17,15 @@ strings:
     releaseNotesUrl:     https://localhost
 
 images:
-    productLogo:         "squid.png"   # placeholder name, replaced by snail on real build
-    productIcon:         "logo.png"
-    productWelcome:      "welcome.png"
+    productLogo:         "el-snail.png"
+    productIcon:         "el-snail.png"
+    productWelcome:      "el-snail.png"
 
+# Source schema checked, runtime untested. No progress artwork is installed.
+windowExpanding: normal
+windowSize: 1024px,768px
 style:
-   sidebarBackground:    "#0F161A"
-   sidebarText:          "#DEEBE7"
-   sidebarTextSelect:    "#3DDC97"
-   sidebarTextHighlight: "#2EC4B6"
+  SidebarBackground: "#d3e6d9"
+  SidebarText: "#174639"
+  SidebarTextCurrent: "#174639"
+  SidebarBackgroundCurrent: "#c8e1d1"

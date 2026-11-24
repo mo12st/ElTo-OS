@@ -1,0 +1,4 @@
+/* Untested Calamares branding, native controls retained. */
+#sidebarApp {background-color:#d3e6d9;color:#174639;}
+QPushButton {min-height:32px;}
+QPushButton:focus, QComboBox:focus, QLineEdit:focus {border:2px solid #174639;}

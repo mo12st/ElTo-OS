@@ -28,3 +28,11 @@ Upstream inspected2026-11-24:
 - https://github.com/calamares/calamares/blob/master/src/modules/packagechooser/packagechooser.conf
 - https://github.com/calamares/calamares/blob/master/src/modules/packages/packages.conf
 - https://raw.githubusercontent.com/calamares/calamares/master/settings.conf
+
+## Classic styling
+
+Approved Classic installer design imported under branding/installer/classic-v1 with tokens, OFL fonts and original transparent snail. Local preview uses real Qt controls, mint sidebar, Lora heading, Source Sans 3 medium body and exact tagline. Gaming and media remain separate unchecked choices. No fake installation/progress screen is used. Calamares dummy and old production skeleton branding now include the snail/tokens/fonts and upstream-cased Sidebar style keys, but have not been loaded in Calamares. Font installation/loading for actual Calamares remains a packaging gate. High-contrast, Arabic/RTL and200% scaling remain unverified.
+
+Branding schema inspected: https://raw.githubusercontent.com/calamares/calamares/master/src/branding/default/branding.desc
+
+Local Qt rendered variable Source Sans at its light default; fixed by generating licensed static500-weight instances for the preview and inspecting the result again. Original pack bytes stay unchanged. Calamares font setup remains pending.
