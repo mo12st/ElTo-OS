@@ -117,96 +117,84 @@ def main():
                                  QFrame, QLineEdit, QListWidget)
     parser = argparse.ArgumentParser()
     parser.add_argument('--capture')
+    parser.add_argument('--dark',action='store_true')
+    parser.add_argument('--size',default='1450x880')
     parser.add_argument('--filter', default='')
     parser.add_argument('--smoke-test', action='store_true')
     args = parser.parse_args()
     app = QApplication([sys.argv[0]])
-    fonts = Path(__file__).resolve().parents[2] / 'installer/questionnaire/assets/fonts'
-    if not fonts.exists():
-        fonts = Path('/usr/share/elto/installer-preview/assets/fonts')
-    for font in fonts.glob('*.ttf'):
-        QFontDatabase.addApplicationFont(str(font))
-    window = QWidget()
-    window.setWindowTitle('ElTo Monitor | Classic, read-only')
-    shell = QVBoxLayout(window)
-    shell.setContentsMargins(0, 0, 0, 0)
-    shell.setSpacing(0)
-    bar = QLabel('ElTo Monitor / Live Linux counters')
-    bar.setObjectName('Bar')
-    shell.addWidget(bar)
-    body = QHBoxLayout()
-    body.setSpacing(0)
-    shell.addLayout(body, 1)
-    sidebar = QFrame()
-    sidebar.setObjectName('Sidebar')
-    sidebar.setFixedWidth(220)
-    side = QVBoxLayout(sidebar)
-    side.setContentsMargins(22, 24, 18, 24)
-    side.addWidget(QLabel('Monitor'))
-    nav = QListWidget()
-    nav.setAccessibleName('Monitor sections')
-    for label in ('Overview', 'Processes', 'Storage'):
-        nav.addItem(label)
-    side.addWidget(nav, 1)
-    summary = QLabel()
-    summary.setObjectName('Summary')
-    summary.setWordWrap(True)
-    side.addWidget(summary)
-    body.addWidget(sidebar)
-    content = QWidget()
-    layout = QVBoxLayout(content)
-    layout.setContentsMargins(28, 24, 28, 22)
-    layout.setSpacing(14)
-    title_row = QHBoxLayout()
-    heading = QLabel('Processes')
-    heading.setObjectName('Heading')
-    title_row.addWidget(heading, 1)
-    search = QLineEdit()
-    search.setPlaceholderText('Search process or PID')
-    search.setAccessibleName('Filter processes by name or PID')
-    search.setMaximumWidth(270)
-    title_row.addWidget(search)
-    layout.addLayout(title_row)
-    intro = QLabel('Live counters, refreshed every 2 seconds. Read-only; no End Task action.')
-    intro.setWordWrap(True)
-    layout.addWidget(intro)
-    table = QTableWidget(0, 5)
-    table.setHorizontalHeaderLabels(['PID', 'Process', 'UID', 'CPU %', 'Memory (RSS)'])
-    table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-    table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-    table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-    table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-    table.verticalHeader().setVisible(False)
-    table.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-    table.setShowGrid(False)
-    table.setAlternatingRowColors(True)
-    table.setAccessibleName('Read-only live process list')
-    layout.addWidget(table, 1)
-    detail = QLabel('Select a process to inspect its identity. No signal is sent.')
-    detail.setWordWrap(True)
-    layout.addWidget(detail)
-    status = QLabel()
-    status.setObjectName('Status')
-    status.setWordWrap(True)
-    layout.addWidget(status)
-    pause = QPushButton('Pause updates')
-    layout.addWidget(pause, alignment=Qt.AlignmentFlag.AlignRight)
-    body.addWidget(content, 1)
-    window.setStyleSheet("""
-      QWidget {background:#fbfdfb;color:#174639;font-family:'Source Sans 3';font-size:16px;}
-      QLabel {background:transparent;}
-      QLabel#Bar {background:#dfebe4;padding:14px 24px;font-size:19px;font-weight:600;}
-      QFrame#Sidebar, QListWidget {background:#ecf3ee;border:0;}
-      QListWidget::item {padding:14px 12px;margin:3px 0;}
-      QListWidget::item:selected {background:#d4e2d9;color:#174639;font-weight:600;}
-      QLabel#Heading {font-family:Lora;font-size:34px;}
-      QLabel#Summary, QLabel#Status {font-size:14px;color:#507469;}
-      QTableWidget {border:0;alternate-background-color:#f0f6f2;selection-background-color:#cee3d8;selection-color:#174639;}
-      QTableWidget::item {padding:7px;border-bottom:1px solid #d2ddd6;}
-      QHeaderView::section {background:#fbfdfb;color:#174639;border:0;padding:8px;font-weight:600;}
-      QLineEdit, QPushButton {border:1px solid #9db9aa;border-radius:6px;padding:8px;background:#fbfdfb;}
-      QLineEdit:focus, QPushButton:focus, QListWidget:focus {outline:2px solid #267d5c;}
-    """)
+    import json
+    from PyQt6.QtGui import QFont, QPainter, QPen, QColor
+    from PyQt6.QtCore import QPointF
+    from PyQt6.QtWidgets import QGridLayout, QScrollArea
+    assets = Path(__file__).resolve().parents[2] / 'elto-welcome/assets'
+    if not assets.exists(): assets = Path('/usr/share/elto/welcome')
+    for font in (assets/'fonts').glob('*.ttf'):QFontDatabase.addApplicationFont(str(font))
+    app.setFont(QFont('Source Sans 3',13))
+    c=json.loads((assets/'tokens.json').read_text())['dark' if args.dark or app.palette().window().color().lightness()<128 else 'light']
+    window=QWidget();window.setObjectName('Monitor');window.setWindowTitle('ElTo Monitor | read-only')
+    shell=QVBoxLayout(window);shell.setContentsMargins(28,24,28,24);shell.setSpacing(20)
+    def label(text,size=16,serif=False,muted=False):
+        l=QLabel(text);l.setWordWrap(True);l.setFont(QFont('Lora' if serif else 'Source Sans 3',size))
+        if muted:l.setObjectName('muted')
+        return l
+    title_row=QHBoxLayout();heading=label('A clear view of what is running.',29,True);title_row.addWidget(heading,1)
+    search=QLineEdit();search.setPlaceholderText('Filter process or PID...');search.setAccessibleName('Filter live processes');search.setFixedWidth(270);title_row.addWidget(search);shell.addLayout(title_row)
+    intro=label('Live overview / sampled every 2 seconds / read-only',14,muted=True);shell.addWidget(intro)
+    metrics=QGridLayout();metrics.setSpacing(18);shell.addLayout(metrics)
+    metric_values=[];metric_notes=[];metric_cards=[]
+    for i,title in enumerate(('CPU','MEMORY','ROOT FILESYSTEM','TEMPERATURE')):
+        card=QFrame();card.setObjectName('card');cl=QVBoxLayout(card);cl.setContentsMargins(20,16,20,16)
+        cl.addWidget(label(title,12,muted=True));value=label('Sampling...',24,True);value.setMinimumHeight(46);cl.addWidget(value)
+        note=label('',12,muted=True);cl.addWidget(note);metrics.addWidget(card,0,i);metric_values.append(value);metric_notes.append(note);metric_cards.append(card)
+    body=QHBoxLayout();body.setSpacing(20);shell.addLayout(body,1)
+    process_card=QFrame();process_card.setObjectName('card');process_layout=QVBoxLayout(process_card);process_layout.setContentsMargins(18,16,18,16)
+    process_layout.addWidget(label('Processes',23,True))
+    table=QTableWidget(0,5);table.setHorizontalHeaderLabels(['PID','Process','UID','CPU %','Memory (RSS)'])
+    table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers);table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+    table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents);table.horizontalHeader().setSectionResizeMode(1,QHeaderView.ResizeMode.Stretch)
+    table.verticalHeader().setVisible(False);table.setShowGrid(False);table.setAccessibleName('Read-only live process list')
+    table.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
+    process_layout.addWidget(table,1);body.addWidget(process_card,7)
+    inspector=QFrame();inspector.setObjectName('card');inspector.setMinimumWidth(260);inspector.setMaximumWidth(380)
+    inspect_layout=QVBoxLayout(inspector);inspect_layout.setContentsMargins(20,18,20,18);inspect_layout.setSpacing(14)
+    inspect_layout.addWidget(label('CPU / last minute',21,True))
+    class History(QWidget):
+        def __init__(self):
+            super().__init__();self.samples=[];self.setMinimumHeight(170);self.setAccessibleName('Live CPU history, begins empty')
+        def add(self,value):
+            self.samples.append(value);self.samples=self.samples[-30:];self.update()
+        def paintEvent(self,event):
+            p=QPainter(self);p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            w,h=self.width(),self.height();p.setPen(QPen(QColor(c['line']),1))
+            for i in range(5):p.drawLine(8,int(15+(h-40)*i/4),w-8,int(15+(h-40)*i/4))
+            p.setPen(QColor(c['muted']));p.drawText(8,12,'100%');p.drawText(8,h-4,'0%');p.drawText(w-40,h-4,'now')
+            p.setPen(QPen(QColor(c['deep']),2.5))
+            # Samples remain right-aligned on a fixed sixty-second axis.
+            for i in range(1,len(self.samples)):
+                a,b=self.samples[i-1:i+1]
+                if a is None or b is None:continue
+                x1=8+(w-16)*(30-len(self.samples)+i-1)/29;x2=8+(w-16)*(30-len(self.samples)+i)/29
+                p.drawLine(QPointF(x1,15+(h-40)*(1-a/100)),QPointF(x2,15+(h-40)*(1-b/100)))
+    history=History();inspect_layout.addWidget(history)
+    inspect_layout.addWidget(label('Selected process',18,True))
+    detail=label('Select a process to inspect its identity. No signal is sent.',14,muted=True);inspect_layout.addWidget(detail);inspect_layout.addStretch()
+    pause=QPushButton('Pause updates');pause.setMinimumHeight(42)
+    body.addWidget(inspector,3)
+    compact_detail=label('Select a process to inspect its identity.',13,muted=True);shell.addWidget(compact_detail)
+    footer=QHBoxLayout();status=label('',12,muted=True);footer.addWidget(status,1);footer.addWidget(pause);shell.addLayout(footer)
+    summary=QLabel();summary.hide()
+    nav=QListWidget();nav.addItems(['Overview','Processes','Storage']);nav.hide()
+    window.setStyleSheet(f'''
+        QWidget#Monitor {{background:{c['surface']};}} QWidget {{color:{c['ink']};}}
+        QLabel {{background:transparent;}} QLabel#muted {{color:{c['muted']};}}
+        QFrame#card {{background:{c['card']};border:1px solid {c['line']};border-radius:16px;}}
+        QTableWidget {{background:{c['card']};border:0;selection-background-color:{c['mint']};selection-color:{c['ink']};}}
+        QTableWidget::item {{padding:8px;border-bottom:1px solid {c['line']};}}
+        QHeaderView::section {{background:{c['card']};color:{c['muted']};border:0;padding:8px;}}
+        QLineEdit,QPushButton {{background:{c['card']};border:1px solid {c['line']};border-radius:9px;padding:10px;}}
+        QLineEdit:focus,QPushButton:focus {{border:2px solid {c['gold']};}}
+    ''')
     def filter_rows():
         query = search.text().strip().casefold()
         for row in range(table.rowCount()):
@@ -222,18 +210,11 @@ def main():
         else:
             detail.setText('Select a process to inspect its identity. No signal is sent.')
 
+    original_selection=selection
+    def selection():
+        original_selection();compact_detail.setText(detail.text())
     search.textChanged.connect(filter_rows)
     table.itemSelectionChanged.connect(selection)
-    def section(index):
-        heading.setText(('Overview', 'Processes', 'Storage')[index])
-        table.setVisible(index == 1)
-        search.setVisible(index == 1)
-        detail.setVisible(index == 1)
-        intro.setText(('CPU, memory, root filesystem and readable thermal counters are shown in the sidebar. No invented readings.',
-                       'Live counters, refreshed every 2 seconds. Read-only; no End Task action.',
-                       'Root filesystem usage is shown in the sidebar. A live overlay is not a physical drive; disk inventory is not implemented.')[index])
-    nav.currentRowChanged.connect(section)
-    nav.setCurrentRow(1)
     reader, prior, previous_cpu = Reader(), {}, None
     previous_time = None
     hz = os.sysconf('SC_CLK_TCK')
@@ -247,23 +228,31 @@ def main():
             current_cpu = reader.cpu()
             value = cpu_percent(previous_cpu, current_cpu)
             parts.append('CPU: sampling...' if value is None else f'CPU: {value:.1f}%')
+            metric_values[0].setText('Sampling...' if value is None else f'{value:.1f}%')
+            metric_notes[0].setText(f'{os.cpu_count() or 0} logical CPUs')
+            history.add(value)
             previous_cpu = current_cpu
         except (OSError, ValueError, IndexError):
             parts.append('CPU: unavailable')
+            metric_values[0].setText('Unavailable');history.add(None)
             previous_cpu = None
         try:
             used, total = reader.memory()
             parts.append(f'RAM: {gib(used)} / {gib(total)}')
+            metric_values[1].setText(gib(used));metric_notes[1].setText('of '+gib(total))
         except (OSError, ValueError, KeyError):
-            parts.append('RAM: unavailable')
+            parts.append('RAM: unavailable');metric_values[1].setText('Unavailable')
         try:
             disk = shutil.disk_usage('/')
             parts.append(f'Root filesystem used: {gib(disk.used)} / {gib(disk.total)}')
+            metric_values[2].setText(gib(disk.used));metric_notes[2].setText('Used / may be live overlay')
         except OSError:
-            parts.append('Root filesystem: unavailable')
+            parts.append('Root filesystem: unavailable');metric_values[2].setText('Unavailable')
         temps = reader.temperatures()
         parts.append('Temperature: ' + (', '.join(f'{label}: {v:.1f} C' for label, v in temps)
                                        if temps else 'unavailable (no readable thermal zones)'))
+        metric_values[3].setText(f'{temps[0][1]:.1f} C' if temps else 'Unavailable')
+        metric_notes[3].setText(temps[0][0] if temps else 'No readable thermal zones')
         summary.setText('\n'.join(parts))
         selected_pid = table.item(table.currentRow(), 0)
         selected_pid = selected_pid.text() if selected_pid else None
@@ -309,7 +298,19 @@ def main():
     pause.clicked.connect(toggle)
     refresh()
     timer.start()
-    window.resize(1180, 760)
+    window.resize(*map(int,args.size.split('x')))
+    window.setMinimumSize(920,680)
+    def responsive():
+        compact=window.width()<1180
+        inspector.setVisible(not compact);compact_detail.setVisible(compact)
+        heading.setFont(QFont('Lora',23 if compact else 29))
+        for card in metric_cards:metrics.removeWidget(card)
+        for i,card in enumerate(metric_cards):metrics.addWidget(card,i//2 if compact else 0,i%2 if compact else i)
+    old_resize=window.resizeEvent
+    def resized(event):
+        old_resize(event);responsive()
+    window.resizeEvent=resized
+    responsive()
     window.show()
     search.setText(args.filter)
     if args.smoke_test:
@@ -317,13 +318,14 @@ def main():
         assert all(table.isRowHidden(row) for row in range(table.rowCount()))
         search.clear()
         assert all(not table.isRowHidden(row) for row in range(table.rowCount()))
-        for index in (0, 2, 1):
-            nav.setCurrentRow(index)
+        assert history.samples
+        if table.rowCount():
+            table.selectRow(0);selection();assert 'PID' in detail.text()
         toggle()
         assert not timer.isActive()
         toggle()
         assert timer.isActive()
-        print('Monitor filter/navigation/pause smoke passed; read-only')
+        print('Monitor filter/selection/history/pause smoke passed; read-only')
         QTimer.singleShot(0, app.quit)
     if args.capture:
         QTimer.singleShot(2300, lambda: (window.grab().save(args.capture), app.quit()))
