@@ -34,43 +34,47 @@ Nine switchable system-wide packs are planned: ElTo Classic (default), ElTo Flow
 
 **All images below are concept art, not working themes or VM screenshots.** System-wide switching and app styling remain planned until implemented and VM-tested. Static frost is not proof of live blur or equal performance on weaker hardware.
 
-### Latest concept studies, v5
+### Latest concept studies, v6
 
-Classic is the default ElTo identity; Flow is optional. Unix adds a terminal-inspired ninth planned pack. These are new design references, not installed themes or working UI.
+Classic is the default identity. The complete v6 pack contains 52 static scenes, 54 app-icon studies, nine separate companions, 28 font families with licenses, editable sources and checksums. Layouts use one top bar and one slim bottom taskbar, without an extra rail. These are design references, not installed themes or working UI.
 
-| Classic default concept | Retro 95 revised concept |
+| Classic default concept | Retro 95 concept |
 | :---: | :---: |
-| ![Classic default desktop concept v5](branding/themes/concept-v5/desktops/classic-desktop-v5.png) | ![Retro 95 desktop concept v5](branding/themes/concept-v5/desktops/retro95-desktop-v5.png) |
+| ![Classic desktop concept v6](branding/themes/concept-v6/desktops/classic-desktop-v6.png) | ![Retro 95 desktop concept v6](branding/themes/concept-v6/desktops/retro95-desktop-v6.png) |
 
-| Aero revised concept v5 | Retro Aero revised concept v5 |
+| Aero concept | Retro Aero concept |
 | :---: | :---: |
-| ![Aero desktop concept v5](branding/themes/concept-v5/desktops/aero-desktop-v5.png) | ![Retro Aero desktop concept v5](branding/themes/concept-v5/desktops/retroaero-desktop-v5.png) |
+| ![Aero desktop concept v6](branding/themes/concept-v6/desktops/aero-desktop-v6.png) | ![Retro Aero desktop concept v6](branding/themes/concept-v6/desktops/retroaero-desktop-v6.png) |
 
-![Y2K desktop concept v5](branding/themes/concept-v5/desktops/y2k-desktop-v5.png)
+![Y2K desktop concept v6](branding/themes/concept-v6/desktops/y2k-desktop-v6.png)
 
-![Unix terminal-inspired desktop concept v5](branding/themes/concept-v5/desktops/unix-desktop-v5.png)
+![Unix desktop concept v6](branding/themes/concept-v6/desktops/unix-desktop-v6.png)
 
-![Nine lock-screen concept studies v5, not running lock screens](branding/themes/concept-v5/concepts/lock-studies-v5.jpg)
+![Nine lock-screen concepts v6](branding/themes/previews-v6/locks-overview-v6.jpg)
 
-![Nine login concept studies v5, not running login screens](branding/themes/concept-v5/concepts/login-studies-v5.jpg)
+![Nine login concepts v6](branding/themes/previews-v6/logins-overview-v6.jpg)
 
-[Unix preferences concept](branding/themes/concept-v5/interactions/unix-preferences-v5.png)
+![Theme Manager v6 static concept, not the palette-preview implementation](branding/themes/concept-v6/interactions/theme-manager-v6.png)
 
-![Theme Manager v5 static concept with Classic default and nine theme choices](branding/themes/concept-v5/interactions/theme-manager-v5.png)
+![Nine six-app workspace concepts v6](branding/themes/previews-v6/apps-overview-v6.jpg)
 
-[Current v5 theme specification](branding/themes/concept-v5/THEME-SPEC-v5.md). Superseded theme designs were removed from the current tree; Git history is retained.
+### Dedicated Zen design studies
 
-![Nine app identity concept boards v5, not running applications](branding/themes/concept-v5/apps-overview-v5.jpg)
+![Nine Zen concept boards v6, not running browser windows](branding/themes/previews-v6/zen-overview-v6.jpg)
 
-[Application identity specification](branding/themes/concept-v5/APP-IDENTITY-v5.md) · [Editable v5 gallery](branding/themes/concept-v5/INDEX.html)
+Nine different browser/navigation structures and optional local-start companions are proposed. Classic is restrained and modern; Retro95 and Aero are original era-inspired studies. Alternative browser icons are unofficial opt-in concepts. Website content, security UI and normal New Tab behavior must remain intact. Custom layouts require separate implementation and functional tests, not just recoloring.
 
-A Theme Manager is planned to list these packs and apply their supported desktop, lock/login, boot, color, icon, wallpaper and Zen settings. Completion requires VM tests, safe reset and partial-failure handling. See [milestone M3](MILESTONES.md#m3-plasma-desktop-presets).
+![Typography and icon comparison v6](branding/themes/concept-v6/typography-icons-v6.png)
+
+[Theme specification](branding/themes/concept-v6/THEME-SPEC-v6.md) · [App identity](branding/themes/concept-v6/APP-IDENTITY-v6.md) · [Typography/icons](branding/themes/concept-v6/TYPOGRAPHY-ICONS-v6.md) · [Browser emblems](branding/themes/concept-v6/BROWSER-EMBLEMS-v6.md) · [Editable gallery](branding/themes/concept-v6/INDEX.html)
+
+A complete Theme Manager remains planned. The separate runtime source currently has a palette-only preview with a saved restore point, not this concept UI or system-wide switching. VM verification is pending. See [milestone M3](MILESTONES.md#m3-plasma-desktop-presets).
 
 ### Boot studies
 
-[Classic boot keyframe](branding/themes/concept-v5/concepts/classic-boot-v5.png) · [Unix boot keyframe](branding/themes/concept-v5/concepts/unix-boot-v5.png)
+[Classic boot keyframe](branding/themes/concept-v6/concepts/classic-boot-v6.png) · [Unix boot keyframe](branding/themes/concept-v6/concepts/unix-boot-v6.png)
 
-These are still artwork, not measured boot progress. Flow, faithful 95 and Mono have new lock/login/app studies but no new standalone desktop/preferences/boot scenes in v5. [Current design sources and checksums](branding/themes/README.md).
+Still artwork, not measured boot progress. Flow, faithful95 and Mono have app/lock/login studies but no standalone desktop/preferences/boot in this pack. [Sources and checksum notes](branding/themes/README.md). Superseded v5 concept files were removed only after the full v6 pack was pushed and its live image rendering confirmed; Git history remains intact. Retained wallpaper names inside the v6 archive preserve the approved pack's exact checksums.
 
 ## Project status
 
@@ -96,7 +100,7 @@ These are still artwork, not measured boot progress. Flow, faithful 95 and Mono 
 | :---: | :---: |
 | ![Actual no-disk VM launcher open in test5](evidence/build5-test5/early-launcher.png) | ![Actual no-disk VM desktop after Escape in test5](evidence/build5-test5/early-desktop.png) |
 
-[Digest-verified test5 archive](https://github.com/mo12st/ElTo-OS/actions/runs/45287148405/artifacts/14874095189), ZIP SHA256 `396fd125f466ba2415ee0f525b620088d05f69fed55768457c2b9c3086b8e66a`. These are actual running-system captures, unlike the concept images above. They show the earlier build5 appearance, not v5 theme implementation. Opening the launcher is not proof that every listed application starts or works.
+[Digest-verified test5 archive](https://github.com/mo12st/ElTo-OS/actions/runs/45287148405/artifacts/14874095189), ZIP SHA256 `396fd125f466ba2415ee0f525b620088d05f69fed55768457c2b9c3086b8e66a`. These are actual running-system captures, unlike the concept images above. They show the earlier build5 appearance, not v6 theme implementation. Opening the launcher is not proof that every listed application starts or works.
 
 ### Boot-test history
 
