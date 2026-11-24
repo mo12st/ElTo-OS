@@ -16,11 +16,11 @@ kwriteconfig6 --file kwinrc --group NightColor --key Active false
 qdbus6 org.kde.KWin /KWin reconfigure || true
 calamares -c /tmp/elto-cala-light -D6 > /tmp/cala-light.log 2>&1 &
 pid=$!
-sleep 24
+sleep 60
 kill "$pid" || true
 cat /tmp/cala-light.log | sudo tee /dev/ttyS0
 calamares -c /tmp/elto-cala-dark -D6 > /tmp/cala-dark.log 2>&1 &
 pid=$!
-sleep 24
+sleep 60
 kill "$pid" || true
 cat /tmp/cala-dark.log | sudo tee /dev/ttyS0
