@@ -15,7 +15,7 @@ def validate(cmdline, vendor, product, uefi, devices, source_exists):
     errors = []
     if 'archisobasedir=elto' not in cmdline.split():
         errors.append('Not the expected ElTo live boot.')
-    if vendor.strip() not in ('QEMU', 'KVM') or 'QEMU' not in product:
+    if vendor.strip() not in ('QEMU', 'KVM') or not any(x in product for x in ('QEMU', 'Q35 + ICH9')):
         errors.append('Not the expected QEMU test guest.')
     if not uefi:
         errors.append('UEFI test guest required.')

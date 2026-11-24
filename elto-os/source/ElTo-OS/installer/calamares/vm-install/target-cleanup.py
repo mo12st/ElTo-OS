@@ -27,7 +27,7 @@ def inspect(root):
     for relative in LIVE_ONLY:
         # Resolve parent, not final symlink: unlinking a target symlink must not
         # follow it to the live system. Never accept a parent symlink escape.
-        parent = (root / relative).parent.resolve(strict=True)
+        parent = (root / relative).parent.resolve(strict=False)
         if not parent.is_relative_to(root):
             raise ValueError('Target path escapes temporary root.')
     return [str(root / relative) for relative in LIVE_ONLY]
