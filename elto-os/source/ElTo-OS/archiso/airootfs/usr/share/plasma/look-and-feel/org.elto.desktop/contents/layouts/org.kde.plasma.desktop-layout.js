@@ -2,7 +2,7 @@
 // Runs once at first login for new users.
 var panel = new Panel();
 panel.location = "bottom";
-panel.height = 56;
+panel.height = 64;
 panel.hiding = "none";
 panel.alignment = "center";
 panel.lengthMode = "fit";
@@ -23,7 +23,7 @@ panel.floating = true;
 
 var top = new Panel();
 top.location = "top";
-top.height = 38;
+top.height = 30;
 top.hiding = "none";
 top.lengthMode = "fill";
 top.floating = true;
