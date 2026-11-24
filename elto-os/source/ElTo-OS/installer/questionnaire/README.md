@@ -36,3 +36,14 @@ Approved Classic installer design imported under branding/installer/classic-v1 w
 Branding schema inspected: https://raw.githubusercontent.com/calamares/calamares/master/src/branding/default/branding.desc
 
 Local Qt rendered variable Source Sans at its light default; fixed by generating licensed static500-weight instances for the preview and inspecting the result again. Original pack bytes stay unchanged. Calamares font setup remains pending.
+
+## Illustrated journey, light and dark
+
+Approved light v2 and dark v1 are imported unchanged under branding/installer. The local Qt prototype now has Welcome, Your setup and Review pages with real controls, a quiet top stepper and a scene that changes with the page. Appearance selection changes colors and artwork without resetting choices. This is not Calamares, a VM screenshot or an installation. No fake progress/finish is implemented. Six existing candidate groups remain independently unchecked, including separate Gaming and Media. The four-group concept board does not silently remove the Bluetooth/Flatpak candidates.
+
+    python3 preview.py --appearance dark
+    QT_QPA_PLATFORM=offscreen python3 preview.py --smoke-test
+
+At widths below1150 logical pixels or heights below700 the illustration hides first. Forms scroll, bottom actions stay outside the scroll. Native checkbox focus/semantics remain, with explicit contrast-aware checked artwork. Static scenes have no renderer loop or daemon. Real local Qt pixels inspected at1024x768 and1366x768, both appearances. Navigation, checked-state persistence across appearance changes and disabled installation passed a local Qt interaction smoke test. HiDPI, RTL, long translations, screen-reader and Calamares runtime checks still pending.
+
+Both dummy and production-skeleton branding have elto (light) and elto-dark source directories. To prepare a DARK DUMMY config only, copy the dummy tree to a disposable test location and change its settings.conf branding value to elto-dark. Do not alter its backend or module sequence. No automatic system appearance detection or font activation is claimed. Calamares keeps native sidebar/navigation until a pinned version's real UI is tested. Only welcome artwork is wired; progress/finish concepts stay outside runtime branding. These sources are not installed into the ISO.

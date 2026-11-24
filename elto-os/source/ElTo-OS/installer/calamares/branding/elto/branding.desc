@@ -19,13 +19,13 @@ strings:
 images:
     productLogo:         "el-snail.png"
     productIcon:         "el-snail.png"
-    productWelcome:      "el-snail.png"
+    productWelcome:      "el-scene-1.png"
 
-# Source schema checked, runtime untested. No progress artwork is installed.
+# Source schema checked, runtime UNTESTED. Native navigation retained.
 windowExpanding: normal
 windowSize: 1024px,768px
 style:
-  SidebarBackground: "#d3e6d9"
-  SidebarText: "#174639"
-  SidebarTextCurrent: "#174639"
-  SidebarBackgroundCurrent: "#c8e1d1"
+  SidebarBackground: "#e7eee5"
+  SidebarText: "#173f35"
+  SidebarTextCurrent: "#173f35"
+  SidebarBackgroundCurrent: "#d3e8d7"

@@ -1,0 +1,31 @@
+---
+componentName: elto-dark
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+
+strings:
+    productName:         ElTo OS
+    shortProductName:    ElTo
+    version:             0.1
+    shortVersion:        0.1
+    versionedName:       ElTo OS 0.1
+    shortVersionedName:  ElTo 0.1
+    bootloaderEntryName: ElTo
+    productUrl:          https://localhost
+    supportUrl:          https://localhost
+    knownIssuesUrl:      https://localhost
+    releaseNotesUrl:     https://localhost
+
+images:
+    productLogo:         "el-snail.png"
+    productIcon:         "el-snail.png"
+    productWelcome:      "el-scene-1.png"
+
+# Source schema checked, runtime UNTESTED. Native navigation retained.
+windowExpanding: normal
+windowSize: 1024px,768px
+style:
+  SidebarBackground: "#101c19"
+  SidebarText: "#deeee1"
+  SidebarTextCurrent: "#deeee1"
+  SidebarBackgroundCurrent: "#294d3c"

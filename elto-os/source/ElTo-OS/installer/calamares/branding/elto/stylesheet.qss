@@ -1,4 +1,7 @@
-/* Untested Calamares branding, native controls retained. */
-#sidebarApp {background-color:#d3e6d9;color:#174639;}
-QPushButton {min-height:32px;}
-QPushButton:focus, QComboBox:focus, QLineEdit:focus {border:2px solid #174639;}
+/* UNTESTED source, not a Calamares render. Native controls/navigation. */
+QWidget {background-color:#fbfcf7;color:#173f35;}
+#sidebarApp {background-color:#e7eee5;color:#173f35;}
+QPushButton {min-height:36px;background:#235d48;color:#fbfcf7;padding:4px 10px;border:1px solid #235d48;}
+QPushButton:disabled {background:#d3e8d7;color:#52695d;}
+QLineEdit, QComboBox, QPlainTextEdit {background:#fbfcf7;color:#173f35;border:1px solid #c4d4c5;}
+QPushButton:focus, QComboBox:focus, QLineEdit:focus {border:2px solid #173f35;}
