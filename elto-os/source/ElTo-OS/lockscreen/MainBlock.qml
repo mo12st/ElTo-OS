@@ -76,18 +76,21 @@ SessionManagementScreen {
             Layout.minimumWidth: 240
             Layout.preferredWidth: 300
             Layout.preferredHeight: 58
-            background: BorderImage {
-                // Fixed implicit size: the scrap PNG is large, and without this
-                // the field and the unlock button inherit its pixel height.
+            // implicitWidth/implicitHeight of BorderImage are read-only, so the
+            // scrap sits in an Item that carries the fixed implicit size.
+            background: Item {
                 implicitWidth: 300
                 implicitHeight: 58
-                source: "assets/scrap.png"
-                border.left: 40
-                border.top: 40
-                border.right: 40
-                border.bottom: 40
-                horizontalTileMode: BorderImage.Stretch
-                verticalTileMode: BorderImage.Stretch
+                BorderImage {
+                    anchors.fill: parent
+                    source: "assets/scrap.png"
+                    border.left: 40
+                    border.top: 40
+                    border.right: 40
+                    border.bottom: 40
+                    horizontalTileMode: BorderImage.Stretch
+                    verticalTileMode: BorderImage.Stretch
+                }
             }
 
             placeholderText: i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:placeholder in text field", "Password")
