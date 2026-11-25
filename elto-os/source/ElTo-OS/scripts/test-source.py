@@ -56,6 +56,17 @@ sddm_meta = read("themes/sddm-elto/metadata.desktop")
 check("SDDM MainScript", "Main.qml" in sddm_meta)
 check("SDDM background exists", os.path.exists(os.path.join(ROOT, "themes/sddm-elto/Background.png")))
 
+# T6b: both SDDM themes: Qt6 greeter metadata and no Qt5-only context properties
+for theme in ("sddm-elto", "sddm-elto-classic"):
+    meta = read(f"themes/{theme}/metadata.desktop")
+    qml = read(f"themes/{theme}/Main.qml")
+    check(f"{theme} declares QtVersion=6", "QtVersion=6" in meta)
+    check(f"{theme} has no textConstants", "textConstants" not in qml)
+    check(f"{theme} MainScript exists", os.path.exists(os.path.join(ROOT, f"themes/{theme}/Main.qml")))
+check("classic theme background", os.path.exists(os.path.join(ROOT, "themes/sddm-elto-classic/Background.png")))
+check("classic theme snail logo", os.path.exists(os.path.join(ROOT, "themes/sddm-elto-classic/assets/snail.png")))
+check("classic theme has session switch", "SWITCH SESSION" in read("themes/sddm-elto-classic/Main.qml"))
+
 # T7: boot entries point at the same kernel/initrd names
 grub = read("archiso/grub/grub.cfg")
 efi = read("archiso/efiboot/loader/entries/01-archiso-linux.conf")

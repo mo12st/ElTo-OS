@@ -112,6 +112,8 @@ install -Dm644 "$ROOT/themes/plymouth-elto/elto-8.png"    "$A/usr/share/plymouth
 
 mkdir -p "$A/usr/share/sddm/themes/elto"
 cp -r "$ROOT/themes/sddm-elto/." "$A/usr/share/sddm/themes/elto/"
+mkdir -p "$A/usr/share/sddm/themes/elto-classic"
+cp -r "$ROOT/themes/sddm-elto-classic/." "$A/usr/share/sddm/themes/elto-classic/"
 
 install -Dm644 "$ROOT/branding/fastfetch/elto-ascii.txt"  "$A/usr/share/elto/fastfetch/ascii.txt"
 install -Dm644 "$ROOT/branding/fastfetch/config.jsonc"    "$A/etc/xdg/fastfetch/config.jsonc"
