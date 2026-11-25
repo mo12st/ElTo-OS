@@ -83,9 +83,6 @@ install -Dm644 "$ROOT/themes/plymouth-elto/elto-2.png"    "$A/usr/share/plymouth
 install -Dm644 "$ROOT/themes/plymouth-elto/elto-3.png"    "$A/usr/share/plymouth/themes/elto/elto-3.png"
 install -Dm644 "$ROOT/themes/plymouth-elto/elto-4.png"    "$A/usr/share/plymouth/themes/elto/elto-4.png"
 install -Dm644 "$ROOT/themes/plymouth-elto/elto-5.png"    "$A/usr/share/plymouth/themes/elto/elto-5.png"
-install -Dm644 "$ROOT/themes/plymouth-elto/elto-6.png"    "$A/usr/share/plymouth/themes/elto/elto-6.png"
-install -Dm644 "$ROOT/themes/plymouth-elto/elto-7.png"    "$A/usr/share/plymouth/themes/elto/elto-7.png"
-install -Dm644 "$ROOT/themes/plymouth-elto/elto-8.png"    "$A/usr/share/plymouth/themes/elto/elto-8.png"
 
 mkdir -p "$A/usr/share/sddm/themes/elto"
 cp -r "$ROOT/themes/sddm-elto/." "$A/usr/share/sddm/themes/elto/"

@@ -1,7 +1,8 @@
 # ElTo Calm plymouth theme: plain slate ground, one big snail crawling in
 # place (approved design, Telegram 14180733; smooth ripple per 14191971).
-# Eight pose sprites swap in the refresh callback (a peristaltic foot-ripple
-# cycle); the crawl replaces any spinner or progress bar.
+# Five pose sprites swap in the refresh callback: a wave under the foot
+# running tail to head and back (14211880). The wave IS the loading
+# indicator (14205369): no bar, no spinner.
 # Password and question prompts kept for LUKS.
 
 Window.SetBackgroundTopColor(0.118, 0.180, 0.161);
@@ -12,9 +13,6 @@ pose[1] = Image("elto-2.png");
 pose[2] = Image("elto-3.png");
 pose[3] = Image("elto-4.png");
 pose[4] = Image("elto-5.png");
-pose[5] = Image("elto-6.png");
-pose[6] = Image("elto-7.png");
-pose[7] = Image("elto-8.png");
 
 logo.sprite = Sprite(pose[0]);
 logo.base_x = Window.GetWidth() / 2 - pose[0].GetWidth() / 2;
@@ -30,7 +28,7 @@ wordmark.sprite.SetY(Window.GetHeight() - 90);
 frame = 0;
 fun refresh() {
     frame++;
-    idx = Math.int(frame / 2) % 8;   # one full ripple cycle per 8 poses
+    idx = Math.int(frame / 2) % 5;   # five frames: sole wave tail->head->tail
     logo.sprite.SetImage(pose[idx]);
 }
 Plymouth.SetRefreshFunction(refresh);
