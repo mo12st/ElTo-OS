@@ -1,0 +1,22 @@
+# Maintainer: ElTo OS project
+pkgname=elto-welcome
+pkgver=0.1.0
+pkgrel=${ELTO_PKGREL:-1}
+pkgdesc='ElTo Welcome: optional first-boot field guide for ElTo OS'
+arch=('any')
+url='https://github.com/mo12st/ElTo-OS'
+license=('custom')
+depends=('python' 'python-pyqt6')
+source=('elto-src.tar.gz')
+sha256sums=("${ELTO_SRC_SHA256:?run packaging/build.sh}")
+
+package() {
+  cd "$srcdir/elto-src"
+  install -Dm755 elto-welcome/src/elto_welcome.py "$pkgdir/usr/lib/elto/elto-welcome/elto_welcome.py"
+  install -Dm644 elto-welcome/org.elto.Welcome.desktop "$pkgdir/usr/share/applications/org.elto.Welcome.desktop"
+  mkdir -p "$pkgdir/usr/share/elto/welcome"
+  cp -r elto-welcome/assets/. "$pkgdir/usr/share/elto/welcome/"
+  find "$pkgdir/usr/share/elto/welcome" -type d -exec chmod 755 {} +
+  find "$pkgdir/usr/share/elto/welcome" -type f -exec chmod 644 {} +
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -1,0 +1,26 @@
+# Maintainer: ElTo OS project
+pkgname=elto-branding
+pkgver=0.1.0
+pkgrel=${ELTO_PKGREL:-1}
+pkgdesc='ElTo OS logos, mascot, tagline data and fastfetch identity'
+arch=('any')
+url='https://github.com/mo12st/ElTo-OS'
+license=('custom')
+depends=()
+optdepends=('fastfetch: system summary with the ElTo logo')
+# Local edits to the fastfetch config survive upgrades (pacman writes .pacnew).
+backup=('etc/xdg/fastfetch/config.jsonc')
+source=('elto-src.tar.gz')
+sha256sums=("${ELTO_SRC_SHA256:?run packaging/build.sh}")
+
+package() {
+  cd "$srcdir/elto-src"
+  for size in 32 48 128 256; do
+    install -Dm644 "branding/logo/elto-$size.png" "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/elto.png"
+  done
+  install -Dm644 branding/mascot/elto-snail-512.png "$pkgdir/usr/share/pixmaps/elto-snail.png"
+  install -Dm644 branding/fastfetch/elto-ascii.txt "$pkgdir/usr/share/elto/fastfetch/ascii.txt"
+  install -Dm644 branding/fastfetch/config.jsonc "$pkgdir/etc/xdg/fastfetch/config.jsonc"
+  install -Dm644 branding/tagline-v9/branding.json "$pkgdir/usr/share/elto/branding/tagline-v9.json"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
