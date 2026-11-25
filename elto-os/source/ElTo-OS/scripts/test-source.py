@@ -110,6 +110,20 @@ check("native preview no partition module", "partition" not in preview_settings.
 runner = read("installer/calamares/build-test/run-in-vm.sh")
 check("config-relative branding copied", all(f"cp -r /mnt/branding /tmp/elto-cala-{a}/" in runner for a in ("light", "dark")))
 
+
+# T-lock: custom lock screen (P / Aurora rail) ships and keeps stock plumbing
+lock = read("lockscreen/LockScreenUi.qml")
+check("lock QML authenticator wiring", "authenticator.respond" in lock and "startAuthenticating" in lock)
+check("lock QML NoPasswordUnlock kept", "NoPasswordUnlock.qml" in lock)
+check("lock QML references shipped assets", "assets/elto-lock-aurora.png" in lock and "assets/elto-lock-snail.png" in lock)
+check("lock QML balanced braces", lock.count("{") == lock.count("}"))
+for asset in ("lockscreen/assets/elto-lock-aurora.png", "lockscreen/assets/elto-lock-snail.png"):
+    check(f"lock asset {asset}", os.path.exists(os.path.join(ROOT, asset)))
+hook = read("archiso/customize_airootfs.sh")
+check("customize hook installs lock", "/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen" in hook and "LockScreenUi.qml" in hook)
+check("customize hook keeps stock backup", "elto-stock" in hook)
+check("sync stages lockscreen", "/usr/lib/elto/lockscreen" in read("scripts/sync-assets.sh"))
+
 if failures:
     print(f"{passed} passed, {len(failures)} FAILED:")
     for f in failures:
