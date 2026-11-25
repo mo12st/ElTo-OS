@@ -55,6 +55,10 @@ A full system around the identity of exploration and calm: 1) ElTo World Engine:
 ### The ElTo Council
 An idea: a small group of AI agents that discusses what gets added in themes, programs and system interactions, and the ElTo agent, with the final decision staying with the project owner. It is documented as a section in revision 3 of the ecosystem document, without being built.
 
+### Design goal: an ElTo experience hosted on Plasma (26 November)
+
+I want ElTo to be built on Plasma but changed so deeply that a user would not recognise it as Plasma: an ElTo experience that Plasma hosts. This is a design goal only. Nothing is built for it yet, and the approved scope is still Phase 0. The identity must also be protected: ElTo's look must live in its own packages and its own paths, so that Plasma updates cannot overwrite it. The working notes are in documentation/DESIGN-identity-on-plasma.md.
+
 ### Languages
 Support for several languages including Arabic in the Egyptian dialect, with a written concept first before implementation, and a design that respects RTL.
 
