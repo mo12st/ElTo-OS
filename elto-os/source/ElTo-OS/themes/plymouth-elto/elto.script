@@ -1,6 +1,7 @@
 # ElTo Calm plymouth theme: plain slate ground, one big snail crawling in
-# place (approved design, Telegram 14180733). Three pose sprites swap in the
-# refresh callback; the crawl replaces any spinner or progress bar.
+# place (approved design, Telegram 14180733; smooth ripple per 14191971).
+# Eight pose sprites swap in the refresh callback (a peristaltic foot-ripple
+# cycle); the crawl replaces any spinner or progress bar.
 # Password and question prompts kept for LUKS.
 
 Window.SetBackgroundTopColor(0.118, 0.180, 0.161);
@@ -9,6 +10,11 @@ Window.SetBackgroundBottomColor(0.157, 0.227, 0.204);
 pose[0] = Image("elto-1.png");
 pose[1] = Image("elto-2.png");
 pose[2] = Image("elto-3.png");
+pose[3] = Image("elto-4.png");
+pose[4] = Image("elto-5.png");
+pose[5] = Image("elto-6.png");
+pose[6] = Image("elto-7.png");
+pose[7] = Image("elto-8.png");
 
 logo.sprite = Sprite(pose[0]);
 logo.base_x = Window.GetWidth() / 2 - pose[0].GetWidth() / 2;
@@ -24,13 +30,8 @@ wordmark.sprite.SetY(Window.GetHeight() - 90);
 frame = 0;
 fun refresh() {
     frame++;
-    seq = Math.int(frame / 6) % 4;   # poses 1, 2, 3, 2 -> smooth crawl loop
-    if (seq == 0) { idx = 0; bob = 0; }
-    if (seq == 1) { idx = 1; bob = 5; }
-    if (seq == 2) { idx = 2; bob = 0; }
-    if (seq == 3) { idx = 1; bob = 5; }
+    idx = Math.int(frame / 2) % 8;   # one full ripple cycle per 8 poses
     logo.sprite.SetImage(pose[idx]);
-    logo.sprite.SetY(logo.base_y - bob);
 }
 Plymouth.SetRefreshFunction(refresh);
 
