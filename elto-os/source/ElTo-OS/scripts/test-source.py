@@ -111,13 +111,41 @@ runner = read("installer/calamares/build-test/run-in-vm.sh")
 check("config-relative branding copied", all(f"cp -r /mnt/branding /tmp/elto-cala-{a}/" in runner for a in ("light", "dark")))
 
 
-# T-sddm-p: SDDM sign-in uses the approved P / Aurora rail design, real auth kept
+# T-sddm-painting: SDDM sign-in on his watercolor plate (approved 14304840), real auth kept
 sddm_main = read("themes/sddm-elto/Main.qml")
-check("SDDM P aurora background", "assets/aurora.png" in sddm_main)
-check("SDDM P snail present", "elto-snail.png" in sddm_main)
-check("SDDM P real login kept", "sddm.login(" in sddm_main)
-check("SDDM P balanced braces", sddm_main.count("{") == sddm_main.count("}"))
-check("SDDM P aurora asset exists", os.path.exists(os.path.join(ROOT, "themes/sddm-elto/assets/aurora.png")))
+check("SDDM painting background", "assets/painting.png" in sddm_main)
+check("SDDM paint clock digits", "assets/paint/" in sddm_main and "colon" in sddm_main)
+check("SDDM scrap password", "assets/scrap.png" in sddm_main)
+check("SDDM real login kept", "sddm.login(" in sddm_main)
+check("SDDM painting balanced braces", sddm_main.count("{") == sddm_main.count("}"))
+check("SDDM painting asset exists", os.path.exists(os.path.join(ROOT, "themes/sddm-elto/assets/painting.png")))
+for i in range(10):
+    check(f"SDDM digit d{i} exists", os.path.exists(os.path.join(ROOT, f"themes/sddm-elto/assets/paint/paint-d{i}.png")))
+check("SDDM colon digit exists", os.path.exists(os.path.join(ROOT, "themes/sddm-elto/assets/paint/paint-colon.png")))
+check("SDDM scrap asset exists", os.path.exists(os.path.join(ROOT, "themes/sddm-elto/assets/scrap.png")))
+
+# T-lock-painting: custom lockscreen patches the visual layer only, stock PAM plumbing kept
+lock_ui = read("lockscreen/LockScreenUi.qml")
+lock_mb = read("lockscreen/MainBlock.qml")
+check("lock paint clock digits", "assets/paint/" in lock_ui and "colon" in lock_ui)
+check("lock signature", "Not lost. Just exploring." in lock_ui)
+check("lock auth kept: respond", "authenticator.respond(password)" in lock_ui)
+check("lock auth kept: connections", "target: authenticator" in lock_ui)
+check("lock wallpaper fader kept", "WallpaperFader" in lock_ui)
+check("lock footer battery kept", "Battery {}" in lock_ui)
+check("lock scrap field", "assets/scrap.png" in lock_mb and "BorderImage" in lock_mb)
+check("lock passwordResult kept", "signal passwordResult(string password)" in lock_mb)
+check("lock UI balanced braces", lock_ui.count("{") == lock_ui.count("}"))
+check("lock MainBlock balanced braces", lock_mb.count("{") == lock_mb.count("}"))
+check("lock scrap asset exists", os.path.exists(os.path.join(ROOT, "lockscreen/assets/scrap.png")))
+for i in range(10):
+    check(f"lock digit d{i} exists", os.path.exists(os.path.join(ROOT, f"lockscreen/assets/paint/paint-d{i}.png")))
+check("lock colon digit exists", os.path.exists(os.path.join(ROOT, "lockscreen/assets/paint/paint-colon.png")))
+check("lock wallpaper package", "ElToPainting" in read("configs/kscreenlockerrc"))
+check("painting wallpaper master exists", os.path.exists(os.path.join(ROOT, "wallpapers/elto-painting-1920x1080.png")))
+hook = read("archiso/customize_airootfs.sh")
+check("customize hook installs lock UI", "LockScreenUi.qml" in hook and "MainBlock.qml" in hook)
+check("customize hook keeps stock copies", ".elto-stock" in hook)
 
 if failures:
     print(f"{passed} passed, {len(failures)} FAILED:")

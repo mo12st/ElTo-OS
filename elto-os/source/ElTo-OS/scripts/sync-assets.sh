@@ -49,6 +49,18 @@ cp -r "$ROOT/plasma/desktoptheme/org.elto.calm" "$A/usr/share/plasma/desktopthem
 
 install -Dm644 "$ROOT/wallpapers/elto-calm-1920x1080.png" "$A/usr/share/wallpapers/ElToCalm/contents/images/1920x1080.png"
 install -Dm644 "$ROOT/wallpapers/elto-calm-dusk-1920x1080.png" "$A/usr/share/wallpapers/ElToCalmDusk/contents/images/1920x1080.png"
+# His watercolor plate ("The Unfinished Painting"), lock-screen wallpaper package.
+install -Dm644 "$ROOT/wallpapers/elto-painting-1920x1080.png" "$A/usr/share/wallpapers/ElToPainting/contents/images/1920x1080.png"
+
+# Custom painting lock screen (patched LockScreenUi/MainBlock, stock PAM plumbing
+# kept), staged for archiso/customize_airootfs.sh, which installs it over the
+# shell package's lockscreen QML after pacman runs.
+install -Dm644 "$ROOT/lockscreen/LockScreenUi.qml" "$A/usr/lib/elto/lockscreen/LockScreenUi.qml"
+install -Dm644 "$ROOT/lockscreen/MainBlock.qml" "$A/usr/lib/elto/lockscreen/MainBlock.qml"
+install -Dm644 "$ROOT/lockscreen/assets/scrap.png" "$A/usr/lib/elto/lockscreen/assets/scrap.png"
+for f in "$ROOT"/lockscreen/assets/paint/*.png; do
+  install -Dm644 "$f" "$A/usr/lib/elto/lockscreen/assets/paint/$(basename "$f")"
+done
 
 # Calm UI fonts (Nunito = UI type, Cairo = Arabic fallback; both OFL 1.1).
 for f in "$ROOT"/fonts/nunito/Nunito-*.ttf; do
