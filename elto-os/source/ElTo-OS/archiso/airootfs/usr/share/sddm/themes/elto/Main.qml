@@ -117,7 +117,7 @@ Rectangle {
                     font.family: "Nunito"
                     font.italic: true
                     font.pixelSize: 14
-                    text: textConstants.password
+                    text: "Password"
                 }
                 TextField {
                     id: password
@@ -268,7 +268,7 @@ Rectangle {
         target: sddm
         function onLoginFailed() {
             password.text = ""
-            notice.text = textConstants.loginFailed
+            notice.text = "Login failed"
         }
         function onLoginSucceeded() {
             notice.text = ""
