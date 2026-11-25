@@ -1,0 +1,148 @@
+name: ElTo kernel profile measurement
+on:
+  workflow_dispatch:
+    inputs:
+      iso_cache_key:
+        description: Cache key from the ISO build (iso-<run_number>-<attempt>)
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reclaim disposable disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /opt/az
+          sudo docker image prune -af
+      - name: Fetch built ISO from the Actions cache
+        uses: actions/cache/restore@v4
+        with:
+          key: ${{ inputs.iso_cache_key }}
+          path: iso
+          fail-on-cache-miss: true
+      - name: Verify ISO checksum
+        run: cd iso && sha256sum -c SHA256SUMS
+      - name: Install VM tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf mtools dosfstools
+      - name: Boot ISO and run elto-bench-suite (stock baseline, profile, isolated factors)
+        timeout-minutes: 70
+        run: |
+          rm -rf evidence
+          mkdir -p evidence
+          qemu-img create -f raw /tmp/elto-benchdisk.img 1G
+          truncate -s 256M /tmp/elto-benchout.img
+          mkfs.vfat /tmp/elto-benchout.img
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/elto-vars.fd
+          accel=tcg
+          if [ -c /dev/kvm ]; then accel=kvm; fi
+          echo "Acceleration: $accel" | tee evidence/runner.txt
+          sudo qemu-system-x86_64 \
+            -machine q35,accel=$accel -cpu max -smp 2 -m 4096 \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+            -drive if=pflash,format=raw,file=/tmp/elto-vars.fd \
+            -cdrom "$(find iso -name '*.iso' -print -quit)" -boot d \
+            -drive file=/tmp/elto-benchdisk.img,format=raw,if=virtio \
+            -drive file=/tmp/elto-benchout.img,format=raw,if=virtio \
+            -nic user,model=virtio-net-pci -vga virtio \
+            -display none -serial file:evidence/serial.log \
+            -qmp unix:/tmp/elto-qmp.sock,server=on,wait=off \
+            -no-reboot >evidence/qemu.log 2>&1 &
+          qemu_pid=$!
+          trap 'sudo kill "$qemu_pid" 2>/dev/null || true' EXIT
+          sudo python3 - <<'PY'
+          import socket,json,time,pathlib
+          path='/tmp/elto-qmp.sock'
+          for _ in range(40):
+              if pathlib.Path(path).exists(): break
+              time.sleep(0.5)
+          s=socket.socket(socket.AF_UNIX);s.connect(path);f=s.makefile('rwb',buffering=0)
+          def receive():
+              while True:
+                  obj=json.loads(f.readline())
+                  if 'event' not in obj:return obj
+          receive()
+          def command(name,arguments=None):
+              f.write((json.dumps({'execute':name,'arguments':arguments or {}})+'\n').encode());return receive()
+          command('qmp_capabilities')
+          def key(*names):
+              command('send-key',{'keys':[{'type':'qcode','data':n} for n in names]})
+          CHMAP={' ':'spc','-':'minus','/':'slash','.':'dot','_':('shift','minus'),
+                 ':':('shift','semicolon'),';':'semicolon',"'":'apostrophe',
+                 '|':('shift','backslash'),'=':'equal','>':('shift','dot'),
+                 '<':('shift','comma'),'"':('shift','apostrophe'),'*':('shift','8'),
+                 '(':("shift","9"),')':("shift","0"),',':'comma','!':('shift','1'),
+                 '%':('shift','5'),'&':('shift','7'),'?':('shift','slash'),
+                 '+':('shift','equal'),'`':'grave','~':('shift','grave')}
+          def text(value):
+              for ch in value:
+                  m=CHMAP.get(ch,ch)
+                  if isinstance(m,tuple): key(*m)
+                  else: key(m)
+                  time.sleep(.06)
+          serial=pathlib.Path('evidence/serial.log')
+          def wait_marker(marker,timeout):
+              end=time.monotonic()+timeout
+              while time.monotonic()<end:
+                  try:
+                      if marker in serial.read_text(errors='replace'):
+                          print('marker seen:',marker,flush=True)
+                          return True
+                  except FileNotFoundError:
+                      pass
+                  time.sleep(5)
+              print('MARKER TIMEOUT:',marker,flush=True)
+              return False
+          def run_in_vm(cmd,marker,timeout):
+              # run a command in the VM console; its completion is signalled on
+              # the serial line, which QEMU records for us.
+              text(cmd+" ; echo "+marker+" | sudo tee /dev/ttyS0")
+              key('ret')
+              return wait_marker('echo '+marker,timeout) or wait_marker(marker,60)
+          # boot to the live Plasma desktop
+          time.sleep(170)
+          key('alt','spc');time.sleep(2);text('konsole');key('ret');time.sleep(12)
+          # measurement tooling into the live session (cowspace, not the ISO)
+          run_in_vm('sudo pacman -Sy --noconfirm stress-ng fio','PKGS-DONE',420)
+          run_in_vm('sudo elto-bench-suite env','ENV-DONE',60)
+          run_in_vm('sudo elto-bench-suite baseline','STOCK-DONE',900)
+          run_in_vm('sudo elto-bench-suite profile','PROFILE-DONE',900)
+          run_in_vm('sudo elto-bench-suite isolate zram','ISO-ZRAM-DONE',900)
+          run_in_vm('sudo elto-bench-suite isolate swappiness','ISO-SWAP-DONE',1200)
+          run_in_vm('sudo elto-bench-suite isolate iosched','ISO-IO-DONE',900)
+          run_in_vm('elto-bench-suite report','REPORT-DONE',120)
+          run_in_vm('sudo mkdir -p /mnt2 && sudo mount /dev/vdb /mnt2 && sudo cp -r /var/log/elto-bench /mnt2/ && sync && sudo umount /mnt2','EXPORT-DONE',120)
+          command('quit')
+          PY
+      - name: Extract results from the export disk
+        run: |
+          mkdir -p bench-results
+          mcopy -s -i /tmp/elto-benchout.img :: bench-results/ || true
+          find bench-results -maxdepth 3 -type f | sort
+          cp bench-results/elto-bench/results.md evidence/ 2>/dev/null || true
+          cp bench-results/elto-bench/env.txt evidence/ 2>/dev/null || true
+          cp bench-results/elto-bench/REPRODUCE.md evidence/ 2>/dev/null || true
+      - name: Cache bench results
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          key: bench-${{ github.run_number }}-${{ github.run_attempt }}
+          path: bench-results/
+      - name: Upload bench results
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: elto-bench-results
+          path: |
+            bench-results/
+            evidence/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Record test boundary
+        if: always()
+        run: |
+          echo 'Kernel profile measurement: stock baseline kept (never overwritten), ElTo profile, isolated zram/swappiness/iosched series, 3 runs per scenario with mean+spread, PSI/CPU/OOM watched, KDE latency as real plasmashell IPC. All numbers are VM numbers (KVM if the runner allows), not physical hardware. Results and recommendations only: no profile change follows without the owner approval (14353438).' >> "$GITHUB_STEP_SUMMARY"
