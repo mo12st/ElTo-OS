@@ -147,6 +147,24 @@ hook = read("archiso/customize_airootfs.sh")
 check("customize hook installs lock UI", "LockScreenUi.qml" in hook and "MainBlock.qml" in hook)
 check("customize hook keeps stock copies", ".elto-stock" in hook)
 
+# T-lock-listens: "The Painting Listens" variant (approved 14315778), media + reeds, switchable
+lock_li = read("lockscreen/variants/listens/LockScreenUi.qml")
+lock_ms = read("lockscreen/variants/listens/ElToMediaScrap.qml")
+check("listens has media scrap", "ElToMediaScrap" in lock_li)
+check("listens has reeds", "paintReeds" in lock_li)
+check("listens auth kept", "authenticator.respond(password)" in lock_li)
+check("listens balanced braces", lock_li.count("{") == lock_li.count("}"))
+check("media scrap uses MPRIS", "Mpris.MultiplexerModel" in lock_ms)
+check("media scrap real transport", "PlayPause()" in lock_ms and "Previous()" in lock_ms and "Next()" in lock_ms)
+check("media scrap balanced braces", lock_ms.count("{") == lock_ms.count("}"))
+check("daub prev asset", os.path.exists(os.path.join(ROOT, "lockscreen/assets/paint/daub-prev.png")))
+check("daub pause asset", os.path.exists(os.path.join(ROOT, "lockscreen/assets/paint/daub-pause.png")))
+check("daub play asset", os.path.exists(os.path.join(ROOT, "lockscreen/assets/paint/daub-play.png")))
+check("daub next asset", os.path.exists(os.path.join(ROOT, "lockscreen/assets/paint/daub-next.png")))
+switcher = read("lockscreen/elto-lock-theme.sh")
+check("switcher has both variants", "painting)" in switcher and "listens)" in switcher)
+check("switcher can restore stock", ".elto-stock" in switcher)
+
 if failures:
     print(f"{passed} passed, {len(failures)} FAILED:")
     for f in failures:

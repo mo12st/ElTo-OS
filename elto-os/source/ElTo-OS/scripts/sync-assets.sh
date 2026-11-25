@@ -62,6 +62,13 @@ for f in "$ROOT"/lockscreen/assets/paint/*.png; do
   install -Dm644 "$f" "$A/usr/lib/elto/lockscreen/assets/paint/$(basename "$f")"
 done
 
+# Lock screen variants ("painting" is installed by default by the customize
+# hook; "listens" adds the MPRIS media scrap + reeds). elto-lock-theme switches.
+install -Dm644 "$ROOT/lockscreen/variants/painting/LockScreenUi.qml" "$A/usr/lib/elto/lockscreen-variants/painting/LockScreenUi.qml"
+install -Dm644 "$ROOT/lockscreen/variants/listens/LockScreenUi.qml" "$A/usr/lib/elto/lockscreen-variants/listens/LockScreenUi.qml"
+install -Dm644 "$ROOT/lockscreen/variants/listens/ElToMediaScrap.qml" "$A/usr/lib/elto/lockscreen-variants/listens/ElToMediaScrap.qml"
+install -Dm755 "$ROOT/lockscreen/elto-lock-theme.sh" "$A/usr/local/bin/elto-lock-theme"
+
 # Calm UI fonts (Nunito = UI type, Cairo = Arabic fallback; both OFL 1.1).
 for f in "$ROOT"/fonts/nunito/Nunito-*.ttf; do
   install -Dm644 "$f" "$A/usr/share/fonts/nunito/$(basename "$f")"
