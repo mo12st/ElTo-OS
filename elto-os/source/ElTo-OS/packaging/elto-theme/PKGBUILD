@@ -1,0 +1,42 @@
+# Maintainer: ElTo OS project
+pkgname=elto-theme
+pkgver=0.1.0
+pkgrel=${ELTO_PKGREL:-1}
+pkgdesc='ElTo look: Plasma look-and-feel, themes, icons, cursors, colours, wallpapers, sounds, fonts, widgets'
+arch=('any')
+url='https://github.com/mo12st/ElTo-OS'
+license=('custom')
+depends=('elto-branding')
+source=('elto-src.tar.gz')
+sha256sums=("${ELTO_SRC_SHA256:?run packaging/build.sh}")
+
+package() {
+  cd "$srcdir/elto-src"
+  d="$pkgdir/usr/share"
+  mkdir -p "$d/plasma/look-and-feel" "$d/plasma/desktoptheme" "$d/plasma/plasmoids" "$d/icons" "$d/color-schemes" "$d/wallpapers" "$d/sounds/elto" "$d/fonts" "$d/konsole" "$d/elto/branding"
+  cp -r plasma/look-and-feel/org.elto.desktop "$d/plasma/look-and-feel/"
+  cp -r plasma/desktoptheme/. "$d/plasma/desktoptheme/"
+  cp -r plasma/plasmoids/. "$d/plasma/plasmoids/"
+  cp -r plasma/icons/. "$d/icons/"
+  for c in themes/cursors/ElTo-*; do cp -r "$c" "$d/icons/"; done
+  install -Dm644 -t "$d/color-schemes" plasma/color-schemes/*.colors
+  for w in dark:ElToDark light:ElToLight classic:ElToClassic calm:ElToCalm calm-dusk:ElToCalmDusk painting:ElToPainting; do
+    install -Dm644 "wallpapers/elto-${w%%:*}-1920x1080.png" "$d/wallpapers/${w##*:}/contents/images/1920x1080.png"
+  done
+  for v in wallpapers/tagline-v9/*; do
+    n=$(basename "$v")
+    install -Dm644 "$v/1920x1080.jpg" "$d/wallpapers/ElToTagline-$n/contents/images/1920x1080.jpg"
+    install -Dm644 "$v/metadata.json" "$d/wallpapers/ElToTagline-$n/metadata.json"
+  done
+  install -Dm644 sounds/index.theme "$d/sounds/elto/index.theme"
+  install -Dm644 -t "$d/sounds/elto/stereo" sounds/stereo/*.oga
+  install -Dm644 -t "$d/fonts/nunito" fonts/nunito/Nunito-*.ttf
+  install -Dm644 -t "$d/fonts/cairo" fonts/cairo/Cairo-*.ttf
+  install -Dm644 fonts/nunito/OFL.txt "$d/licenses/elto-fonts/OFL-nunito.txt"
+  install -Dm644 fonts/cairo/OFL.txt "$d/licenses/elto-fonts/OFL-cairo.txt"
+  install -Dm644 themes/konsole/ElToDark.colorscheme "$d/konsole/ElToDark.colorscheme"
+  install -Dm644 themes/konsole/ElTo.profile "$d/konsole/ElTo.profile"
+  find "$pkgdir" -type d -exec chmod 755 {} +
+  find "$pkgdir" -type f -exec chmod 644 {} +
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

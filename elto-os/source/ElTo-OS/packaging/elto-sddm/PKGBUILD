@@ -1,0 +1,23 @@
+# Maintainer: ElTo OS project
+pkgname=elto-sddm
+pkgver=0.1.0
+pkgrel=${ELTO_PKGREL:-1}
+pkgdesc='ElTo login screen themes (painting and classic)'
+arch=('any')
+url='https://github.com/mo12st/ElTo-OS'
+license=('custom')
+depends=('sddm')
+backup=('etc/sddm.conf.d/10-elto-theme.conf')
+source=('elto-src.tar.gz')
+sha256sums=("${ELTO_SRC_SHA256:?run packaging/build.sh}")
+
+package() {
+  cd "$srcdir/elto-src"
+  mkdir -p "$pkgdir/usr/share/sddm/themes/elto" "$pkgdir/usr/share/sddm/themes/elto-classic"
+  cp -r themes/sddm-elto/. "$pkgdir/usr/share/sddm/themes/elto/"
+  cp -r themes/sddm-elto-classic/. "$pkgdir/usr/share/sddm/themes/elto-classic/"
+  find "$pkgdir" -type d -exec chmod 755 {} +
+  find "$pkgdir" -type f -exec chmod 644 {} +
+  install -Dm644 configs/sddm-elto.conf "$pkgdir/etc/sddm.conf.d/10-elto-theme.conf"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

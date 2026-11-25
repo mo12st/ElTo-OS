@@ -37,7 +37,8 @@ build() { # $1=result dir, $2=pkgrel. Always builds in the SAME path so build pa
 echo "== 1. clean build, twice, reproducible =="
 build "$W/outA" 1; chk 'build A' test -f "$W/outA/pkgs/elto-welcome-0.1.0-1-any.pkg.tar.zst"
 build "$W/outB" 1; chk 'build B' test -f "$W/outB/pkgs/elto-welcome-0.1.0-1-any.pkg.tar.zst"
-for p in elto-keyring elto-branding elto-welcome; do
+ALLPKGS="elto-keyring elto-branding elto-welcome elto-theme elto-sddm elto-plymouth elto-defaults elto-lockscreen"
+for p in $ALLPKGS; do
   a=$(sha256sum "$W/outA/pkgs/$p-0.1.0-1-any.pkg.tar.zst" | cut -d' ' -f1)
   b=$(sha256sum "$W/outB/pkgs/$p-0.1.0-1-any.pkg.tar.zst" | cut -d' ' -f1)
   echo "$p A=$a B=$b"
@@ -122,6 +123,63 @@ chk 'keyring reinstall (bootstrap)' PB "$W/outC/pkgs/elto-keyring-0.1.0-2-any.pk
 chk 'branding reinstall signed' PU "$W/outC/pkgs/elto-branding-0.1.0-2-any.pkg.tar.zst"
 chk 'welcome reinstall signed' PU "$W/outC/pkgs/elto-welcome-0.1.0-2-any.pkg.tar.zst"
 chk 'welcome files back' test -f /usr/lib/elto/elto-welcome/elto_welcome.py
+
+echo "== 7. the five step-A packages (theme, sddm, plymouth, defaults, lockscreen) =="
+pacman -Fy >/dev/null 2>&1
+pacman --noconfirm -S --needed sddm plymouth >>"$W/pacman.log" 2>&1
+for p in elto-theme elto-sddm elto-plymouth elto-defaults elto-lockscreen; do
+  f=$(ls "$W/outA/pkgs/$p-0.1.0-1-any.pkg.tar.zst")
+  bsdtar -tf "$f" | grep -v '/$' | grep -v '^\.' > "$W/$p.files"
+  n=$(wc -l < "$W/$p.files")
+  # no file in the package may belong to a package in the Arch repos
+  hits=$(xargs -a "$W/$p.files" -n 200 pacman -F --machinereadable -- 2>/dev/null | tr '\0' ' ' | grep -c . || true)
+  echo "$p: $n files, $hits owned by Arch repo packages"
+  chk "$p owns $n files and none belong to an Arch package" test "$hits" = 0
+done
+PU2() { pacman --config "$W/pacman.conf" --noconfirm -Udd "$@" >>"$W/pacman.log" 2>&1; }
+for p in elto-theme elto-sddm elto-plymouth elto-defaults; do
+  chk "$p installs (rel 1, signed)" PU "$W/outA/pkgs/$p-0.1.0-1-any.pkg.tar.zst"
+done
+chk 'theme: look-and-feel present' test -f /usr/share/plasma/look-and-feel/org.elto.desktop/metadata.json
+chk 'theme: cursors, colours, wallpapers, sounds, fonts present' bash -c 'test -d /usr/share/icons/ElTo-classic -a -f /usr/share/color-schemes/ElToDark.colors -a -f /usr/share/wallpapers/ElToPainting/contents/images/1920x1080.png -f /usr/share/sounds/elto/index.theme -a -d /usr/share/fonts/nunito'
+chk 'sddm: both themes present' test -f /usr/share/sddm/themes/elto/Main.qml -a -f /usr/share/sddm/themes/elto-classic/Main.qml
+chk 'sddm: theme selected by drop-in file' grep -q 'Current=' /etc/sddm.conf.d/10-elto-theme.conf
+chk 'plymouth: theme files present' test -f /usr/share/plymouth/themes/elto/elto.plymouth
+chk 'defaults: kdeglobals and kwinrc present' test -f /etc/xdg/kdeglobals -a -f /etc/xdg/kwinrc
+chk 'defaults: no kernel/zram tuning shipped' bash -c '! pacman -Ql elto-defaults | grep -E "sysctl|zram|udev"'
+echo '# local edit' >> /etc/xdg/kwinrc; echo '# local edit' >> /etc/sddm.conf.d/10-elto-theme.conf
+echo '// default changed in rel 2' >> /tmp/elto-src-tree/configs/kwinrc
+build "$W/outD" 3 
+for f in "$W/outD/pkgs/"*.pkg.tar.zst; do gpg --batch --detach-sign --output "$f.sig" "$f"; done
+for p in elto-theme elto-sddm elto-plymouth elto-defaults; do
+  chk "$p upgrades (rel 3, signed)" PU "$W/outD/pkgs/$p-0.1.0-3-any.pkg.tar.zst"
+done
+chk 'defaults: local edit in /etc/xdg/kwinrc kept on upgrade' grep -q 'local edit' /etc/xdg/kwinrc
+chk 'defaults: .pacnew written for changed kwinrc' test -f /etc/xdg/kwinrc.pacnew
+chk 'sddm: local edit in drop-in kept on upgrade' grep -q 'local edit' /etc/sddm.conf.d/10-elto-theme.conf
+pacman --noconfirm -R elto-defaults elto-sddm elto-plymouth elto-theme >>"$W/pacman.log" 2>&1
+nochk 'theme/sddm/plymouth files gone after remove' test -e /usr/share/plasma/look-and-feel/org.elto.desktop -o -e /usr/share/sddm/themes/elto -o -e /usr/share/plymouth/themes/elto
+chk 'user ~/.config still there' test -f /home/builder/.config/elto/welcome.conf
+for p in elto-theme elto-sddm elto-plymouth elto-defaults; do
+  chk "$p reinstalls" PU "$W/outD/pkgs/$p-0.1.0-3-any.pkg.tar.zst"
+done
+
+echo "-- lockscreen package (mechanics on a stand-in Plasma folder; real Plasma is not installed here) --"
+L=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
+mkdir -p "$L"; echo 'STOCK-LockScreenUi' > "$L/LockScreenUi.qml"; echo 'STOCK-MainBlock' > "$L/MainBlock.qml"
+chk 'lockscreen package installs (rel 1, signed)' PU2 "$W/outA/pkgs/elto-lockscreen-0.1.0-1-any.pkg.tar.zst"
+chk 'lockscreen applied over the stand-in stock file' bash -c "! grep -q STOCK $L/LockScreenUi.qml"
+chk 'stock file saved as .elto-stock' grep -q STOCK-LockScreenUi "$L/LockScreenUi.qml.elto-stock"
+chk 'pacman hook file installed' test -f /usr/share/libalpm/hooks/99-elto-lockscreen.hook
+chk 'hook points at the packaged script' grep -q '/usr/lib/elto/apply-lockscreen' /usr/share/libalpm/hooks/99-elto-lockscreen.hook
+chk 'no /usr/local path in the package' bash -c '! pacman -Ql elto-lockscreen | grep -q /usr/local'
+chk 'elto-lock-theme listens switches variant' bash -c "elto-lock-theme listens && test -f $L/ElToMediaScrap.qml"
+chk 'elto-lock-theme stock restores the stand-in stock file' bash -c "elto-lock-theme stock && grep -q STOCK-LockScreenUi $L/LockScreenUi.qml"
+chk 'lockscreen upgrades (rel 3)' PU2 "$W/outD/pkgs/elto-lockscreen-0.1.0-3-any.pkg.tar.zst"
+pacman --noconfirm -Rdd elto-lockscreen >>"$W/pacman.log" 2>&1
+chk 'remove restores the stock lock screen' grep -q STOCK-LockScreenUi "$L/LockScreenUi.qml"
+nochk 'remove leaves no ElTo lock files' test -e "$L/assets/scrap.png" -o -e "$L/ElToMediaScrap.qml"
+chk 'lockscreen reinstalls' PU2 "$W/outD/pkgs/elto-lockscreen-0.1.0-3-any.pkg.tar.zst"
 
 echo "== summary =="
 echo "--- pacman.log ---"; cat "$W/pacman.log"

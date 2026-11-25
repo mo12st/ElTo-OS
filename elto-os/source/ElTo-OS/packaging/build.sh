@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Build the three Phase 0 packages from the working tree.
+# Build the ElTo packages (default: all eight) from the working tree.
 # Usage: packaging/build.sh OUTDIR   (run as a non-root user, needs makepkg)
 # Env:   ELTO_KEYRING_DIR  dir with elto.gpg, elto-trusted, elto-revoked (public keys only)
+#        ELTO_PKGS         space-separated package names (default: all)
 #        ELTO_PKGREL       package release number (default 1)
 set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
@@ -15,7 +16,9 @@ if grep -rIl 'PRIVATE KEY' "$KR" >/dev/null 2>&1; then echo 'refusing: private k
 STAGE=$(mktemp -d); trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/elto-src/keyring"
 cp "$ROOT/LICENSE" "$STAGE/elto-src/"
-cp -r "$ROOT/elto-welcome" "$ROOT/branding" "$STAGE/elto-src/"
+for d in elto-welcome branding plasma wallpapers fonts sounds themes lockscreen configs; do
+  cp -r "$ROOT/$d" "$STAGE/elto-src/"
+done
 find "$STAGE" -name __pycache__ -type d -prune -exec rm -rf {} +
 cp "$KR/elto.gpg" "$KR/elto-trusted" "$KR/elto-revoked" "$STAGE/elto-src/keyring/"
 
@@ -25,7 +28,8 @@ tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owne
     -C "$STAGE" -cf - elto-src | gzip -n > "$OUT/elto-src.tar.gz"
 export ELTO_SRC_SHA256=$(sha256sum "$OUT/elto-src.tar.gz" | cut -d' ' -f1)
 
-for pkg in elto-keyring elto-branding elto-welcome; do
+PKGS=${ELTO_PKGS:-"elto-keyring elto-branding elto-welcome elto-theme elto-sddm elto-plymouth elto-defaults elto-lockscreen"}
+for pkg in $PKGS; do
   W="$OUT/work/$pkg"; rm -rf "$W"; mkdir -p "$W"
   cp "$ROOT/packaging/$pkg/"* "$W/"
   cp "$OUT/elto-src.tar.gz" "$W/"
