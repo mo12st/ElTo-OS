@@ -95,6 +95,8 @@ chk 'no private key in any installed file' bash -c "! grep -rIl 'PRIVATE KEY' /u
 echo "== 4. upgrade keeps user settings =="
 mkdir -p /home/builder/.config/elto; echo 'user-setting=keep' > /home/builder/.config/elto/welcome.conf
 echo '// local edit' >> /etc/xdg/fastfetch/config.jsonc
+# rel 2 ships a changed default config (test copy of the tree only), so pacman must write a .pacnew
+echo '// default changed in rel 2' >> /tmp/elto-src-tree/branding/fastfetch/config.jsonc
 build "$W/outC" 2; chk 'build rel 2' test -f "$W/outC/pkgs/elto-branding-0.1.0-2-any.pkg.tar.zst"
 for f in "$W/outC/pkgs/"*.pkg.tar.zst; do gpg --batch --detach-sign --output "$f.sig" "$f"; done
 chk 'upgrade branding' PU "$W/outC/pkgs/elto-branding-0.1.0-2-any.pkg.tar.zst"
