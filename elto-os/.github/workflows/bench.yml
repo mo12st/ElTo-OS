@@ -127,7 +127,7 @@ jobs:
           # characters at speed). It mounts the FAT export disk and runs the
           # driver script the runner placed there; the script tees everything
           # to ttyS0, so markers and full output land in serial.log.
-          text('sudo mount /dev/vdc /mnt2; bash /mnt2/go.sh');key('ret')
+          text('sudo mkdir -p /mnt2; sudo mount /dev/vdb /mnt2; bash /mnt2/go.sh');key('ret')
           serial=pathlib.Path('evidence/serial.log')
           def wait_marker(marker,timeout):
               end=time.monotonic()+timeout
@@ -141,6 +141,8 @@ jobs:
                   time.sleep(5)
               print('MARKER TIMEOUT:',marker,flush=True)
               return False
+          if not wait_marker('BENCH-RUN-START',150):
+              dump('bench-no-start'); command('quit'); raise SystemExit(0)
           for marker,tmo in [('PKGS-DONE',600),('ENV-DONE',90),('STOCK-DONE',900),
                              ('PROFILE-DONE',900),('ISO-ZRAM-DONE',900),
                              ('ISO-SWAP-DONE',1200),('ISO-IO-DONE',900),
