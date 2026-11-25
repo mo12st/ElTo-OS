@@ -12,9 +12,10 @@ Rectangle {
     color: "#F4F1E8"
 
     property string ink: "#2C3A30"
-    property string mut: "#6E7A6A"
+    property string mut: "#5C6A58"
     property string deep: "#3E4A3A"
     property string clay: "#A06E52"
+    property string alert: "#8A5A3F"
     property string serif: "Noto Serif Display"
     property real lx: 111
 
@@ -45,12 +46,12 @@ Rectangle {
         Text {
             x: root.lx; y: 62
             color: root.ink; font.family: "Nunito"; font.weight: Font.DemiBold
-            font.pixelSize: 15; font.letterSpacing: 5; text: "ELTO OS"
+            font.pointSize: 11.25; font.letterSpacing: 5; text: "ELTO OS"
         }
         Text {
             anchors.right: parent.right; anchors.rightMargin: root.lx; y: 62
             color: root.mut; font.family: "Nunito"; font.weight: Font.DemiBold
-            font.pixelSize: 13; font.letterSpacing: 5; text: "THE CLASSIC EDITION"
+            font.pointSize: 9.75; font.letterSpacing: 5; text: "THE CLASSIC EDITION"
         }
         Rectangle { x: root.lx; y: 92; width: stage.width - 2 * root.lx; height: 2; color: root.ink }
         Rectangle { x: root.lx; y: 98; width: stage.width - 2 * root.lx; height: 1; color: "#808A9380" }
@@ -67,14 +68,14 @@ Rectangle {
         }
         Text {
             x: root.lx + 134; y: 134
-            color: root.mut; font.family: "Nunito"; font.pixelSize: 14; font.letterSpacing: 6
+            color: root.mut; font.family: "Nunito"; font.pointSize: 10.5; font.letterSpacing: 6
             text: "AQUARELLE SYSTEM"
         }
         Text {
             id: wordmark
             x: root.lx + 132; y: 150
             color: root.deep; font.family: root.serif; font.weight: Font.Light
-            font.pixelSize: 62; text: "ElTo"
+            font.pointSize: 46.5; text: "ElTo"
         }
         Rectangle { x: root.lx + 134; y: 222; width: 120; height: 2; color: root.clay }
 
@@ -83,7 +84,7 @@ Rectangle {
             id: clock
             x: root.lx - 4; y: 262
             color: root.ink; font.family: root.serif; font.weight: Font.ExtraLight
-            font.pixelSize: 210
+            font.pointSize: 157.5
             text: Qt.formatTime(new Date(), "hh:mm")
             Timer { interval: 1000; running: true; repeat: true; onTriggered: clock.text = Qt.formatTime(new Date(), "hh:mm") }
         }
@@ -91,13 +92,13 @@ Rectangle {
             id: dateLine
             x: root.lx; y: clock.y + clock.height + 2
             color: root.ink; font.family: root.serif; font.italic: true; font.weight: Font.Light
-            font.pixelSize: 34
+            font.pointSize: 25.5
             text: Qt.formatDate(new Date(), "dddd, d MMMM")
         }
         Text {
             id: greeting
             x: root.lx; y: dateLine.y + dateLine.height + 8
-            color: root.mut; font.family: "Nunito"; font.pixelSize: 15; font.letterSpacing: 5
+            color: root.mut; font.family: "Nunito"; font.pointSize: 11.25; font.letterSpacing: 5
             text: {
                 const h = new Date().getHours();
                 const part = h < 5 ? "GOOD NIGHT" : h < 12 ? "GOOD MORNING" : h < 17 ? "GOOD AFTERNOON" : "GOOD EVENING";
@@ -118,7 +119,7 @@ Rectangle {
 
             Text {
                 x: 28; y: 22
-                color: root.mut; font.family: "Nunito"; font.pixelSize: 12; font.letterSpacing: 4
+                color: root.mut; font.family: "Nunito"; font.pointSize: 9; font.letterSpacing: 4
                 text: "ENTER PASSWORD"
             }
             TextField {
@@ -126,17 +127,17 @@ Rectangle {
                 x: 28; y: 46; width: parent.width - 56; height: 42
                 echoMode: TextInput.Password
                 color: root.ink
-                font.family: "Nunito"; font.pixelSize: 21
+                font.family: "Nunito"; font.pointSize: 15.75
                 leftPadding: 0; rightPadding: 0; topPadding: 6; bottomPadding: 6
                 focus: true
-                background: Rectangle { y: parent.height - 2; height: 2; color: password.activeFocus ? root.deep : "#8A9380" }
+                background: Rectangle { y: parent.height - 2; height: 2; color: password.activeFocus ? root.deep : "#6E7A6A" }
                 Keys.onReturnPressed: loginButton.go()
                 Keys.onEnterPressed: loginButton.go()
             }
             Text {
                 id: notice
                 x: 28; y: 96; width: parent.width - 56
-                color: root.clay; font.family: "Nunito"; font.pixelSize: 14
+                color: root.alert; font.family: "Nunito"; font.pointSize: 10.5; font.weight: Font.DemiBold
                 wrapMode: Text.WordWrap
                 visible: text.length > 0
             }
@@ -145,10 +146,13 @@ Rectangle {
                 x: 28; y: 126; width: parent.width - 56; height: 46; radius: 12
                 color: loginArea.pressed ? "#2F3A2D" : root.deep
                 function go() { sddm.login(userBox.currentText, password.text, sessionBox.currentIndex) }
+                activeFocusOnTab: true
+                                Keys.onReturnPressed: go(); Keys.onEnterPressed: go(); Keys.onSpacePressed: go()
+                Rectangle { anchors.fill: parent; anchors.margins: -4; radius: 15; color: "transparent"; border.color: root.ink; border.width: 2; visible: loginButton.activeFocus }
                 Text {
                     anchors.centerIn: parent
                     color: "#F4F1E8"; font.family: "Nunito"; font.weight: Font.Bold
-                    font.pixelSize: 15; font.letterSpacing: 6; text: "LOG IN"
+                    font.pointSize: 11.25; font.letterSpacing: 6; text: "LOG IN"
                 }
                 MouseArea { id: loginArea; anchors.fill: parent; onClicked: loginButton.go() }
             }
@@ -159,23 +163,27 @@ Rectangle {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - 150 - 10; elide: Text.ElideRight
-                    color: root.mut; font.family: "Nunito"; font.pixelSize: 12; font.letterSpacing: 1
+                    color: root.mut; font.family: "Nunito"; font.pointSize: 9; font.letterSpacing: 1
                     text: sessionBox.currentText.toUpperCase()
                 }
                 Rectangle {
+                    id: switchPill
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                    activeFocusOnTab: sessionBox.count > 1
+                    function cycle() { if (sessionBox.count > 1) sessionBox.currentIndex = (sessionBox.currentIndex + 1) % sessionBox.count }
+                    Keys.onReturnPressed: cycle(); Keys.onEnterPressed: cycle(); Keys.onSpacePressed: cycle()
                     width: 150; height: 24; radius: 12
-                    color: "transparent"; border.color: root.deep; border.width: 1
+                    color: "transparent"; border.color: root.deep; border.width: switchPill.activeFocus ? 3 : 1
                     opacity: sessionBox.count > 1 ? 1 : 0.4
                     Text {
                         anchors.centerIn: parent
                         color: root.deep; font.family: "Nunito"; font.weight: Font.DemiBold
-                        font.pixelSize: 11; font.letterSpacing: 1.5; text: "SWITCH SESSION"
+                        font.pointSize: 8.25; font.letterSpacing: 1.5; text: "SWITCH SESSION"
                     }
                     MouseArea {
                         anchors.fill: parent
                         enabled: sessionBox.count > 1
-                        onClicked: sessionBox.currentIndex = (sessionBox.currentIndex + 1) % sessionBox.count
+                        onClicked: switchPill.cycle()
                     }
                 }
             }
@@ -199,8 +207,17 @@ Rectangle {
                     visible: modelData.ok
                     spacing: 26
                     Text {
-                        color: pwArea.containsMouse ? root.ink : root.mut
-                        font.family: "Nunito"; font.pixelSize: 15; font.letterSpacing: 5
+                        id: pwText
+                        activeFocusOnTab: true
+                        function act() {
+                            if (pw.index === 0) sddm.suspend();
+                            else if (pw.index === 1) sddm.reboot();
+                            else sddm.powerOff();
+                        }
+                        Keys.onReturnPressed: act(); Keys.onSpacePressed: act()
+                        Rectangle { anchors.fill: parent; anchors.margins: -4; color: "transparent"; border.color: root.ink; border.width: 2; radius: 6; visible: pwText.activeFocus }
+                        color: (pwArea.containsMouse || pwText.activeFocus) ? root.ink : root.mut
+                        font.family: "Nunito"; font.pointSize: 11.25; font.letterSpacing: 5
                         text: pw.modelData.label
                         MouseArea {
                             id: pwArea; anchors.fill: parent; hoverEnabled: true
@@ -220,7 +237,7 @@ Rectangle {
 
     Connections {
         target: sddm
-        function onLoginFailed() { password.text = ""; notice.text = "Login failed"; password.forceActiveFocus() }
+        function onLoginFailed() { password.text = ""; notice.text = "! Login failed: wrong password, try again."; password.forceActiveFocus() }
         function onLoginSucceeded() { notice.text = "" }
     }
 }
