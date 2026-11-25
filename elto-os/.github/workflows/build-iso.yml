@@ -72,7 +72,19 @@ jobs:
               pacman -Q > /workspace/output/build-packages.txt
               chown -R '"$(id -u):$(id -g)"' /workspace/output
             '
+      # Reliable transport: Actions cache (10GB, free, unaffected by the
+      # artifact storage quota that failed uploads at run 45530528414).
+      - name: Cache ISO and checksums for the smoke test
+        uses: actions/cache/save@v4
+        with:
+          key: iso-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            output/*.iso
+            output/SHA256SUMS
+            output/build-packages.txt
+      # Best-effort artifact copy (nice once quota recovers); never fails the run.
       - name: Upload ISO and checksums
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: elto-os-iso-${{ github.run_number }}
@@ -85,6 +97,7 @@ jobs:
           retention-days: 3
       - name: Upload build log
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: elto-build-log-${{ github.run_number }}
