@@ -83,6 +83,9 @@ Each entry is backed by a screenshot, a video or a successful build. **This sect
 - **25 Nov:** The kernel measurement (bench 5) finished but its numbers are not valid for any decision: most metrics failed (CPU, app launch, storage). No value was adopted. A fix and a re-measurement in randomized order are coming.
 - **25 Nov:** Recorded the decision "the user chooses at the start of the installer" (session, themes and desktops, with Plasma as primary and the rest optional) in documentation/DESIGN-installer-choices.md as a design only, with no code. What is approved for implementation remains Phase 0 only.
 - **25 Nov:** Added this document (PDF and MD) and its build tool tools/handover to the repository, then the English version.
+- **25 Nov:** ISO37 was proven in a VM: the Classic session switch changes the session label, and the "Painting Listens" lock screen now loads without errors, rejects a wrong password and unlocks. Not yet proven: that the media scrap appears while music plays. A private test release of ISO37 was published in the repository (split into two parts).
+- **25 Nov:** ISO38 includes the Classic design pass (contrast, keyboard focus, an error line with a symbol and text). Proven in a VM: the screen renders, the error line shows, and the painting login still reaches the desktop. Not yet proven: focus rings and tab order.
+- **25 Nov:** Phase 0 started with three packages only: elto-welcome, elto-branding and elto-keyring (public keys only). A lifecycle test in a disposable Arch container passed 36 of 36 checks: two clean builds are byte-identical; pacman accepts signed packages and refuses tampered and unsigned ones; upgrade keeps user settings and a locally edited config; remove and reinstall work. Limits: the test used a throwaway key, no ElTo key and no package repository exist yet, and the ISO does not use these packages yet.
 
 ## 5. Current project state
 
