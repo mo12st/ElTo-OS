@@ -20,4 +20,5 @@ file_permissions=(
   ["/usr/lib/elto/elto-updater/elto_updater.py"]="0:0:755"
   ["/usr/lib/elto/elto-control-center/elto_control_center.py"]="0:0:755"
   ["/usr/local/bin/elto-lock-theme"]="0:0:755"
+  ["/usr/local/bin/elto-bench"]="0:0:755"
 )

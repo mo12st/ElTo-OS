@@ -128,6 +128,13 @@ install -Dm644 "$ROOT/configs/elto-liveuser.service" "$A/etc/systemd/system/elto
 install -Dm644 "$ROOT/configs/elto-live-setup"       "$A/usr/local/bin/elto-live-setup"
 install -Dm644 "$ROOT/configs/90-elto-zram.conf"     "$A/usr/share/elto/tuning/90-elto-zram.conf"
 install -Dm644 "$ROOT/configs/zram-generator.conf"   "$A/usr/share/elto/tuning/zram-generator.conf"
+
+# ElTo kernel profile (14327147), active layer on the stock Arch kernel:
+# zram swap, paired sysctl, I/O scheduler rules, systemd-oomd, baseline tool.
+install -Dm644 "$ROOT/configs/zram-generator.conf"   "$A/etc/systemd/zram-generator.conf"
+install -Dm644 "$ROOT/configs/90-elto-memory.conf"   "$A/etc/sysctl.d/90-elto-memory.conf"
+install -Dm644 "$ROOT/configs/60-elto-iosched.rules" "$A/etc/udev/rules.d/60-elto-iosched.rules"
+install -Dm755 "$ROOT/elto-cli/elto-bench.sh"        "$A/usr/local/bin/elto-bench"
 install -Dm644 "$ROOT/configs/elto-polkit.desktop"   "$A/etc/xdg/autostart/elto-polkit.desktop"
 install -Dm644 "$ROOT/configs/elto-welcome-live.desktop" "$A/etc/xdg/autostart/elto-welcome-live.desktop"
 
@@ -158,6 +165,7 @@ ln -sfn /usr/lib/systemd/system/graphical.target "$live/systemd/system/default.t
 ln -sfn /usr/lib/systemd/system/sddm.service "$live/systemd/system/display-manager.service"
 ln -sfn /etc/systemd/system/elto-liveuser.service "$live/systemd/system/multi-user.target.wants/elto-liveuser.service"
 ln -sfn /usr/lib/systemd/system/NetworkManager.service "$live/systemd/system/multi-user.target.wants/NetworkManager.service"
+ln -sfn /usr/lib/systemd/system/systemd-oomd.service "$live/systemd/system/multi-user.target.wants/systemd-oomd.service"
 ln -sfn /dev/null "$live/systemd/system/systemd-firstboot.service"
 ln -sfn /usr/share/zoneinfo/UTC "$live/localtime"
 

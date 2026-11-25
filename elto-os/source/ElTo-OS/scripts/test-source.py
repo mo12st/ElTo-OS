@@ -75,9 +75,12 @@ for variant, img in (("ElToDark", "elto-dark-1920x1080.png"), ("ElToLight", "elt
     check(f"{variant} id", f'"Id": "{variant}"' in meta)
     check(f"{variant} image", os.path.exists(os.path.join(ROOT, "wallpapers", img)))
 
-# T10: optional tuning is NOT wired into airootfs sysctl
-check("zram opt-in only", not os.path.exists(os.path.join(ROOT, "archiso/airootfs/etc/sysctl.d/90-elto-zram.conf")))
-check("zram-generator opt-in only", not os.path.exists(os.path.join(ROOT, "archiso/airootfs/etc/systemd/zram-generator.conf")))
+# T10: kernel profile policy (14327147): zram IS activated by default (his Phase 2
+# explicitly enables it); the old opt-in template stays OUT of sysctl.d, the
+# active memory sysctl is the paired 90-elto-memory.conf instead.
+check("old zram template stays inactive", not os.path.exists(os.path.join(ROOT, "archiso/airootfs/etc/sysctl.d/90-elto-zram.conf")))
+check("zram-generator active by default", os.path.exists(os.path.join(ROOT, "archiso/airootfs/etc/systemd/zram-generator.conf")))
+check("memory sysctl active", os.path.exists(os.path.join(ROOT, "archiso/airootfs/etc/sysctl.d/90-elto-memory.conf")))
 
 # T11: no X11-only hard dependency: wayland session present, X11 fallback present
 pk = read("archiso/packages.x86_64")
@@ -164,6 +167,31 @@ check("daub next asset", os.path.exists(os.path.join(ROOT, "lockscreen/assets/pa
 switcher = read("lockscreen/elto-lock-theme.sh")
 check("switcher has both variants", "painting)" in switcher and "listens)" in switcher)
 check("switcher can restore stock", ".elto-stock" in switcher)
+
+# T-kernel-profile: active runtime layer on stock Arch kernel (14327147)
+zram = read("configs/zram-generator.conf")
+check("zram zstd + ram/2", "compression-algorithm = zstd" in zram and "zram-size = ram / 2" in zram)
+mem = read("configs/90-elto-memory.conf")
+check("sysctl swappiness 100", "vm.swappiness = 100" in mem)
+check("sysctl page-cluster 0", "vm.page-cluster = 0" in mem)
+rules = read("configs/60-elto-iosched.rules")
+check("hdd bfq rule", 'rotational}=="1"' in rules and '="bfq"' in rules)
+check("ssd mq-deadline rule", 'rotational}=="0"' in rules and '="mq-deadline"' in rules)
+check("no nvme forced scheduler", "nvme" not in rules.lower() or "left untouched" in rules.lower())
+bench = read("elto-cli/elto-bench.sh")
+check("bench read-only baseline", "systemd-analyze" in bench and "swappiness" in bench and "queue/scheduler" in bench)
+check("bench changes nothing", "sysctl -w" not in bench and "modprobe" not in bench)
+sync_s = read("scripts/sync-assets.sh")
+check("sync activates zram", "$A/etc/systemd/zram-generator.conf" in sync_s)
+check("sync activates sysctl", "$A/etc/sysctl.d/90-elto-memory.conf" in sync_s)
+check("sync activates iosched", "$A/etc/udev/rules.d/60-elto-iosched.rules" in sync_s)
+check("sync enables oomd", "systemd-oomd.service" in sync_s)
+check("sync ships elto-bench", "/usr/local/bin/elto-bench" in sync_s)
+check("stock kernel kept", "\nlinux\n" in "\n"+read("packages/base.list")+"\n")
+kdoc = read("kernel/README.md")
+check("kernel doc honest: stock primary", "stock Arch `linux`" in kdoc)
+check("kernel doc recovery", "Recovery/fallback" in kdoc)
+check("kernel doc no measured claims", "Nothing here is called" in kdoc)
 
 if failures:
     print(f"{passed} passed, {len(failures)} FAILED:")
