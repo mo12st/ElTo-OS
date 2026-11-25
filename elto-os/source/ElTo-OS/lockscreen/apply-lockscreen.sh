@@ -13,7 +13,7 @@ STAGE=/usr/lib/elto/lockscreen
 # Version guard: only patch Plasma series that were tested (TESTED-PLASMA, one "major.minor" per line).
 # On an untested series the stock lock screen stays in place (safe). Override: ELTO_FORCE_LOCKSCREEN=1.
 if [[ -f "$STAGE/TESTED-PLASMA" && "${ELTO_FORCE_LOCKSCREEN:-0}" != 1 ]]; then
-  ver="${ELTO_PLASMA_VERSION:-$(pacman -Q plasma-workspace 2>/dev/null | awk '{print $2}')}"
+  ver="${ELTO_PLASMA_VERSION:-$(pacman -Q plasma-workspace 2>/dev/null | awk '{print $2}' || true)}"
   series=$(echo "$ver" | sed -E 's/^[0-9]+://; s/^([0-9]+\.[0-9]+).*/\1/')
   if [[ -n "$series" ]] && ! grep -qxF "$series" "$STAGE/TESTED-PLASMA"; then
     echo "elto-lockscreen: Plasma $ver is not a tested series; leaving the stock lock screen. Restore anything applied with: elto-lock-theme stock" >&2
