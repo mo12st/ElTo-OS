@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = plasma-workspace
+
+[Action]
+Description = Applying the ElTo lock screen (The Unfinished Painting)...
+When = PostTransaction
+Exec = /usr/local/lib/elto/apply-lockscreen

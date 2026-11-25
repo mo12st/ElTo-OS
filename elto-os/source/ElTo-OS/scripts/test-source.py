@@ -126,6 +126,7 @@ for i in range(10):
     check(f"SDDM digit d{i} exists", os.path.exists(os.path.join(ROOT, f"themes/sddm-elto/assets/paint/paint-d{i}.png")))
 check("SDDM colon digit exists", os.path.exists(os.path.join(ROOT, "themes/sddm-elto/assets/paint/paint-colon.png")))
 check("SDDM scrap asset exists", os.path.exists(os.path.join(ROOT, "themes/sddm-elto/assets/scrap.png")))
+check("SDDM QML digit paths match asset names", 'assets/paint/paint-"' in sddm_main)
 
 # T-lock-painting: custom lockscreen patches the visual layer only, stock PAM plumbing kept
 lock_ui = read("lockscreen/LockScreenUi.qml")
@@ -146,9 +147,12 @@ for i in range(10):
 check("lock colon digit exists", os.path.exists(os.path.join(ROOT, "lockscreen/assets/paint/paint-colon.png")))
 check("lock wallpaper package", "ElToPainting" in read("configs/kscreenlockerrc"))
 check("painting wallpaper master exists", os.path.exists(os.path.join(ROOT, "wallpapers/elto-painting-1920x1080.png")))
-hook = read("archiso/customize_airootfs.sh")
-check("customize hook installs lock UI", "LockScreenUi.qml" in hook and "MainBlock.qml" in hook)
-check("customize hook keeps stock copies", ".elto-stock" in hook)
+hook = read("lockscreen/99-elto-lockscreen.hook")
+check("pacman hook triggers on plasma-workspace", "Target = plasma-workspace" in hook and "When = PostTransaction" in hook)
+apply = read("lockscreen/apply-lockscreen.sh")
+check("apply script installs lock UI", "LockScreenUi.qml" in apply and "MainBlock.qml" in apply)
+check("apply script keeps stock copies", ".elto-stock" in apply)
+check("lock QML digit paths match asset names", 'assets/paint/paint-"' in lock_ui)
 
 # T-lock-listens: "The Painting Listens" variant (approved 14315778), media + reeds, switchable
 lock_li = read("lockscreen/variants/listens/LockScreenUi.qml")

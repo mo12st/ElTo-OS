@@ -53,8 +53,9 @@ install -Dm644 "$ROOT/wallpapers/elto-calm-dusk-1920x1080.png" "$A/usr/share/wal
 install -Dm644 "$ROOT/wallpapers/elto-painting-1920x1080.png" "$A/usr/share/wallpapers/ElToPainting/contents/images/1920x1080.png"
 
 # Custom painting lock screen (patched LockScreenUi/MainBlock, stock PAM plumbing
-# kept), staged for archiso/customize_airootfs.sh, which installs it over the
-# shell package's lockscreen QML after pacman runs.
+# kept). Staged under /usr/lib/elto and applied over the shell package's
+# lockscreen QML by the pacman hook below after plasma-workspace installs or
+# upgrades (archiso >= v92 no longer runs customize_airootfs.sh).
 install -Dm644 "$ROOT/lockscreen/LockScreenUi.qml" "$A/usr/lib/elto/lockscreen/LockScreenUi.qml"
 install -Dm644 "$ROOT/lockscreen/MainBlock.qml" "$A/usr/lib/elto/lockscreen/MainBlock.qml"
 install -Dm644 "$ROOT/lockscreen/assets/scrap.png" "$A/usr/lib/elto/lockscreen/assets/scrap.png"
@@ -62,7 +63,10 @@ for f in "$ROOT"/lockscreen/assets/paint/*.png; do
   install -Dm644 "$f" "$A/usr/lib/elto/lockscreen/assets/paint/$(basename "$f")"
 done
 
-# Lock screen variants ("painting" is installed by default by the customize
+install -Dm755 "$ROOT/lockscreen/apply-lockscreen.sh" "$A/usr/local/lib/elto/apply-lockscreen"
+install -Dm644 "$ROOT/lockscreen/99-elto-lockscreen.hook" "$A/usr/share/libalpm/hooks/99-elto-lockscreen.hook"
+
+# Lock screen variants ("painting" is installed by default by the pacman
 # hook; "listens" adds the MPRIS media scrap + reeds). elto-lock-theme switches.
 install -Dm644 "$ROOT/lockscreen/variants/painting/LockScreenUi.qml" "$A/usr/lib/elto/lockscreen-variants/painting/LockScreenUi.qml"
 install -Dm644 "$ROOT/lockscreen/variants/listens/LockScreenUi.qml" "$A/usr/lib/elto/lockscreen-variants/listens/LockScreenUi.qml"

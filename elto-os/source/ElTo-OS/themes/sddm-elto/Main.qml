@@ -59,7 +59,7 @@ Rectangle {
             delegate: Image {
                 required property int index
                 property string ch: paintClock.timeString.charAt(index)
-                source: "assets/paint/" + (ch === ":" ? "colon" : "d" + ch) + ".png"
+                source: "assets/paint/paint-" + (ch === ":" ? "colon" : "d" + ch) + ".png"
                 width: ch === ":" ? 52 : 92
                 height: 152
                 fillMode: Image.PreserveAspectFit
