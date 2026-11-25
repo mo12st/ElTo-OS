@@ -9,12 +9,12 @@ Rectangle {
     id: root
     width: 1920
     height: 1080
-    color: "#0F161A"
+    color: "#1E2E29"
 
-    property string accent: "#2EC4B6"
-    property string accentLight: "#3DDC97"
-    property string panelBg: "#E617242B"
-    property string textCol: "#DEEBE7"
+    property string accent: "#2BAD9E"
+    property string accentLight: "#64D6C6"
+    property string panelBg: "#B3243833"
+    property string textCol: "#F0F6F2"
 
     Image {
         anchors.fill: parent
@@ -27,6 +27,14 @@ Rectangle {
         spacing: 18
         width: 380
 
+        Image {
+            Layout.alignment: Qt.AlignHCenter
+            source: "elto-snail.png"
+            sourceSize.width: 150
+            sourceSize.height: 150
+            fillMode: Image.PreserveAspectFit
+        }
+
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: "ElTo OS"
@@ -38,7 +46,7 @@ Rectangle {
         Text {
             id: clock
             Layout.alignment: Qt.AlignHCenter
-            color: "#7F969B"
+            color: "#9EB0A8"
             font.pixelSize: 18
             function refresh() {
                 text = Qt.formatDateTime(new Date(), "dddd, d MMMM yyyy  hh:mm")
@@ -74,9 +82,9 @@ Rectangle {
                     textRole: "name"
                     palette.text: root.textCol
                     background: Rectangle {
-                        color: "#1A262D"
+                        color: "#1A2A25"
                         radius: 8
-                        border.color: userBox.activeFocus ? root.accentLight : "#2E4A54"
+                        border.color: userBox.activeFocus ? root.accentLight : "#3A544C"
                     }
                     contentItem: Text {
                         text: userBox.currentText
@@ -92,11 +100,11 @@ Rectangle {
                     echoMode: TextInput.Password
                     placeholderText: textConstants.password
                     color: root.textCol
-                    placeholderTextColor: "#7F969B"
+                    placeholderTextColor: "#9EB0A8"
                     background: Rectangle {
-                        color: "#1A262D"
+                        color: "#1A2A25"
                         radius: 8
-                        border.color: password.activeFocus ? root.accentLight : "#2E4A54"
+                        border.color: password.activeFocus ? root.accentLight : "#3A544C"
                     }
                     Keys.onReturnPressed: sddm.login(userBox.currentText, password.text, sessionBox.currentIndex)
                     Keys.onEnterPressed: sddm.login(userBox.currentText, password.text, sessionBox.currentIndex)
@@ -109,9 +117,9 @@ Rectangle {
                     currentIndex: sessionModel.lastIndex
                     textRole: "name"
                     background: Rectangle {
-                        color: "#1A262D"
+                        color: "#1A2A25"
                         radius: 8
-                        border.color: sessionBox.activeFocus ? root.accentLight : "#2E4A54"
+                        border.color: sessionBox.activeFocus ? root.accentLight : "#3A544C"
                     }
                     contentItem: Text {
                         text: sessionBox.currentText
@@ -126,12 +134,12 @@ Rectangle {
                     text: textConstants.login
                     onClicked: sddm.login(userBox.currentText, password.text, sessionBox.currentIndex)
                     background: Rectangle {
-                        color: parent.down ? "#20968C" : root.accent
+                        color: parent.down ? "#1F8A7D" : root.accent
                         radius: 8
                     }
                     contentItem: Text {
                         text: parent.text
-                        color: "#0F161A"
+                        color: "#1E2E29"
                         font.bold: true
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
@@ -147,14 +155,14 @@ Rectangle {
                 text: textConstants.shutdown
                 flat: true
                 onClicked: sddm.powerOff()
-                contentItem: Text { text: parent.text; color: "#7F969B" }
+                contentItem: Text { text: parent.text; color: "#9EB0A8" }
                 background: Item {}
             }
             Button {
                 text: textConstants.reboot
                 flat: true
                 onClicked: sddm.reboot()
-                contentItem: Text { text: parent.text; color: "#7F969B" }
+                contentItem: Text { text: parent.text; color: "#9EB0A8" }
                 background: Item {}
             }
         }

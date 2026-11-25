@@ -78,6 +78,9 @@ install -Dm644 "$ROOT/themes/grub-elto/theme.txt"      "$ROOT/archiso/grub/elto/
 install -Dm644 "$ROOT/themes/plymouth-elto/elto.plymouth" "$A/usr/share/plymouth/themes/elto/elto.plymouth"
 install -Dm644 "$ROOT/themes/plymouth-elto/elto.script"   "$A/usr/share/plymouth/themes/elto/elto.script"
 install -Dm644 "$ROOT/themes/plymouth-elto/elto.png"      "$A/usr/share/plymouth/themes/elto/elto.png"
+install -Dm644 "$ROOT/themes/plymouth-elto/elto-1.png"    "$A/usr/share/plymouth/themes/elto/elto-1.png"
+install -Dm644 "$ROOT/themes/plymouth-elto/elto-2.png"    "$A/usr/share/plymouth/themes/elto/elto-2.png"
+install -Dm644 "$ROOT/themes/plymouth-elto/elto-3.png"    "$A/usr/share/plymouth/themes/elto/elto-3.png"
 
 mkdir -p "$A/usr/share/sddm/themes/elto"
 cp -r "$ROOT/themes/sddm-elto/." "$A/usr/share/sddm/themes/elto/"
@@ -86,6 +89,7 @@ install -Dm644 "$ROOT/branding/fastfetch/elto-ascii.txt"  "$A/usr/share/elto/fas
 install -Dm644 "$ROOT/branding/fastfetch/config.jsonc"    "$A/etc/xdg/fastfetch/config.jsonc"
 
 install -Dm644 "$ROOT/configs/kdeglobals"   "$A/etc/xdg/kdeglobals"
+install -Dm644 "$ROOT/configs/kscreenlockerrc" "$A/etc/xdg/kscreenlockerrc"
 install -Dm644 "$ROOT/configs/kwinrc"       "$A/etc/xdg/kwinrc"
 install -Dm644 "$ROOT/configs/plasmarc"     "$A/etc/xdg/plasmarc"
 install -Dm644 "$ROOT/configs/kxkbrc"       "$A/etc/xdg/kxkbrc"

@@ -1,7 +1,7 @@
-# ElTo GRUB theme (charcoal, mint accents)
+# ElTo GRUB theme (Calm dusk: deep slate, mist text, turquoise select)
 title-text: ""
 desktop-image: "background.png"
-desktop-color: "#0F161A"
+desktop-color: "#1E2E29"
 terminal-font: "Unifont Regular 16"
 terminal-box: "terminal_box_*.png"
 terminal-left: "0"
@@ -16,8 +16,8 @@ terminal-border: "0"
     width = 50%
     height = 40%
     item_font = "Unifont Regular 16"
-    item_color = "#DEEBE7"
-    selected_item_color = "#7CF2C8"
+    item_color = "#E7ECE8"
+    selected_item_color = "#2BAD9E"
     item_height = 36
     item_padding = 12
     item_spacing = 6
@@ -28,7 +28,7 @@ terminal-border: "0"
     left = 0%
     width = 100%
     align = "center"
-    color = "#7F969B"
+    color = "#9EB0A8"
     font = "Unifont Regular 16"
     text = "I'm El. ElTo... somewhere"
 }
