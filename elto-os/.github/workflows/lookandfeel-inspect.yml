@@ -13,16 +13,13 @@ jobs:
         run: |
           docker run --rm archlinux:base-devel bash -c '
             pacman -Sy --noconfirm plasma-workspace kscreenlocker plasma-desktop >/dev/null 2>&1
-            pacman -Q plasma-workspace kscreenlocker plasma-desktop
-            echo "--- lockscreen dirs ---"
-            find /usr/share/plasma -ipath "*lockscreen*" -maxdepth 6 | head -40
-            echo "--- strings in greeter ---"
-            for f in /usr/lib/libkscreenlocker* /usr/lib/kscreenlocker_greet /usr/lib/qt6/plugins/kf6/* ; do [ -f "$f" ] && strings "$f" | grep -iE "lockscreen|LockScreen\.qml|lookandfeel|LockScreenUi" | sed "s#^#$f: #" | head -12; done 2>/dev/null
-            echo "--- who uses lockscreen in plasma-workspace ---"
-            grep -rIl "lockscreen" /usr/share/plasma/look-and-feel 2>/dev/null | head
-            find /usr/share/plasma/look-and-feel -maxdepth 3 | head -30
-            echo "--- greeter binary ---"
-            ls /usr/lib/kscreenlocker_greet /usr/lib/kf6/ 2>/dev/null | head
-            pacman -Ql kscreenlocker | grep -i -E "greet|qml|lock" | head -30
-            pacman -Ql plasma-workspace | grep -i lockscreen | head -30
+            echo "--- who defines lockscreenmainscript ---"
+            grep -rl "lockscreenmainscript" /usr/lib /usr/share 2>/dev/null | head
+            for f in $(grep -rl "lockscreenmainscript" /usr/lib 2>/dev/null | head -5); do echo "== $f"; strings -n 6 $f | grep -iE "lockscreen|LockScreen\.qml|lookandfeel|Plasma/LookAndFeel" | head -25; done
+            echo "--- greeter strings wide ---"
+            strings -n 6 /usr/lib/kscreenlocker_greet | grep -iE "package|\.qml|lookandfeel|Plasma/|org\.kde|kscreenlockerrc|Theme" | head -50
+            echo "--- LockScreen.qml head ---"
+            sed -n 1,60p /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml
+            echo "--- metadata of shell ---"
+            cat /usr/share/plasma/shells/org.kde.plasma.desktop/metadata.json | head -30
           '
