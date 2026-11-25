@@ -28,8 +28,10 @@ chk 'keyring export holds no private key' bash -c "! gpg --list-packets '$KR/elt
 echo "test key fingerprint: $FPR"
 
 chown -R builder "$W"; cp -r "$ROOT" /tmp/elto-src-tree; chown -R builder /tmp/elto-src-tree
-build() { # $1=out dir, $2=pkgrel
-  su builder -c "ELTO_KEYRING_DIR=$KR ELTO_PKGREL=$2 /tmp/elto-src-tree/packaging/build.sh $1" >"$W/build-$2-$(basename "$1").log" 2>&1
+build() { # $1=result dir, $2=pkgrel. Always builds in the SAME path so build paths recorded in the package match.
+  rm -rf /tmp/fixedbuild; mkdir -p /tmp/fixedbuild; chown builder /tmp/fixedbuild
+  su builder -c "ELTO_KEYRING_DIR=$KR ELTO_PKGREL=$2 /tmp/elto-src-tree/packaging/build.sh /tmp/fixedbuild" >"$W/build-$2-$(basename "$1").log" 2>&1
+  mkdir -p "$1"; cp -r /tmp/fixedbuild/pkgs "$1/"
 }
 
 echo "== 1. clean build, twice, reproducible =="
@@ -41,6 +43,7 @@ for p in elto-keyring elto-branding elto-welcome; do
   echo "$p A=$a B=$b"
   if [ "$a" = "$b" ]; then ok "$p byte-identical across two clean builds"; else
     bad "$p NOT byte-identical (compare payload below)"
+    for n in .MTREE .BUILDINFO; do echo "--- $n A vs B"; diff <(bsdtar -xOf "$W/outA/pkgs/$p-0.1.0-1-any.pkg.tar.zst" $n | gzip -dc 2>/dev/null || bsdtar -xOf "$W/outA/pkgs/$p-0.1.0-1-any.pkg.tar.zst" $n) <(bsdtar -xOf "$W/outB/pkgs/$p-0.1.0-1-any.pkg.tar.zst" $n | gzip -dc 2>/dev/null || bsdtar -xOf "$W/outB/pkgs/$p-0.1.0-1-any.pkg.tar.zst" $n) | head -8; done
     diff <(bsdtar -tvf "$W/outA/pkgs/$p-0.1.0-1-any.pkg.tar.zst" | awk '{$1=$1};1') <(bsdtar -tvf "$W/outB/pkgs/$p-0.1.0-1-any.pkg.tar.zst" | awk '{$1=$1};1') | head -5
   fi
 done
@@ -63,10 +66,12 @@ Architecture = auto
 SigLevel = Required DatabaseOptional
 LocalFileSigLevel = Required
 CONF
+sed 's/^LocalFileSigLevel.*/LocalFileSigLevel = Optional/' "$W/pacman.conf" > "$W/pacman-boot.conf"
+PB() { pacman --config "$W/pacman-boot.conf" --noconfirm -U "$@" >>"$W/pacman.log" 2>&1; }
 PU() { pacman --config "$W/pacman.conf" --noconfirm -U "$@" >>"$W/pacman.log" 2>&1; }
 nochk 'unsigned keyring is refused (key not trusted yet)' PU "$P/elto-keyring-0.1.0-1-any.pkg.tar.zst"
 # bootstrap: the keyring itself is installed once with signature checking relaxed, as Arch does for archlinux-keyring
-pacman --noconfirm --config <(sed 's/^LocalFileSigLevel.*/LocalFileSigLevel = Optional/' "$W/pacman.conf") -U "$P/elto-keyring-0.1.0-1-any.pkg.tar.zst" >>"$W/pacman.log" 2>&1
+PB "$P/elto-keyring-0.1.0-1-any.pkg.tar.zst"
 chk 'keyring installed (bootstrap)' pacman -Q elto-keyring
 chk 'key present in pacman keyring' pacman-key --list-keys "$FPR"
 echo "$FPR" > "$W/fpr"
@@ -109,12 +114,13 @@ pacman --noconfirm -R elto-keyring >>"$W/pacman.log" 2>&1
 nochk 'ElTo key removed with keyring' pacman-key --list-keys "$FPR"
 
 echo "== 6. reinstall =="
-chk 'keyring reinstall (bootstrap)' pacman --noconfirm --config <(sed 's/^LocalFileSigLevel.*/LocalFileSigLevel = Optional/' "$W/pacman.conf") -U "$W/outC/pkgs/elto-keyring-0.1.0-2-any.pkg.tar.zst"
+chk 'keyring reinstall (bootstrap)' PB "$W/outC/pkgs/elto-keyring-0.1.0-2-any.pkg.tar.zst"
 chk 'branding reinstall signed' PU "$W/outC/pkgs/elto-branding-0.1.0-2-any.pkg.tar.zst"
 chk 'welcome reinstall signed' PU "$W/outC/pkgs/elto-welcome-0.1.0-2-any.pkg.tar.zst"
 chk 'welcome files back' test -f /usr/lib/elto/elto-welcome/elto_welcome.py
 
 echo "== summary =="
+echo "--- pacman.log ---"; cat "$W/pacman.log"
 echo "PASS=$PASS FAIL=$FAIL"
 tail -5 "$W/pacman.log"
 [ "$FAIL" -eq 0 ]
