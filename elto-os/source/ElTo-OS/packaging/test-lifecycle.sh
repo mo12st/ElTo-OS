@@ -176,6 +176,9 @@ chk 'hook points at the packaged script' grep -q '/usr/lib/elto/apply-lockscreen
 chk 'no /usr/local path in the package' bash -c '! pacman -Ql elto-lockscreen | grep -q /usr/local'
 chk 'elto-lock-theme listens switches variant' bash -c "elto-lock-theme listens && test -f $L/ElToMediaScrap.qml"
 chk 'elto-lock-theme stock restores the stand-in stock file' bash -c "elto-lock-theme stock && grep -q STOCK-LockScreenUi $L/LockScreenUi.qml"
+chk 'version guard: untested Plasma 6.9 leaves stock in place' bash -c "ELTO_PLASMA_VERSION=6.9.0-1 /usr/lib/elto/apply-lockscreen 2>/dev/null; grep -q STOCK-LockScreenUi $L/LockScreenUi.qml"
+chk 'version guard: tested Plasma 6.8 applies' bash -c "ELTO_PLASMA_VERSION=6.8.3-1 /usr/lib/elto/apply-lockscreen; ! grep -q STOCK-LockScreenUi $L/LockScreenUi.qml"
+chk 'version guard: force override applies on 6.9' bash -c "elto-lock-theme stock; ELTO_FORCE_LOCKSCREEN=1 ELTO_PLASMA_VERSION=6.9.0-1 /usr/lib/elto/apply-lockscreen; ! grep -q STOCK-LockScreenUi $L/LockScreenUi.qml"
 chk 'lockscreen upgrades (rel 3)' PU2 "$W/outD/pkgs/elto-lockscreen-0.1.0-3-any.pkg.tar.zst"
 pacman --noconfirm -Rdd elto-lockscreen >>"$W/pacman.log" 2>&1
 chk 'remove restores the stock lock screen' grep -q STOCK-LockScreenUi "$L/LockScreenUi.qml"

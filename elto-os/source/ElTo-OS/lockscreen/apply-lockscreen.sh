@@ -10,6 +10,16 @@ set -euo pipefail
 LOCK=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
 STAGE=/usr/lib/elto/lockscreen
 [[ -d "$LOCK" && -d "$STAGE" ]] || exit 0
+# Version guard: only patch Plasma series that were tested (TESTED-PLASMA, one "major.minor" per line).
+# On an untested series the stock lock screen stays in place (safe). Override: ELTO_FORCE_LOCKSCREEN=1.
+if [[ -f "$STAGE/TESTED-PLASMA" && "${ELTO_FORCE_LOCKSCREEN:-0}" != 1 ]]; then
+  ver="${ELTO_PLASMA_VERSION:-$(pacman -Q plasma-workspace 2>/dev/null | awk '{print $2}')}"
+  series=$(echo "$ver" | sed -E 's/^[0-9]+://; s/^([0-9]+\.[0-9]+).*/\1/')
+  if [[ -n "$series" ]] && ! grep -qxF "$series" "$STAGE/TESTED-PLASMA"; then
+    echo "elto-lockscreen: Plasma $ver is not a tested series; leaving the stock lock screen. Restore anything applied with: elto-lock-theme stock" >&2
+    exit 0
+  fi
+fi
 [[ -f "$LOCK/LockScreenUi.qml.elto-stock" ]] || cp -a "$LOCK/LockScreenUi.qml" "$LOCK/LockScreenUi.qml.elto-stock"
 [[ -f "$LOCK/MainBlock.qml.elto-stock" ]] || cp -a "$LOCK/MainBlock.qml" "$LOCK/MainBlock.qml.elto-stock"
 install -Dm644 "$STAGE/LockScreenUi.qml" "$LOCK/LockScreenUi.qml"

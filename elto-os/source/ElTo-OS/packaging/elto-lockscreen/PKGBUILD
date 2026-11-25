@@ -18,6 +18,8 @@ package() {
   install -Dm644 lockscreen/MainBlock.qml "$S/MainBlock.qml"
   install -Dm644 lockscreen/assets/scrap.png "$S/assets/scrap.png"
   install -Dm644 -t "$S/assets/paint" lockscreen/assets/paint/*.png
+  printf '6.8\n' > tested.tmp
+  install -Dm644 tested.tmp "$S/TESTED-PLASMA"
   V="$pkgdir/usr/lib/elto/lockscreen-variants"
   install -Dm644 lockscreen/variants/painting/LockScreenUi.qml "$V/painting/LockScreenUi.qml"
   install -Dm644 lockscreen/variants/listens/LockScreenUi.qml "$V/listens/LockScreenUi.qml"
