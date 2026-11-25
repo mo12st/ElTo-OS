@@ -141,6 +141,19 @@ jobs:
           ffmpeg -hide_banner -loglevel warning -framerate 1 -i evidence/frames/%05d.ppm -vf 'scale=1280:960:force_original_aspect_ratio=decrease,pad=1280:960:(ow-iw)/2:(oh-ih)/2,setsar=1' -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p -movflags +faststart evidence/elto-current-source-real-vm.mp4
           sudo chown -R "$(id -u):$(id -g)" evidence
           rm -rf evidence/frames
+      - name: Print key screenshots to the log (quota-proof transport)
+        if: always()
+        run: |
+          for name in locked wrongpw-rejected unlocked sddm-painting sddm-unlocked; do
+            if [ -f "evidence/$name.ppm" ]; then
+              ffmpeg -hide_banner -loglevel error -y -i "evidence/$name.ppm" -vf scale=900:-1 "/tmp/$name.png"
+              echo "===== BEGIN-SHOT $name ====="
+              base64 -w0 "/tmp/$name.png"; echo
+              echo "===== END-SHOT $name ====="
+            else
+              echo "===== SHOT-MISSING $name ====="
+            fi
+          done
       - name: Cache VM evidence
         if: always()
         uses: actions/cache/save@v4
