@@ -67,7 +67,9 @@ SigLevel = Required DatabaseOptional
 LocalFileSigLevel = Required
 CONF
 sed 's/^LocalFileSigLevel.*/LocalFileSigLevel = Optional/' "$W/pacman.conf" > "$W/pacman-boot.conf"
-PB() { pacman --config "$W/pacman-boot.conf" --noconfirm -U "$@" >>"$W/pacman.log" 2>&1; }
+# Bootstrap: the keyring is the FIRST thing installed, so no ElTo key is trusted yet. It is installed
+# once from a copy WITHOUT its .sig (the same trust-on-first-install step the ISO build would do).
+PB() { mkdir -p "$W/boot"; cp "$1" "$W/boot/"; pacman --config "$W/pacman-boot.conf" --noconfirm -U "$W/boot/$(basename "$1")" >>"$W/pacman.log" 2>&1; }
 PU() { pacman --config "$W/pacman.conf" --noconfirm -U "$@" >>"$W/pacman.log" 2>&1; }
 nochk 'unsigned keyring is refused (key not trusted yet)' PU "$P/elto-keyring-0.1.0-1-any.pkg.tar.zst"
 # bootstrap: the keyring itself is installed once with signature checking relaxed, as Arch does for archlinux-keyring
