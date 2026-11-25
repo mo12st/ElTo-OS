@@ -134,6 +134,7 @@ for p in elto-theme elto-sddm elto-plymouth elto-defaults elto-lockscreen; do
   # no file in the package may belong to a package in the Arch repos
   hits=$(xargs -a "$W/$p.files" -n 200 pacman -F --machinereadable -- 2>/dev/null | tr '\0' ' ' | grep -c . || true)
   echo "$p: $n files, $hits owned by Arch repo packages"
+  xargs -a "$W/$p.files" -n 200 pacman -F --machinereadable -- 2>/dev/null | tr '\0' ' ' | sed 's/^/   owned: /' | head -5
   chk "$p owns $n files and none belong to an Arch package" test "$hits" = 0
 done
 PU2() { pacman --config "$W/pacman.conf" --noconfirm -Udd "$@" >>"$W/pacman.log" 2>&1; }
@@ -141,7 +142,7 @@ for p in elto-theme elto-sddm elto-plymouth elto-defaults; do
   chk "$p installs (rel 1, signed)" PU "$W/outA/pkgs/$p-0.1.0-1-any.pkg.tar.zst"
 done
 chk 'theme: look-and-feel present' test -f /usr/share/plasma/look-and-feel/org.elto.desktop/metadata.json
-chk 'theme: cursors, colours, wallpapers, sounds, fonts present' bash -c 'test -d /usr/share/icons/ElTo-classic -a -f /usr/share/color-schemes/ElToDark.colors -a -f /usr/share/wallpapers/ElToPainting/contents/images/1920x1080.png -f /usr/share/sounds/elto/index.theme -a -d /usr/share/fonts/nunito'
+chk 'theme: cursors, colours, wallpapers, sounds, fonts present' bash -c 'test -d /usr/share/icons/ElTo-classic -a -f /usr/share/color-schemes/ElToDark.colors -a -f /usr/share/wallpapers/ElToPainting/contents/images/1920x1080.png -a -f /usr/share/sounds/elto/index.theme -a -d /usr/share/fonts/nunito'
 chk 'sddm: both themes present' test -f /usr/share/sddm/themes/elto/Main.qml -a -f /usr/share/sddm/themes/elto-classic/Main.qml
 chk 'sddm: theme selected by drop-in file' grep -q 'Current=' /etc/sddm.conf.d/10-elto-theme.conf
 chk 'plymouth: theme files present' test -f /usr/share/plymouth/themes/elto/elto.plymouth
