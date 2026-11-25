@@ -43,14 +43,16 @@ jobs:
           exec > >(sudo tee /dev/ttyS0) 2>&1
           set -x
           echo BENCH-RUN-START
+          sudo pacman-key --init && sudo pacman-key --populate archlinux && echo KEY-DONE || echo KEY-FAIL
+          ls -l /usr/local/bin/ | grep elto
           sudo pacman -Sy --noconfirm stress-ng fio && echo PKGS-DONE || echo PKGS-FAIL
-          sudo elto-bench-suite env && echo ENV-DONE || echo ENV-FAIL
-          sudo elto-bench-suite baseline && echo STOCK-DONE || echo STOCK-FAIL
-          sudo elto-bench-suite profile && echo PROFILE-DONE || echo PROFILE-FAIL
-          sudo elto-bench-suite isolate zram && echo ISO-ZRAM-DONE || echo ISO-ZRAM-FAIL
-          sudo elto-bench-suite isolate swappiness && echo ISO-SWAP-DONE || echo ISO-SWAP-FAIL
-          sudo elto-bench-suite isolate iosched && echo ISO-IO-DONE || echo ISO-IO-FAIL
-          elto-bench-suite report && echo REPORT-DONE || echo REPORT-FAIL
+          sudo bash /usr/local/bin/elto-bench-suite env && echo ENV-DONE || echo ENV-FAIL
+          sudo bash /usr/local/bin/elto-bench-suite baseline && echo STOCK-DONE || echo STOCK-FAIL
+          sudo bash /usr/local/bin/elto-bench-suite profile && echo PROFILE-DONE || echo PROFILE-FAIL
+          sudo bash /usr/local/bin/elto-bench-suite isolate zram && echo ISO-ZRAM-DONE || echo ISO-ZRAM-FAIL
+          sudo bash /usr/local/bin/elto-bench-suite isolate swappiness && echo ISO-SWAP-DONE || echo ISO-SWAP-FAIL
+          sudo bash /usr/local/bin/elto-bench-suite isolate iosched && echo ISO-IO-DONE || echo ISO-IO-FAIL
+          bash /usr/local/bin/elto-bench-suite report && echo REPORT-DONE || echo REPORT-FAIL
           sudo cp -r /var/log/elto-bench /mnt2/ && sync && echo EXPORT-DONE || echo EXPORT-FAIL
           echo BENCH-RUN-END
           SH
