@@ -73,7 +73,14 @@ SessionManagementScreen {
             rightPadding: 34
             topPadding: 16
             bottomPadding: 16
+            Layout.minimumWidth: 240
+            Layout.preferredWidth: 300
+            Layout.preferredHeight: 58
             background: BorderImage {
+                // Fixed implicit size: the scrap PNG is large, and without this
+                // the field and the unlock button inherit its pixel height.
+                implicitWidth: 300
+                implicitHeight: 58
                 source: "assets/scrap.png"
                 border.left: 40
                 border.top: 40
@@ -132,8 +139,11 @@ SessionManagementScreen {
         PlasmaComponents3.Button {
             id: loginButton
             Accessible.name: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button accessible only", "Unlock")
-            Layout.preferredHeight: passwordBox.implicitHeight
-            Layout.preferredWidth: loginButton.Layout.preferredHeight
+            Layout.preferredHeight: 48
+            Layout.preferredWidth: 48
+            Layout.maximumHeight: 48
+            Layout.maximumWidth: 48
+            Layout.alignment: Qt.AlignVCenter
 
             icon.name: LayoutMirroring.enabled ? "go-previous" : "go-next"
 

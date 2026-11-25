@@ -290,7 +290,7 @@ Item {
                     delegate: Image {
                         required property int index
                         property string ch: clock.paintTime.charAt(index)
-                        source: "assets/paint/" + (ch === ":" ? "colon" : "d" + ch) + ".png"
+                        source: "assets/paint/paint-" + (ch === ":" ? "colon" : "d" + ch) + ".png"
                         width: ch === ":" ? 42 : 76
                         height: 128
                         fillMode: Image.PreserveAspectFit
