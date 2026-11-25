@@ -1,19 +1,19 @@
 [kdeglobals][General]
-ColorScheme=ElToClassic
+ColorScheme=ElToCalm
 
 [kdeglobals][KDE]
 LookAndFeelPackage=org.elto.desktop
 widgetStyle=Breeze
 
 [kdeglobals][Icons]
-Theme=ElToClassic
+Theme=ElToCalm
 
 [kwinrc][org.kde.kdecoration3]
 library=org.kde.breeze
 theme=Breeze
 
 [plasmarc][Theme]
-name=org.elto.classic
+name=org.elto.calm
 
 [kwinrc][Plugins]
 blurEnabled=true
@@ -27,4 +27,4 @@ NoiseStrength=0
 cursorTheme=breeze_cursors
 
 [plasmarc][Wallpapers]
-usersWallpapers=ElToClassic,ElToDark,ElToLight
+usersWallpapers=ElToCalm,ElToCalmDusk,ElToClassic,ElToDark,ElToLight

@@ -5,7 +5,7 @@ import org.kde.plasma.components as PlasmaComponents
 PlasmoidItem {
     preferredRepresentation: fullRepresentation
     fullRepresentation: PlasmaComponents.Label {
-        text: "ElTo Classic"
+        text: "ElTo Calm"
         font.bold: true
         verticalAlignment: Text.AlignVCenter
         leftPadding: 6

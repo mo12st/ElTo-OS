@@ -36,6 +36,39 @@ mkdir -p "$A/usr/share/icons/ElToClassic"
 rm -rf "$A/usr/share/icons/ElToClassic"
 cp -r "$ROOT/plasma/icons/ElToClassic" "$A/usr/share/icons/"
 
+# Calm world: icon theme, color scheme, plasma theme, wallpapers.
+mkdir -p "$A/usr/share/icons/ElToCalm"
+rm -rf "$A/usr/share/icons/ElToCalm"
+cp -r "$ROOT/plasma/icons/ElToCalm" "$A/usr/share/icons/"
+
+install -Dm644 "$ROOT/plasma/color-schemes/ElToCalm.colors" "$A/usr/share/color-schemes/ElToCalm.colors"
+
+mkdir -p "$A/usr/share/plasma/desktoptheme/"
+rm -rf "$A/usr/share/plasma/desktoptheme/org.elto.calm"
+cp -r "$ROOT/plasma/desktoptheme/org.elto.calm" "$A/usr/share/plasma/desktoptheme/"
+
+install -Dm644 "$ROOT/wallpapers/elto-calm-1920x1080.png" "$A/usr/share/wallpapers/ElToCalm/contents/images/1920x1080.png"
+install -Dm644 "$ROOT/wallpapers/elto-calm-dusk-1920x1080.png" "$A/usr/share/wallpapers/ElToCalmDusk/contents/images/1920x1080.png"
+
+# Calm UI fonts (Nunito = UI type, Cairo = Arabic fallback; both OFL 1.1).
+for f in "$ROOT"/fonts/nunito/Nunito-*.ttf; do
+  install -Dm644 "$f" "$A/usr/share/fonts/nunito/$(basename "$f")"
+done
+for f in "$ROOT"/fonts/cairo/Cairo-*.ttf; do
+  install -Dm644 "$f" "$A/usr/share/fonts/cairo/$(basename "$f")"
+done
+install -Dm644 "$ROOT/fonts/nunito/OFL.txt" "$A/usr/share/licenses/elto-fonts/OFL-nunito.txt"
+install -Dm644 "$ROOT/fonts/cairo/OFL.txt" "$A/usr/share/licenses/elto-fonts/OFL-cairo.txt"
+
+# ElTo sound theme (original synthesized .oga set; wav intermediates are not shipped).
+mkdir -p "$A/usr/share/sounds/elto"
+rm -rf "$A/usr/share/sounds/elto"
+mkdir -p "$A/usr/share/sounds/elto/stereo"
+install -Dm644 "$ROOT/sounds/index.theme" "$A/usr/share/sounds/elto/index.theme"
+for f in "$ROOT"/sounds/stereo/*.oga; do
+  install -Dm644 "$f" "$A/usr/share/sounds/elto/stereo/$(basename "$f")"
+done
+
 install -Dm644 "$ROOT/themes/konsole/ElToDark.colorscheme" "$A/usr/share/konsole/ElToDark.colorscheme"
 install -Dm644 "$ROOT/themes/konsole/ElTo.profile"         "$A/usr/share/konsole/ElTo.profile"
 

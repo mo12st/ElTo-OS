@@ -45,5 +45,5 @@ var initialDesktops = desktops();
 for (var i = 0; i < initialDesktops.length; i++) {
     initialDesktops[i].wallpaperPlugin = "org.kde.image";
     initialDesktops[i].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-    initialDesktops[i].writeConfig("Image", "file:///usr/share/wallpapers/ElToClassic/contents/images/1920x1080.png");
+    initialDesktops[i].writeConfig("Image", "file:///usr/share/wallpapers/ElToCalm/contents/images/1920x1080.png");
 }

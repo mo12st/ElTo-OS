@@ -1,0 +1,7 @@
+[Sound Theme]
+Name=ElTo
+Comment=Original ElTo sounds - soft Karplus-Strong plucks, composed in-tree
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo
