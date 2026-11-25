@@ -76,10 +76,10 @@ jobs:
                 usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen \
                 usr/share/sddm/themes/elto
               L=/tmp/lockverify/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
-              grep -q paintClockRow "$L/LockScreenUi.qml" || { echo 'FATAL: painting lock UI missing from the image'; exit 1; }
-              test -f "$L/LockScreenUi.qml.elto-stock" || { echo 'FATAL: stock lock backup missing from the image'; exit 1; }
-              test -f /tmp/lockverify/usr/share/sddm/themes/elto/Main.qml || { echo 'FATAL: SDDM theme missing from the image'; exit 1; }
-              echo 'Image gate passed: painting lock, stock backup and SDDM theme are in the image.'
+              grep -q paintClockRow "$L/LockScreenUi.qml" || { echo "FATAL: painting lock UI missing from the image"; exit 1; }
+              test -f "$L/LockScreenUi.qml.elto-stock" || { echo "FATAL: stock lock backup missing from the image"; exit 1; }
+              test -f /tmp/lockverify/usr/share/sddm/themes/elto/Main.qml || { echo "FATAL: SDDM theme missing from the image"; exit 1; }
+              echo "Image gate passed: painting lock, stock backup and SDDM theme are in the image."
               cp out/*.iso out/SHA256SUMS /workspace/output/
               pacman -Q > /workspace/output/build-packages.txt
               chown -R '"$(id -u):$(id -g)"' /workspace/output
