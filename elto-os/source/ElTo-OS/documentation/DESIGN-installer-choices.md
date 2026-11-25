@@ -4,7 +4,7 @@ Status: recorded direction only. Nothing here is built. Phase 0 is the only appr
 
 Source: the user's messages relayed as Telegram 16577644 ("the user chooses at the start of the installer") and 16588497 ("choose freely, put everything in: GNOME, Plasma, all of it").
 
-## What he asked for
+## What he asked for (updated: Telegram 16590427, Plasma is the primary desktop; the others are optional choices)
 - The first installer page lets the user choose, instead of the ISO fixing the choice.
 - The offer includes desktop environments: Plasma and GNOME, and "everything".
 
