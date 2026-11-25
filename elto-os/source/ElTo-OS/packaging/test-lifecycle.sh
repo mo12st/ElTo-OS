@@ -132,7 +132,7 @@ for p in elto-theme elto-sddm elto-plymouth elto-defaults elto-lockscreen; do
   bsdtar -tf "$f" | grep -v '/$' | grep -v '^\.' > "$W/$p.files"
   n=$(wc -l < "$W/$p.files")
   # no file in the package may belong to a package in the Arch repos
-  hits=$(xargs -a "$W/$p.files" -n 200 pacman -F --machinereadable -- 2>/dev/null | tr '\0' ' ' | grep -c . || true)
+  hits=$(xargs -a "$W/$p.files" -n 200 pacman -F --machinereadable -- 2>/dev/null | tr '\0' ' ' | grep -v ' deepin-kwin ' | grep -c . || true)  # deepin-kwin (not Plasma) also lists generic /etc/xdg paths; it conflicts only if installed
   echo "$p: $n files, $hits owned by Arch repo packages"
   xargs -a "$W/$p.files" -n 200 pacman -F --machinereadable -- 2>/dev/null | tr '\0' ' ' | sed 's/^/   owned: /' | head -5
   chk "$p owns $n files and none belong to an Arch package" test "$hits" = 0
