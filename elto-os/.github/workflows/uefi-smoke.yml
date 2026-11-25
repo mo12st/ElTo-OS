@@ -6,6 +6,10 @@ on:
         description: Cache key from the ISO build (iso-<run_number>-<attempt>)
         required: true
         default: 'iso-22-1'
+      lock_variant:
+        description: painting (default lock) or listens (switch to The Painting Listens and test it)
+        required: false
+        default: 'painting'
       sddm_theme:
         description: SDDM theme directory name to test (elto = painting, elto-classic = classic)
         required: false
@@ -39,6 +43,13 @@ jobs:
           rm -rf evidence
           mkdir -p evidence testcd
           cp source/ElTo-OS/installer/calamares/build-test/run-apps-v10.sh testcd/run.sh
+          cat > testcd/listens.sh <<'LST'
+          #!/usr/bin/env bash
+          L=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
+          elto-lock-theme listens > /dev/ttyS0 2>&1; echo LOCKTHEME-LISTENS-$? > /dev/ttyS0
+          ls -l $L > /dev/ttyS0 2>&1
+          ( sleep 20; echo LISTENS-JOURNAL > /dev/ttyS0; journalctl -b --no-pager | grep -i -E 'kscreenlocker|lockscreen|ElToMedia|qml' | tail -40 > /dev/ttyS0; echo LISTENS-JOURNAL-END > /dev/ttyS0 ) &
+          LST
           cat > testcd/post.sh <<'POST'
           #!/usr/bin/env bash
           exec > /dev/ttyS0 2>&1
@@ -168,13 +179,14 @@ jobs:
           text('wrongpass');key('ret');time.sleep(4);dump('wrongpw-rejected')
           at(432,'rightpw')
           text('elto123');key('ret');time.sleep(8);dump('unlocked')
-          # --- second lock variant: switch with elto-lock-theme, lock, wrong then right password ---
-          text('sudo elto-lock-theme listens;ls -l /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen|grep -i -E "elto|lockscreenui" > /dev/ttyS0');key('ret');time.sleep(3)
-          text('loginctl lock-session');key('ret');time.sleep(6)
-          key('spc');time.sleep(4);dump('listens-locked')
-          text('wrongpass');key('ret');time.sleep(4);dump('listens-wrongpw')
-          text('elto123');key('ret');time.sleep(8);dump('listens-unlocked')
-          text('sudo elto-lock-theme painting;echo LOCKTHEME-BACK-$? > /dev/ttyS0');key('ret');time.sleep(3)
+          # --- second lock variant (only when lock_variant=listens): switch with elto-lock-theme via a script on the mounted disk ---
+          if '${{ inputs.lock_variant }}' == 'listens':
+              text('sudo bash /mnt/listens.sh');key('ret');time.sleep(5)
+              text('loginctl lock-session');key('ret');time.sleep(6)
+              key('spc');time.sleep(4);dump('listens-locked')
+              time.sleep(25)
+              text('wrongpass');key('ret');time.sleep(4);dump('listens-wrongpw')
+              text('elto123');key('ret');time.sleep(8);dump('listens-unlocked')
           # --- forensics: one lowercase typed line, the script does the rest (QEMU drops shifted keys) ---
           at(448,'forensics')
           serp=pathlib.Path('evidence/serial.log')
