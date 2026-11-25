@@ -91,6 +91,7 @@ CSS = """
   size: A4;
   margin: 18mm 16mm 20mm 16mm;
   @bottom-center {
+    direction: ltr; unicode-bidi: isolate;
     content: counter(page) " / " counter(pages);
     font-family: 'Noto Kufi Arabic', 'Noto Emoji', sans-serif;
     font-size: 8pt;
