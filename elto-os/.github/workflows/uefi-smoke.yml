@@ -35,6 +35,23 @@ jobs:
           rm -rf evidence
           mkdir -p evidence testcd
           cp source/ElTo-OS/installer/calamares/build-test/run-apps-v10.sh testcd/run.sh
+          cat > testcd/forensics.sh <<'FOR'
+          #!/usr/bin/env bash
+          exec > >(sudo tee /dev/ttyS0) 2>&1
+          echo FOR-START
+          journalctl --user -b --no-pager | grep -i -E 'kscreenlocker|lockscreen|falling back|qml' | tail -30
+          echo FOR-JOURNAL-DONE
+          (sddm-greeter --test-mode --theme /usr/share/sddm/themes/elto > /tmp/greeter.log 2>&1 &)
+          sleep 15
+          echo FOR-GREETER-UP
+          sleep 8
+          tail -30 /tmp/greeter.log
+          pkill sddm-greeter
+          sudo rm -f /etc/sddm.conf.d/20-elto-live-autologin.conf
+          echo FOR-REBOOTING
+          sleep 1
+          sudo reboot
+          FOR
           genisoimage -quiet -R -o /tmp/elto-testcd.iso testcd
           cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/elto-vars.fd
           accel=tcg
@@ -80,6 +97,7 @@ jobs:
               while running:
                   command('screendump',{'filename':str((frames/('%05d.ppm'%i)).resolve())})
                   i+=1;time.sleep(1)
+                  if i%40==0: command('send-key',{'keys':[{'type':'qcode','data':'shift_r'}]})
           worker=threading.Thread(target=capture);worker.start()
           def key(*names):
               command('send-key',{'keys':[{'type':'qcode','data':n} for n in names]})
@@ -124,22 +142,27 @@ jobs:
           text('wrongpass');key('ret');time.sleep(4);dump('wrongpw-rejected')
           at(432,'rightpw')
           text('elto123');key('ret');time.sleep(8);dump('unlocked')
-          # --- lock forensics: did kscreenlocker reject the patched QML? ---
-          at(448,'lockjournal')
-          text("journalctl --user -b --no-pager | grep -i -E 'kscreenlocker|lockscreen|falling back' | tail -25");key('ret');time.sleep(5)
-          dump('lock-journal')
-          # --- SDDM greeter proof 1: test-mode inside the live session ---
-          at(462,'sddmtest')
-          text('sddm-greeter --test-mode --theme /usr/share/sddm/themes/elto >/dev/null 2>&1 &');key('ret');time.sleep(14)
-          dump('sddm-testmode')
-          text('pkill sddm-greeter');key('ret');time.sleep(3)
-          # --- SDDM greeter proof 2: cold boot to the greeter (the real user path) ---
-          at(490,'rmsess')
-          text('sudo rm /etc/sddm.conf.d/20-elto-live-autologin.conf');key('ret');time.sleep(2)
+          # --- forensics: one lowercase typed line, the script does the rest (QEMU drops shifted keys) ---
+          at(448,'forensics')
           serp=pathlib.Path('evidence/serial.log')
           serial_before=serp.stat().st_size if serp.exists() else 0
-          text('sudo reboot');key('ret')
+          text('bash /mnt/forensics.sh');key('ret')
+          def wait_serial(marker,tmo):
+              end=time.monotonic()+tmo
+              while time.monotonic()<end:
+                  try:
+                      if marker in serp.read_text(errors='replace')[serial_before:]:
+                          print('marker seen:',marker,flush=True);return True
+                  except FileNotFoundError:
+                      pass
+                  time.sleep(2)
+              print('MARKER TIMEOUT:',marker,flush=True);return False
+          wait_serial('FOR-JOURNAL-DONE',60)
+          if wait_serial('FOR-GREETER-UP',60):
+              dump('sddm-testmode')
+          wait_serial('FOR-REBOOTING',60)
           # boot 2 speaks on ttyS0 (console=ttyS0 in the ISO boot entries)
+          serial_before=serial_before  # boot 2 marker search starts before the reboot request
           end=time.monotonic()+330
           seen=False
           while time.monotonic()<end:
