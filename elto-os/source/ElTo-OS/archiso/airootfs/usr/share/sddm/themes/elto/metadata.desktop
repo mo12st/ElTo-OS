@@ -9,3 +9,4 @@ Website=https://localhost
 Screenshot=Background.png
 MainScript=Main.qml
 ConfigFile=theme.conf
+QtVersion=6

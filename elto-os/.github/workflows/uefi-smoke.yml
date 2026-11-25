@@ -39,6 +39,8 @@ jobs:
           #!/usr/bin/env bash
           exec > /dev/ttyS0 2>&1
           echo POST-START
+          grep -q QtVersion /usr/share/sddm/themes/elto/metadata.desktop || echo QtVersion=6 >> /usr/share/sddm/themes/elto/metadata.desktop
+          grep -n QtVersion /usr/share/sddm/themes/elto/metadata.desktop
           systemctl restart sddm
           sleep 40
           echo POST-STATUS
@@ -60,7 +62,7 @@ jobs:
           echo FOR-START
           journalctl --user -b --no-pager | grep -i -E 'kscreenlocker|lockscreen|falling back|qml' | tail -30
           echo FOR-JOURNAL-DONE
-          (sddm-greeter --test-mode --theme /usr/share/sddm/themes/elto > /tmp/greeter.log 2>&1 &)
+          (sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/elto > /tmp/greeter.log 2>&1 &)
           sleep 15
           echo FOR-GREETER-UP
           sleep 8
