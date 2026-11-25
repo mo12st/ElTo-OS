@@ -142,12 +142,6 @@ ln -sfn /usr/lib/systemd/system/NetworkManager.service "$live/systemd/system/mul
 ln -sfn /dev/null "$live/systemd/system/systemd-firstboot.service"
 ln -sfn /usr/share/zoneinfo/UTC "$live/localtime"
 
-# Custom lock screen (ElTo P / Aurora rail), staged for archiso/customize_airootfs.sh,
-# which installs it over the shell package's lockscreen QML after pacman runs.
-install -Dm644 "$ROOT/lockscreen/LockScreenUi.qml" "$A/usr/lib/elto/lockscreen/LockScreenUi.qml"
-install -Dm644 "$ROOT/lockscreen/assets/elto-lock-aurora.png" "$A/usr/lib/elto/lockscreen/assets/elto-lock-aurora.png"
-install -Dm644 "$ROOT/lockscreen/assets/elto-lock-snail.png" "$A/usr/lib/elto/lockscreen/assets/elto-lock-snail.png"
-
 echo 'Assets synced into archiso/airootfs.'
 
 # Additive approved tagline wallpapers. Keep the unbranded default unchanged.
