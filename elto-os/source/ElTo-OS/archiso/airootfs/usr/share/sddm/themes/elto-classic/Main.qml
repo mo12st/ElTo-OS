@@ -158,14 +158,15 @@ Rectangle {
                 x: 28; y: 180; width: parent.width - 56; height: 26
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    color: root.mut; font.family: "Nunito"; font.pixelSize: 12; font.letterSpacing: 3
-                    text: "SESSION: " + sessionBox.currentText.toUpperCase()
+                    width: parent.width - 150 - 10; elide: Text.ElideRight
+                    color: root.mut; font.family: "Nunito"; font.pixelSize: 12; font.letterSpacing: 1
+                    text: sessionBox.currentText.toUpperCase()
                 }
                 Rectangle {
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                     width: 150; height: 24; radius: 12
                     color: "transparent"; border.color: root.deep; border.width: 1
-                    opacity: sessionModel.count > 1 ? 1 : 0.4
+                    opacity: sessionBox.count > 1 ? 1 : 0.4
                     Text {
                         anchors.centerIn: parent
                         color: root.deep; font.family: "Nunito"; font.weight: Font.DemiBold
@@ -173,8 +174,8 @@ Rectangle {
                     }
                     MouseArea {
                         anchors.fill: parent
-                        enabled: sessionModel.count > 1
-                        onClicked: sessionBox.currentIndex = (sessionBox.currentIndex + 1) % sessionModel.count
+                        enabled: sessionBox.count > 1
+                        onClicked: sessionBox.currentIndex = (sessionBox.currentIndex + 1) % sessionBox.count
                     }
                 }
             }

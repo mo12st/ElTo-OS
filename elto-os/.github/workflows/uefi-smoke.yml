@@ -54,6 +54,9 @@ jobs:
           #!/usr/bin/env bash
           exec > /dev/ttyS0 2>&1
           echo POST-START
+          # smoke only: a second dummy session so the session switch has something to switch to
+          printf '[Desktop Entry]\nName=ElTo Test Session\nExec=/usr/bin/true\nType=Application\n' > /usr/share/wayland-sessions/elto-test.desktop
+          ls /usr/share/wayland-sessions /usr/share/xsessions
           sed -i 's/^Current=.*/Current=${{ inputs.sddm_theme }}/' /etc/sddm.conf.d/10-elto-theme.conf
           cat /etc/sddm.conf.d/10-elto-theme.conf
           grep -q QtVersion /usr/share/sddm/themes/elto/metadata.desktop || echo QtVersion=6 >> /usr/share/sddm/themes/elto/metadata.desktop

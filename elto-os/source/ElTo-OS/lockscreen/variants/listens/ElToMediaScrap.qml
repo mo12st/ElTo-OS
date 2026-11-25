@@ -3,6 +3,7 @@
 // album art, track, artist, prev/play-pause/next. Transport is drawn as paint
 // daubs, not icons. No seek bar (MPRIS position is not exposed here).
 import QtQuick
+import QtQuick.Controls
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.mpris as Mpris
