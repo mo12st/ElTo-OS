@@ -74,14 +74,18 @@ jobs:
             '
       # Reliable transport: Actions cache (10GB, free, unaffected by the
       # artifact storage quota that failed uploads at run 45530528414).
+      # The save path list must EXACTLY match the restore side (smoke/bench
+      # restore `path: iso`): the cache version hashes the path list, so a
+      # different list makes the entry invisible to the restore step.
+      - name: Stage ISO for cache transport
+        run: |
+          mkdir -p iso
+          cp output/*.iso output/SHA256SUMS iso/
       - name: Cache ISO and checksums for the smoke test
         uses: actions/cache/save@v4
         with:
           key: iso-${{ github.run_number }}-${{ github.run_attempt }}
-          path: |
-            output/*.iso
-            output/SHA256SUMS
-            output/build-packages.txt
+          path: iso
       # Best-effort artifact copy (nice once quota recovers); never fails the run.
       - name: Upload ISO and checksums
         continue-on-error: true
