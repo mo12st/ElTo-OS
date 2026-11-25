@@ -168,6 +168,13 @@ jobs:
           text('wrongpass');key('ret');time.sleep(4);dump('wrongpw-rejected')
           at(432,'rightpw')
           text('elto123');key('ret');time.sleep(8);dump('unlocked')
+          # --- second lock variant: switch with elto-lock-theme, lock, wrong then right password ---
+          text('sudo elto-lock-theme listens;ls -l /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen|grep -i -E "elto|lockscreenui" > /dev/ttyS0');key('ret');time.sleep(3)
+          text('loginctl lock-session');key('ret');time.sleep(6)
+          key('spc');time.sleep(4);dump('listens-locked')
+          text('wrongpass');key('ret');time.sleep(4);dump('listens-wrongpw')
+          text('elto123');key('ret');time.sleep(8);dump('listens-unlocked')
+          text('sudo elto-lock-theme painting;echo LOCKTHEME-BACK-$? > /dev/ttyS0');key('ret');time.sleep(3)
           # --- forensics: one lowercase typed line, the script does the rest (QEMU drops shifted keys) ---
           at(448,'forensics')
           serp=pathlib.Path('evidence/serial.log')
@@ -224,7 +231,7 @@ jobs:
         if: always()
         run: |
           tail -c 40000 evidence/serial.log 2>/dev/null || true
-          for name in locked wrongpw-rejected unlocked lock-journal sddm-testmode sddm-painting sddm-tty2 sddm-tty1 sddm-typed sddm-login-after sddm-wrongpw sddm-session-before sddm-session-after; do
+          for name in locked wrongpw-rejected unlocked listens-locked listens-wrongpw listens-unlocked lock-journal sddm-testmode sddm-painting sddm-tty2 sddm-tty1 sddm-typed sddm-login-after sddm-wrongpw sddm-session-before sddm-session-after; do
             if [ -f "evidence/$name.ppm" ]; then
               ffmpeg -hide_banner -loglevel error -y -i "evidence/$name.ppm" -vf scale=900:-1 "/tmp/$name.png"
               echo "===== BEGIN-SHOT $name ====="
