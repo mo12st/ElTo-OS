@@ -30,7 +30,7 @@ check("packages deduped", len(gen) == len(set(gen)))
 check("packages sorted", gen == sorted(gen))
 
 # T2: color schemes have all KDE groups
-for scheme in ("ElToDark", "ElToLight", "ElToClassic"):
+for scheme in ("ElToDark", "ElToLight", "ElToClassic", "ElToCalm"):
     content = read(f"plasma/color-schemes/{scheme}.colors")
     groups = {"Colors:Button", "Colors:Selection", "Colors:Tooltip",
               "Colors:View", "Colors:Window", "Colors:Complementary", "WM", "General"}
@@ -42,8 +42,8 @@ check("LnF id", '"Id": "org.elto.desktop"' in read("plasma/look-and-feel/org.elt
 
 # T4: LnF defaults reference shipped assets
 defaults = read("plasma/look-and-feel/org.elto.desktop/contents/defaults")
-check("LnF colorscheme", "ColorScheme=ElToClassic" in defaults)
-check("LnF wallpapers", "ElToDark" in defaults and "ElToLight" in defaults)
+check("LnF colorscheme", "ColorScheme=ElToCalm" in defaults)
+check("LnF wallpapers", "ElToCalm" in defaults and "ElToCalmDusk" in defaults)
 
 # T5: layout.js uses real plasmoid ids we ship
 layout = read("plasma/look-and-feel/org.elto.desktop/contents/layouts/org.kde.plasma.desktop-layout.js")
