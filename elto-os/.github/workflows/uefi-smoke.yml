@@ -48,9 +48,8 @@ jobs:
           tail -30 /tmp/greeter.log
           pkill sddm-greeter
           sudo rm -f /etc/sddm.conf.d/20-elto-live-autologin.conf
-          echo FOR-REBOOTING
-          sleep 1
-          sudo reboot
+          echo FOR-RESTARTING-SDDM
+          sudo systemd-run --on-active=3 systemctl restart sddm
           FOR
           genisoimage -quiet -R -o /tmp/elto-testcd.iso testcd
           cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/elto-vars.fd
@@ -160,23 +159,15 @@ jobs:
           wait_serial('FOR-JOURNAL-DONE',60)
           if wait_serial('FOR-GREETER-UP',60):
               dump('sddm-testmode')
-          wait_serial('FOR-REBOOTING',60)
-          # boot 2 speaks on ttyS0 (console=ttyS0 in the ISO boot entries)
-          serial_before=serial_before  # boot 2 marker search starts before the reboot request
-          end=time.monotonic()+330
-          seen=False
-          while time.monotonic()<end:
-              try:
-                  if 'Reached target Graphical' in serp.read_text(errors='replace')[serial_before:]:
-                      seen=True;break
-              except FileNotFoundError:
-                  pass
-              time.sleep(5)
-          print('boot2 graphical target reached:',seen,flush=True)
-          time.sleep(25)
+          wait_serial('FOR-RESTARTING-SDDM',60)
+          # A live ISO re-creates its autologin config on every boot, so a reboot cannot reach the greeter.
+          # Instead the script removed the autologin file and restarted sddm: the real greeter shows on tty1.
+          time.sleep(35)
           dump('sddm-painting')
-          key('ctrl','alt','f2');time.sleep(5);dump('sddm-tty2')
-          key('ctrl','alt','f1');time.sleep(3);dump('sddm-tty1')
+          time.sleep(20)
+          dump('sddm-tty1')
+          key('shift_r');time.sleep(2)
+          dump('sddm-tty2')
           time.sleep(10)
           running=False;worker.join()
           command('quit')
