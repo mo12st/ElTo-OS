@@ -72,6 +72,25 @@ results are recorded and reported alongside positive ones. Every number
 carries the label "measured in a VM, not on physical hardware". Every
 change stays one-file reversible to the stock Arch default.
 
+His measurement rules (14353438), all enforced by `elto-bench-suite`:
+1. Every scenario runs at least 3 times; the report records mean and
+   spread (min, max, stddev).
+2. The full VM setup is documented with the results: cores, RAM, storage
+   type, kernel version (`env.txt` in the results directory).
+3. ZRAM, I/O scheduler and swappiness are measured in isolation, one
+   factor per series (`isolate` mode).
+4. Memory-pressure runs monitor PSI, CPU usage and OOM events.
+5. KDE responsiveness is compared as real plasmashell IPC latency and
+   cold app-launch time, not only benchmark numbers.
+6. Any regression, even a small one, is recorded and flagged in
+   `results.md`.
+7. Neither swappiness 100 nor zstd is adopted as final before the
+   comparison.
+The stock Arch baseline is kept and never overwritten (the suite refuses
+to re-run over it), and every results directory carries `REPRODUCE.md` so
+the comparison can be re-run exactly. After measurement: results and
+recommendations only. No further change is applied without his approval.
+
 Comparisons owed before the profile is called final:
 1. ZRAM algorithm: zstd vs. lz4 - compression ratio, CPU cost, and
    compress/decompress speed under a controlled memory-pressure workload
@@ -92,8 +111,12 @@ Comparisons owed before the profile is called final:
 - Tooling: `/usr/local/bin/elto-bench` prints per-boot baseline: kernel,
   preemption config, boot time (systemd-analyze), RAM after boot, zram
   status + algorithm + swappiness, per-disk schedulers, oomd state, CPUFreq
-  driver/governor. VM runs of this are the benchmark evidence; nothing is
-  claimed before that output exists.
+  driver/governor. `/usr/local/bin/elto-bench-suite` is the controlled
+  harness: `env`, `baseline` (stock), `profile` (ElTo), `isolate
+  zram|swappiness|iosched`, `report` (results.md + REPRODUCE.md). It needs
+  `stress-ng` and `fio` for the full matrix and says SKIP honestly when a
+  tool is missing. Nothing is claimed as measured before this output
+  exists.
 - Workloads for the comparisons: memory pressure (controlled allocator),
   KDE responsiveness (plasmashell latency under load), app launch time,
   storage throughput/latency (`fio`), CPU use (mpstat/top samples).
