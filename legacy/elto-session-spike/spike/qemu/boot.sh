@@ -49,7 +49,7 @@ TTYReset=yes
 TTYVHangup=yes
 ExecStart=/usr/bin/dbus-run-session -- /bin/bash /tmp/session.sh
 UNIT
-sudo chmod +x /tmp/session.sh; sudo systemctl daemon-reload; sudo systemctl start elto-spike; sleep 25; systemctl is-active elto-spike; loginctl list-sessions --no-legend; cat /tmp/session.log | tail -30; cat /tmp/qs.log | tail -12; ps aux | grep -E "kwin|quickshell|foot" | grep -v grep | cut -c1-150'
+sudo chmod +x /tmp/session.sh; sudo systemctl daemon-reload; sudo systemctl start elto-spike; sleep 25; systemctl is-active elto-spike; journalctl -u elto-spike --no-pager | tail -25; ls -la /tmp/session.sh /tmp/shell.qml; loginctl list-sessions --no-legend; cat /tmp/session.log | tail -30; cat /tmp/qs.log | tail -12; ps aux | grep -E "kwin|quickshell|foot" | grep -v grep | cut -c1-150'
 shot() { rm -f "$1"; python3 - "$1" <<'PY'
 import socket,json,sys,time
 s=socket.socket(socket.AF_UNIX);s.connect('/tmp/qmp.sock');f=s.makefile('rw')
