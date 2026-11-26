@@ -73,14 +73,14 @@ $S 'ps aux | grep -E "kscreenlocker|kwin" | grep -v grep | cut -c1-160; grep -a 
 shot /tmp/vm2.ppm vm2
 waitlog() { for i in $(seq 1 25); do N=$($S "grep -a -c '$1' /tmp/session.log" 2>/dev/null); [ "${N:-0}" -ge 1 ] && { echo "seen: $1 after $((i*4)) s"; return 0; }; sleep 4; done; echo "NOT seen within 100 s: $1"; return 1; }
 echo "== lock: wrong password"
-qmp '{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"x"},{"type":"qcode","data":"x"},{"type":"qcode","data":"x"},{"type":"qcode","data":"ret"}]}}'
+for k in x x x ret; do qmp "{\"execute\":\"send-key\",\"arguments\":{\"keys\":[{\"type\":\"qcode\",\"data\":\"$k\"}]}}"; sleep 0.4; done
 waitlog 'SPIKELOCK failed'
 $S "$U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1"
 shot /tmp/vm3.ppm vm3
 echo "== lock: right password"
 sleep 15
 $S 'grep -a -E "SPIKELOCK|Unlocking|succeed|fail" /tmp/session.log | tail -8'
-qmp '{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"d"},{"type":"qcode","data":"e"},{"type":"qcode","data":"v"},{"type":"qcode","data":"p"},{"type":"qcode","data":"a"},{"type":"qcode","data":"s"},{"type":"qcode","data":"s"},{"type":"qcode","data":"ret"}]}}'
+for k in d e v p a s s ret; do qmp "{\"execute\":\"send-key\",\"arguments\":{\"keys\":[{\"type\":\"qcode\",\"data\":\"$k\"}]}}"; sleep 0.4; done
 waitlog 'SPIKELOCK succeeded'
 $S 'faillock --user dev 2>&1; grep -a "SPIKELOCK enter" /tmp/session.log; cat /etc/pam.d/system-auth | head -20'
 $S 'grep -a -E "SPIKELOCK|Unlocking|succeed|fail|PamAuth" /tmp/session.log | tail -12'
