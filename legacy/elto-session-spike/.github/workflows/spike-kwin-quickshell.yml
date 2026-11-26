@@ -8,93 +8,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Write spike files
-        run: |
-          mkdir -p spike
-          cat > spike/shell.qml <<'QML'
-          import Quickshell
-          import Quickshell.Wayland
-          import QtQuick
-          ShellRoot {
-            id: root
-            property int tl: ToplevelManager.toplevels.values.length
-            onTlChanged: console.log("SPIKE toplevels=" + tl)
-            Component.onCompleted: console.log("SPIKE shell started")
-            PanelWindow {
-              WlrLayershell.layer: WlrLayer.Background
-              WlrLayershell.exclusionMode: ExclusionMode.Ignore
-              anchors { left: true; right: true; top: true; bottom: true }
-              color: "#efe9d8"
-              Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: "#cfe3d4" } GradientStop { position: 1; color: "#f4ecd6" } } }
-              Text { x: 60; y: 50; text: "ElTo"; font.pixelSize: 64; font.family: "serif"; color: "#283a32" }
-              Text { x: 60; y: 130; text: "SPIKE: Quickshell on KWin (not a design)"; font.pixelSize: 22; color: "#4c7860" }
-            }
-            PanelWindow {
-              anchors { left: true; right: true; bottom: true }
-              implicitHeight: 70
-              color: "#f6f1e4"
-              Text { anchors.centerIn: parent; font.pixelSize: 26; color: "#283a32"
-                     text: "SPIKE panel. Windows seen via foreign-toplevel: " + root.tl }
-              Text { anchors { left: parent.left; verticalCenter: parent.verticalCenter; leftMargin: 20 } font.pixelSize: 20; color: "#a05040"; text: "CONCEPT-SPIKE" }
-            }
-          }
-          QML
-          cat > spike/run.sh <<'SH'
-          #!/bin/bash
-          set -x
-          export XDG_RUNTIME_DIR=/tmp/xdg; mkdir -p $XDG_RUNTIME_DIR; chmod 700 $XDG_RUNTIME_DIR
-          export KWIN_COMPOSE=Q LIBGL_ALWAYS_SOFTWARE=1 KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 QT_QPA_PLATFORM=wayland WAYLAND_DISPLAY=wayland-spike
-          cd /tmp
-          kwin_wayland --virtual --width 1280 --height 720 --socket wayland-spike --no-lockscreen > /tmp/kwin.log 2>&1 &
-          alive() { pgrep -x kwin_wayland >/dev/null && echo "ALIVE-after: $1" || echo "KWIN-DEAD-after: $1"; }
-          sleep 8
-          echo "== kwin alive?"; pgrep -a kwin_wayland || { echo KWIN-DIED; tail -40 /tmp/kwin.log; }
-          echo "== wayland globals (wayland-info)"
-          wayland-info 2>&1 | grep -E "^interface" | sed -E "s/interface: '([^']+)'.*version: +([0-9]+).*/\1 v\2/" | sort | tee /tmp/globals.txt | head -120
-          for g in zwlr_layer_shell_v1 ext_session_lock_manager_v1 zwlr_foreign_toplevel_manager_v1 ext_foreign_toplevel_list_v1 org_kde_plasma_window_management org_kde_plasma_shell zkde_screencast_unstable_v1 ext_workspace_manager_v1 zwlr_screencopy_manager_v1 ext_image_copy_capture_manager_v1; do
-            if grep -q "^$g " /tmp/globals.txt; then echo "GLOBAL-PRESENT $g"; else echo "GLOBAL-ABSENT  $g"; fi
-          done
-          echo "== quickshell"
-          quickshell -p /spike/shell.qml > /tmp/qs.log 2>&1 &
-          sleep 8
-          pgrep -a quickshell || { echo QS-DIED; }
-          cat /tmp/qs.log | head -40
-          alive quickshell-started
-          echo "== start a normal Wayland app (foot)"
-          foot -e sh -c 'echo hello from foot; sleep 300' > /tmp/foot.log 2>&1 &
-          sleep 6
-          alive foot-started; grep SPIKE /tmp/qs.log
-          echo "== screenshot 1 (shell + app)"
-          spectacle -b -n -f -o /tmp/shot1.png > /tmp/spectacle.log 2>&1; cat /tmp/spectacle.log | head; ls -la /tmp/shot1.png
-          echo "===== BEGIN-SHOT shot1 ====="; base64 -w0 /tmp/shot1.png; echo
-          echo "== KWin script bridge test: list windows through KWin scripting"
-          alive screenshot1
-          cat > /tmp/list.js <<'JS'
-          const ws = workspace.windowList();
-          for (const w of ws) { print("KWINWIN caption=" + w.caption + " class=" + w.resourceClass + " normal=" + w.normalWindow); }
-          JS
-          qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript /tmp/list.js spikelist 2>&1 | head -3
-          qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start 2>&1 | head -3
-          sleep 2
-          grep -a KWINWIN /tmp/kwin.log | head; journalctl --no-pager 2>/dev/null | grep -a KWINWIN | head -3
-          echo "== lock test with the stock kscreenlocker"
-          dbus-send --session --print-reply --dest=org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.Lock 2>&1 | head -3
-          sleep 6
-          pgrep -af kscreenlocker_greet || echo "NO-GREETER"
-          qdbus6 org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.GetActive 2>&1 | head -2
-          spectacle -b -n -f -o /tmp/shot2.png > /tmp/spectacle2.log 2>&1; ls -la /tmp/shot2.png
-          echo "===== BEGIN-SHOT shot2 ====="; base64 -w0 /tmp/shot2.png; echo
-          echo "== kwin log tail"; tail -30 /tmp/kwin.log
-          echo "== qs log tail"; tail -20 /tmp/qs.log
-          SH
-          sed -i 's/^          //' spike/shell.qml spike/run.sh
-          chmod +x spike/run.sh
+      - uses: actions/checkout@v4
       - name: Run in a disposable Arch container
         run: |
-          docker run --rm -v "$PWD/spike:/spike" archlinux:base-devel bash -c '
+          docker run --rm -v "$PWD/spike:/spike:ro" archlinux:base-devel bash -c '
             pacman -Sy --noconfirm >/dev/null 2>&1
-            pacman -S --noconfirm --needed kwin quickshell kscreenlocker spectacle foot wayland-utils qt6-wayland mesa dbus qt6-tools ttf-dejavu >/tmp/pacman.log 2>&1 || { tail -30 /tmp/pacman.log; exit 1; }
-            pacman -S --noconfirm --needed libcap gdb >/dev/null 2>&1; getcap -r /usr/bin 2>/dev/null | grep -i kwin; setcap -r $(readlink -f /usr/bin/kwin_wayland) 2>&1; echo "caps after: $(getcap $(readlink -f /usr/bin/kwin_wayland))"
+            pacman -S --noconfirm --needed kwin quickshell kscreenlocker spectacle foot wayland-utils qt6-wayland mesa dbus qt6-tools ttf-dejavu libcap gdb python-gobject python-pillow >/tmp/pacman.log 2>&1 || { tail -30 /tmp/pacman.log; exit 1; }
+            setcap -r $(readlink -f /usr/bin/kwin_wayland) 2>&1
             pacman -Q kwin quickshell qt6-base qt6-declarative
             useradd -m dev
             su dev -c "dbus-run-session -- bash /spike/run.sh" 2>&1
