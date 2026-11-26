@@ -8,6 +8,11 @@ export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1
 env -u WAYLAND_DISPLAY labwc > /tmp/labwc.log 2>&1 &
 sleep 5
 ls $XDG_RUNTIME_DIR; head -20 /tmp/labwc.log
+echo '== control: plain foot in outer labwc'
+WAYLAND_DISPLAY=wayland-0 foot -e sh -c 'echo control; sleep 100' > /tmp/foot0.log 2>&1 &
+sleep 3
+WAYLAND_DISPLAY=wayland-0 grim /tmp/shot0.png; ls -la /tmp/shot0.png; echo '===== BEGIN-SHOT shot0 ====='; base64 -w0 /tmp/shot0.png; echo
+pkill -f 'foot -e sh -c echo control'
 WAYLAND_DISPLAY=wayland-0 gdb -batch -ex 'handle SIGPIPE nostop noprint' -ex run -ex 'bt 25' --args /usr/bin/kwin_wayland --wayland-display wayland-0 --width 1280 --height 720 --socket wayland-spike --no-lockscreen > /tmp/kwin.log 2>&1 &
 sleep 8
 alive() { pgrep -f '^/usr/bin/kwin_wayland' >/dev/null && echo "ALIVE-after: $1" || echo "KWIN-DEAD-after: $1"; }
@@ -27,6 +32,7 @@ alive quickshell-started
 echo "== start a normal Wayland app (foot)"
 foot -e sh -c 'echo hello from foot; sleep 300' > /tmp/foot.log 2>&1 &
 sleep 6
+cat /tmp/foot.log | head -5
 alive foot-started; grep SPIKE /tmp/qs.log
 echo "== screenshot 1 (shell + app)"
 WAYLAND_DISPLAY=wayland-0 grim /tmp/shot1.png; ls -la /tmp/shot1.png; echo '===== BEGIN-SHOT shot1 ====='; base64 -w0 /tmp/shot1.png; echo
