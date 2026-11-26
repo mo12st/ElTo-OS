@@ -1,7 +1,7 @@
 #!/bin/bash
 # Throwaway CI VM: Arch cloud image, password login for a throwaway user, no keys, no network exposure beyond the runner.
 set -x
-cd /tmp
+REPO=$PWD; cd /tmp
 curl -sSL -o arch.qcow2 https://geo.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg.qcow2; ls -la arch.qcow2
 qemu-img resize arch.qcow2 12G
 cat > user-data <<'UD'
@@ -34,7 +34,7 @@ $S 'cat /etc/os-release | head -2; ls /dev/dri; df -h / | tail -1'
 
 echo "== provision"
 SC="sshpass -p devpass scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -P 2222"
-$SC spike/qemu/session.sh spike/shell.qml dev@127.0.0.1:/tmp/ 2>&1 | tail -2
+$SC $REPO/spike/qemu/session.sh $REPO/spike/shell.qml dev@127.0.0.1:/tmp/ 2>&1 | tail -2
 $S 'sudo pacman -Syu --noconfirm --needed kwin quickshell foot qt6-wayland mesa libglvnd ttf-dejavu kscreenlocker >/tmp/pacman.log 2>&1; tail -3 /tmp/pacman.log; pacman -Q kwin quickshell qt6-base' 
 $S 'sudo tee /etc/systemd/system/elto-spike.service >/dev/null <<UNIT
 [Unit]
