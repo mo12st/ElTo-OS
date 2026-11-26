@@ -34,7 +34,7 @@ $S 'cat /etc/os-release | head -2; ls /dev/dri; df -h / | tail -1'
 
 echo "== provision"
 SC="sshpass -p devpass scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -P 2222"
-$SC $REPO/spike/qemu/session.sh $REPO/spike/shell.qml dev@127.0.0.1:/tmp/ 2>&1 | tail -2
+$SC $REPO/spike/qemu/session.sh $REPO/spike/shell.qml $REPO/spike/lock/metadata.json $REPO/spike/lock/LockScreen.qml dev@127.0.0.1:/tmp/ 2>&1 | tail -2
 $S 'sudo pacman -Syu --noconfirm --needed kwin quickshell foot qt6-wayland mesa libglvnd ttf-dejavu kscreenlocker >/tmp/pacman.log 2>&1; tail -3 /tmp/pacman.log; pacman -Q kwin quickshell qt6-base' 
 $S 'sudo chmod +x /tmp/session.sh
 sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
@@ -61,10 +61,15 @@ PY
 U='sudo -u dev XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus'
 echo "== lock: services, pam, themes"
 $S "$U busctl --user list 2>&1 | grep -i -E 'screensaver|kscreenlocker|ksld'; echo --; ls /etc/pam.d | grep -i -E 'kde|login|system-auth'; echo --; pacman -Ql kscreenlocker | grep -E 'greet|pam|lookandfeel' | head; ls /usr/share/plasma/look-and-feel 2>&1 | head"
+echo "== install spike lock package and select it"
+$S 'D=/home/dev/.local/share/plasma/shells/org.elto.shell; mkdir -p $D/contents/lockscreen; cp /tmp/metadata.json $D/; cp /tmp/LockScreen.qml $D/contents/lockscreen/; mkdir -p /home/dev/.config
+printf "[Shell]\nShellPackage=org.elto.shell\n" > /home/dev/.config/plasmashellrc
+printf "[Greeter]\nTheme=org.elto.shell\n" > /home/dev/.config/kscreenlockerrc
+find $D -type f; kscreenlocker_greet --help 2>&1 | head -20'
 echo "== lock: trigger"
 $S "$U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock 2>&1; sleep 1; $U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1; $U loginctl lock-session 2>&1 | head -2"
 sleep 8
-$S 'ps aux | grep -E "kscreenlocker|kwin" | grep -v grep | cut -c1-160; tail -15 /tmp/session.log'
+$S 'ps aux | grep -E "kscreenlocker|kwin" | grep -v grep | cut -c1-160; grep -a -i -E "kscreenlocker|SPIKELOCK|Lockscreen|qrc|import" /tmp/session.log | tail -15; ps aux | grep kscreenlocker_greet | grep -v grep | cut -c1-200'
 shot /tmp/vm2.ppm vm2
 echo "== lock: wrong password"
 qmp '{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"x"},{"type":"qcode","data":"x"},{"type":"qcode","data":"x"},{"type":"qcode","data":"ret"}]}}'
