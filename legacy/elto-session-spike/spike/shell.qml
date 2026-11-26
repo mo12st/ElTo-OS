@@ -7,6 +7,8 @@ ShellRoot {
   onTlChanged: console.log("SPIKE toplevels=" + tl)
   Component.onCompleted: console.log("SPIKE shell started")
   PanelWindow {
+    id: bg
+    Timer { interval: 7000; running: true; onTriggered: bg.contentItem.grabToImage(function(r){ console.log("SPIKE grab bg " + r.saveToFile("/tmp/qs-bg.png") + " " + r.image.width + "x" + r.image.height) }) }
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
     anchors { left: true; right: true; top: true; bottom: true }
@@ -16,6 +18,8 @@ ShellRoot {
     Text { x: 60; y: 130; text: "SPIKE: Quickshell on KWin (not a design)"; font.pixelSize: 22; color: "#4c7860" }
   }
   PanelWindow {
+    id: panel
+    Timer { interval: 7500; running: true; onTriggered: panel.contentItem.grabToImage(function(r){ console.log("SPIKE grab panel " + r.saveToFile("/tmp/qs-panel.png") + " " + r.image.width + "x" + r.image.height) }) }
     anchors { left: true; right: true; bottom: true }
     implicitHeight: 70
     color: "#f6f1e4"

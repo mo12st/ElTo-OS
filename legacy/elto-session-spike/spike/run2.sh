@@ -12,10 +12,8 @@ quickshell -p /spike/shell.qml > /tmp/qs.log 2>&1 &
 sleep 6
 foot -e sh -c 'echo hello from foot; sleep 300' > /tmp/foot.log 2>&1 &
 sleep 5
-for try in 1 2; do
-  spectacle -b -f -n -o /tmp/shot$try.png 2>&1 | tail -5
-  ls -la /tmp/shot$try.png
-  pgrep -f '^/usr/bin/kwin_wayland' >/dev/null && echo "ALIVE-after-spectacle $try" || { echo "KWIN-DEAD-after-spectacle $try"; tail -15 /tmp/kwin.log; break; }
-  echo "===== BEGIN-SHOT shot$try ====="; base64 -w0 /tmp/shot$try.png; echo
-done
+sleep 6
+grep SPIKE /tmp/qs.log
+pgrep -f '^kwin_wayland|^/usr/bin/kwin_wayland' >/dev/null && echo "ALIVE-kwin" || echo "KWIN-DEAD"
+for n in bg panel; do ls -la /tmp/qs-$n.png; echo "===== BEGIN-SHOT qs$n ====="; base64 -w0 /tmp/qs-$n.png; echo; done
 echo "== kwin log"; tail -20 /tmp/kwin.log; echo "== qs log"; tail -8 /tmp/qs.log
