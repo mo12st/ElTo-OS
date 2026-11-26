@@ -19,18 +19,16 @@ Item {
             width: 320
             echoMode: TextInput.Password
             placeholderText: "Password"
-            enabled: !authenticator.busy
-            Keys.onReturnPressed: authenticator.startAuthenticating()
-            Keys.onEnterPressed: authenticator.startAuthenticating()
+                        Keys.onReturnPressed: authenticator.respond(pw.text)
+            Keys.onEnterPressed: authenticator.respond(pw.text)
         }
         Text { id: note; text: ""; font.pixelSize: 18; color: "#a05040"; anchors.horizontalCenter: parent.horizontalCenter }
     }
     Connections {
         target: authenticator
-        function onPromptForSecretChanged() { authenticator.respond(pw.text) }
-        function onFailed() { note.text = "Unlocking failed"; pw.text = ""; console.log("SPIKELOCK failed") }
-        function onSucceeded() { console.log("SPIKELOCK succeeded"); Qt.quit() }
-        function onBusyChanged() { if (!authenticator.busy) pw.forceActiveFocus() }
+        function onFailed(kind) { if (kind !== 0) return; note.text = "Unlocking failed"; pw.text = ""; console.log("SPIKELOCK failed"); authenticator.startAuthenticating() }
+        function onSucceeded() { console.log("SPIKELOCK succeeded"); authenticator.stopAuthenticating(); Qt.quit() }
     }
-    Component.onCompleted: { pw.forceActiveFocus(); console.log("SPIKELOCK greeter qml loaded") }
+    Timer { interval: 1000; running: !authenticator.unlocked; repeat: true; onTriggered: authenticator.startAuthenticating() }
+    Component.onCompleted: { authenticator.startAuthenticating(); pw.forceActiveFocus(); console.log("SPIKELOCK greeter qml loaded") }
 }
