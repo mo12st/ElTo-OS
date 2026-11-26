@@ -36,20 +36,12 @@ echo "== provision"
 SC="sshpass -p devpass scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -P 2222"
 $SC $REPO/spike/qemu/session.sh $REPO/spike/shell.qml dev@127.0.0.1:/tmp/ 2>&1 | tail -2
 $S 'sudo pacman -Syu --noconfirm --needed kwin quickshell foot qt6-wayland mesa libglvnd ttf-dejavu kscreenlocker >/tmp/pacman.log 2>&1; tail -3 /tmp/pacman.log; pacman -Q kwin quickshell qt6-base' 
-$S 'sudo tee /etc/systemd/system/elto-spike.service >/dev/null <<UNIT
-[Unit]
-After=systemd-user-sessions.service
-[Service]
-User=dev
-PAMName=login
-TTYPath=/dev/tty1
-StandardInput=tty
-StandardOutput=journal
-TTYReset=yes
-TTYVHangup=yes
-ExecStart=/bin/bash /tmp/session.sh
-UNIT
-sudo chmod +x /tmp/session.sh; sudo systemctl daemon-reload; sudo systemctl start elto-spike; sleep 25; systemctl is-active elto-spike; sudo journalctl -u elto-spike --no-pager | tail -25; sudo cat /tmp/session.log 2>&1 | tail -20; ls -la /tmp/session.sh /tmp/shell.qml; loginctl list-sessions --no-legend; cat /tmp/session.log | tail -30; cat /tmp/qs.log | tail -12; ps aux | grep -E "kwin|quickshell|foot" | grep -v grep | cut -c1-150'
+$S 'sudo chmod +x /tmp/session.sh
+sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
+printf "[Service]\nExecStart=\nExecStart=-/usr/bin/agetty --autologin dev --noclear %%I linux\n" | sudo tee /etc/systemd/system/getty@tty1.service.d/autologin.conf >/dev/null
+echo "[ \"\$(tty)\" = /dev/tty1 ] && exec bash /tmp/session.sh" > /home/dev/.bash_profile
+sudo systemctl daemon-reload; sudo systemctl restart getty@tty1; sleep 30
+loginctl list-sessions --no-legend; cat /tmp/session.log 2>&1 | tail -30; tail -12 /tmp/qs.log 2>&1; ps aux | grep -E "kwin|quickshell|foot" | grep -v grep | cut -c1-150; ls /dev/dri'
 shot() { rm -f "$1"; python3 - "$1" <<'PY'
 import socket,json,sys,time
 s=socket.socket(socket.AF_UNIX);s.connect('/tmp/qmp.sock');f=s.makefile('rw')
