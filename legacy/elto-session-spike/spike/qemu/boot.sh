@@ -78,6 +78,7 @@ waitlog 'SPIKELOCK failed'
 $S "$U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1"
 shot /tmp/vm3.ppm vm3
 echo "== lock: right password"
+sleep 15
 $S 'grep -a -E "SPIKELOCK|Unlocking|succeed|fail" /tmp/session.log | tail -8'
 qmp '{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"d"},{"type":"qcode","data":"e"},{"type":"qcode","data":"v"},{"type":"qcode","data":"p"},{"type":"qcode","data":"a"},{"type":"qcode","data":"s"},{"type":"qcode","data":"s"},{"type":"qcode","data":"ret"}]}}'
 waitlog 'SPIKELOCK succeeded'
