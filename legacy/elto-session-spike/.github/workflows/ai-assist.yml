@@ -62,12 +62,13 @@ jobs:
             case "$f" in /*|*..*|.github/*|.git/*) echo "Path not allowed: $f"; exit 1;; esac
           done
           echo "$ALLOW" > /tmp/allow.txt
-          aider --model groq/openai/gpt-oss-120b --yes-always --no-suggest-shell-commands --no-auto-commits --message-file /tmp/task.txt --exit $ALLOW
+          aider --model groq/openai/gpt-oss-120b --yes-always --no-suggest-shell-commands --no-gitignore --no-auto-commits --message-file /tmp/task.txt --exit $ALLOW
 
       - name: Commit and open pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          git checkout -- .gitignore 2>/dev/null || true
           rm -f .aider.chat.history.md .aider.input.history
           rm -rf .aider.tags.cache.v4
           if git status --porcelain | grep -q .; then
