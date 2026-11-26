@@ -12,24 +12,19 @@ jobs:
         run: |
           docker run --rm archlinux:base-devel bash -c '
             pacman -Sy --noconfirm >/dev/null 2>&1
-            for p in quickshell kwin kwin-x11 kglobalacceld kscreen libkscreen powerdevil kscreenlocker plasma-workspace plasma-desktop plasma-nm plasma-pa kio layer-shell-qt plasma-wayland-protocols wayland-protocols xdg-desktop-portal-kde xdg-desktop-portal-gtk kdeconnect baloo kactivitymanagerd kdecoration plasma-integration breeze-gtk kde-gtk-config qt6-wayland labwc wayfire; do
-              echo "=== $p"; pacman -Si $p 2>/dev/null | grep -E "^(Repository|Version|Depends On|Optional Deps|Installed Size)" | cut -c1-600 || true
-            done
-            echo "##### kwin binary checks"
-            pacman -S --noconfirm kwin kscreen powerdevil kglobalacceld quickshell layer-shell-qt >/dev/null 2>&1
-            pacman -Q kwin quickshell kglobalacceld powerdevil kscreen layer-shell-qt 2>&1
-            echo "--- does kwin pull plasma-workspace/plasma-desktop?"
-            pacman -Q plasma-workspace plasma-desktop 2>&1 | head
-            echo "--- kwin_wayland protocols (strings)"
-            strings -n 6 /usr/bin/kwin_wayland | grep -E "^(zwlr_layer_shell_v1|ext_session_lock_manager_v1|org_kde_plasma_window_management|zkde_screencast_unstable_v1|org_kde_plasma_shell|xdg_activation_v1|zwlr_foreign_toplevel|ext_foreign_toplevel_list_v1|zwp_idle_inhibit|org_kde_kwin_blur|org_kde_kwin_slide|zxdg_exporter|xdg_toplevel_drag|wp_security_context|org_kde_plasma_virtual_desktop|ext_idle_notifier)" | sort -u | head -40
-            ls /usr/lib/libkwin* /usr/lib/qt6/plugins/kwin 2>/dev/null | head -30
-            echo "--- quickshell modules"
-            ls /usr/lib/qt6/qml/Quickshell /usr/lib/qt6/qml/Quickshell/* 2>/dev/null | head -50
-            echo "--- layer-shell-qt"
-            pacman -Ql layer-shell-qt | head
-            echo "--- powerdevil binaries and dbus"
-            pacman -Ql powerdevil | grep -iE "bin|service|dbus|libexec" | head -15
-            pacman -Ql kglobalacceld | grep -iE "bin|service|libexec|dbus" | head
-            echo "--- kwin dependencies (ldd count) "
-            ldd /usr/bin/kwin_wayland | grep -iE "plasma|kscreen|libkf6|Qt6Quick" | head -30
+            pacman -S --noconfirm kwin quickshell >/dev/null 2>&1
+            echo "--- installed with kwin+quickshell only: plasma-* / libplasma?"
+            pacman -Q | grep -iE "^(plasma|libplasma|kdeplasma|plasma5support|kio-extras|kded|kactivit)" ; echo "(end)"
+            echo "--- kwin protocol strings (libkwin + binary)"
+            strings -n 6 /usr/lib/libkwin.so /usr/bin/kwin_wayland | grep -oE "(zwlr_layer_shell_v1|ext_session_lock_manager_v1|org_kde_plasma_window_management|org_kde_plasma_shell|xdg_activation_v1|zwlr_foreign_toplevel_manager_v1|ext_foreign_toplevel_list_v1|ext_idle_notifier_v1|org_kde_kwin_blur_manager|org_kde_kwin_slide_manager|wp_security_context_manager_v1|org_kde_plasma_virtual_desktop_management|zkde_screencast_unstable_v1|ext_background_effect_manager_v1|kde_lockscreen_overlay_v1|xdg_toplevel_drag_manager_v1|wp_content_type_manager_v1|org_kde_kwin_dpms_manager|org_kde_kwin_outputdevice|wp_fractional_scale_manager_v1)" | sort -u
+            echo "--- kwin binaries and scripting"
+            pacman -Ql kwin | grep -E "/usr/bin/|kwin/scripts|kwin/effects/[a-z]" | head -40
+            echo "--- quickshell Services / Wayland / WindowManager qml dirs"
+            ls /usr/lib/qt6/qml/Quickshell/Services /usr/lib/qt6/qml/Quickshell/Wayland /usr/lib/qt6/qml/Quickshell/WindowManager 2>&1 | head -60
+            strings -n 5 /usr/lib/qt6/qml/Quickshell/Wayland/*.so 2>/dev/null | grep -iE "layershell|sessionlock|toplevel|wlr|ext_" | head -20
+            find /usr/lib/qt6/qml/Quickshell/Services -maxdepth 1 | head -20
+            echo "--- ldd kwin_wayland"
+            ldd /usr/bin/kwin_wayland | awk "{print \$1}" | grep -iE "kwin|KF6|Plasma|Qt6Quick|Qt6Qml" | head -40
+            echo "--- quickshell version/help"
+            quickshell --version 2>&1 | head -3
           '
