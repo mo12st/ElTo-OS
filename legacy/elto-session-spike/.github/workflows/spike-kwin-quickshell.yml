@@ -17,6 +17,6 @@ jobs:
             for b in kwin_wayland labwc; do getcap $(readlink -f /usr/bin/$b); setcap -r $(readlink -f /usr/bin/$b) 2>&1; done
             pacman -Q kwin quickshell qt6-base qt6-declarative
             useradd -m dev
-            cd /spike && wayland-scanner client-header /usr/share/plasma-wayland-protocols/plasma-window-management.xml /tmp/pwm-client.h && wayland-scanner private-code /usr/share/plasma-wayland-protocols/plasma-window-management.xml /tmp/pwm-code.c && gcc -I/tmp -o /tmp/pwm pwm.c /tmp/pwm-code.c -lwayland-client 2>&1 | tail -20; chmod 755 /tmp/pwm
+            cd /spike && wayland-scanner client-header /usr/share/plasma-wayland-protocols/plasma-window-management.xml /tmp/pwm-client.h && wayland-scanner private-code /usr/share/plasma-wayland-protocols/plasma-window-management.xml /tmp/pwm-code.c && gcc -Wno-incompatible-pointer-types -I/tmp -o /tmp/pwm pwm.c /tmp/pwm-code.c -lwayland-client 2>&1 | tail -20; chmod 755 /tmp/pwm
             su dev -c "dbus-run-session -- bash /spike/run.sh" 2>&1
           '
