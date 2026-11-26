@@ -91,6 +91,8 @@ jobs:
           docker run --rm -v "$PWD/spike:/spike" archlinux:base-devel bash -c '
             pacman -Sy --noconfirm >/dev/null 2>&1
             pacman -S --noconfirm --needed kwin quickshell kscreenlocker spectacle foot wayland-utils qt6-wayland mesa dbus qt6-tools ttf-dejavu >/tmp/pacman.log 2>&1 || { tail -30 /tmp/pacman.log; exit 1; }
+            pacman -S --noconfirm --needed libcap >/dev/null 2>&1; getcap -r /usr/bin 2>/dev/null | grep -i kwin; setcap -r $(readlink -f /usr/bin/kwin_wayland) 2>&1; echo "caps after: $(getcap $(readlink -f /usr/bin/kwin_wayland))"
+            pacman -Q kwin quickshell qt6-base qt6-declarative
             useradd -m dev
             su dev -c "dbus-run-session -- bash /spike/run.sh" 2>&1
           '
