@@ -73,7 +73,7 @@ jobs:
           rm -rf .aider.tags.cache.v4
           if git status --porcelain | grep -q .; then
             # Fail if anything outside the allowed paths changed
-            for f in $(git status --porcelain | awk '{print $2}'); do
+            for f in $(git status --porcelain -uall | awk '{print $2}'); do
               ok=0
               for a in $(cat /tmp/allow.txt); do
                 case "$f" in "$a"|"$a"/*) ok=1;; esac
