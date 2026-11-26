@@ -68,7 +68,7 @@ printf "[Greeter]\nTheme=org.elto.shell\n" > /home/dev/.config/kscreenlockerrc
 find $D -type f; kscreenlocker_greet --help 2>&1 | head -20'
 echo "== lock: trigger"
 $S "$U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock 2>&1; sleep 1; $U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1; $U loginctl lock-session 2>&1 | head -2"
-sleep 8
+sleep 20
 $S 'ps aux | grep -E "kscreenlocker|kwin" | grep -v grep | cut -c1-160; grep -a -i -E "kscreenlocker|SPIKELOCK|Lockscreen|qrc|import" /tmp/session.log | tail -15; ps aux | grep kscreenlocker_greet | grep -v grep | cut -c1-200'
 shot /tmp/vm2.ppm vm2
 echo "== lock: wrong password"

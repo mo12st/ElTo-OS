@@ -3,6 +3,7 @@
 exec > /tmp/session.log 2>&1
 set -x
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
+export QT_LOGGING_RULES='*kscreenlocker*=true;*screenlocker*=true' QT_FORCE_STDERR_LOGGING=1
 export XDG_SESSION_TYPE=wayland DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
 kwin_wayland --socket wayland-0 &
 sleep 8
