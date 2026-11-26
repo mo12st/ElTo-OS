@@ -18,7 +18,7 @@ jobs:
         run: |
           docker run --rm -e SPIKE_SCRIPT=${{ inputs.script }} -v "$PWD/spike:/spike:ro" archlinux:base-devel bash -c '
             pacman -Sy --noconfirm >/dev/null 2>&1
-            pacman -S --noconfirm --needed kwin quickshell kscreenlocker spectacle foot wayland-utils qt6-wayland mesa dbus qt6-tools ttf-dejavu libcap gdb labwc grim plasma-wayland-protocols wayland-protocols wayland gcc >/tmp/pacman.log 2>&1 || { tail -30 /tmp/pacman.log; exit 1; }
+            pacman -S --noconfirm --needed kwin quickshell kscreenlocker spectacle foot wayland-utils qt6-wayland mesa dbus qt6-tools ttf-dejavu libcap gdb labwc grim plasma-wayland-protocols wayland-protocols wayland gcc libkscreen >/tmp/pacman.log 2>&1 || { tail -30 /tmp/pacman.log; exit 1; }
             for b in kwin_wayland labwc; do getcap $(readlink -f /usr/bin/$b); setcap -r $(readlink -f /usr/bin/$b) 2>&1; done
             pacman -Q kwin quickshell qt6-base qt6-declarative
             useradd -m dev
