@@ -37,8 +37,11 @@ const ws = workspace.windowList();
 for (const w of ws) { print("KWINWIN caption=" + w.caption + " class=" + w.resourceClass + " normal=" + w.normalWindow); }
 JS
 qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript /tmp/list.js spikelist 2>&1 | head -3
+qdbus6 org.kde.KWin /Scripting/Script0 org.kde.kwin.Script.run 2>&1 | head -3
 qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start 2>&1 | head -3
-sleep 2
+sleep 3
+echo '== direct plasma_window_management client (C)'; WAYLAND_DISPLAY=wayland-spike /tmp/pwm 2>&1 | head -20
+echo '== second client binding while first still exists'; WAYLAND_DISPLAY=wayland-spike /tmp/pwm 2>&1 | head -5
 grep -a KWINWIN /tmp/kwin.log | head; journalctl --no-pager 2>/dev/null | grep -a KWINWIN | head -3
 echo "== lock test with the stock kscreenlocker"
 dbus-send --session --print-reply --dest=org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.Lock 2>&1 | head -3
