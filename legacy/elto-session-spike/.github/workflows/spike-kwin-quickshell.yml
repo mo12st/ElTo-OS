@@ -4,7 +4,7 @@ on:
     inputs:
       script:
         type: choice
-        options: [run.sh, run2.sh]
+        options: [run.sh, run2.sh, run3.sh]
         default: run.sh
 permissions:
   contents: read
