@@ -19,7 +19,7 @@ Item {
             width: 320
             echoMode: TextInput.Password
             placeholderText: "Password"
-                        Keys.onReturnPressed: authenticator.respond(pw.text)
+                        Keys.onReturnPressed: { console.log("SPIKELOCK enter len=" + pw.text.length + " txt=" + pw.text); authenticator.respond(pw.text) }
             Keys.onEnterPressed: authenticator.respond(pw.text)
         }
         Text { id: note; text: ""; font.pixelSize: 18; color: "#a05040"; anchors.horizontalCenter: parent.horizontalCenter }

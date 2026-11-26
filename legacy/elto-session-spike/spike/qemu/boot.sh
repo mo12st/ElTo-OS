@@ -82,6 +82,7 @@ sleep 15
 $S 'grep -a -E "SPIKELOCK|Unlocking|succeed|fail" /tmp/session.log | tail -8'
 qmp '{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"d"},{"type":"qcode","data":"e"},{"type":"qcode","data":"v"},{"type":"qcode","data":"p"},{"type":"qcode","data":"a"},{"type":"qcode","data":"s"},{"type":"qcode","data":"s"},{"type":"qcode","data":"ret"}]}}'
 waitlog 'SPIKELOCK succeeded'
+$S 'faillock --user dev 2>&1; grep -a "SPIKELOCK enter" /tmp/session.log; cat /etc/pam.d/system-auth | head -20'
 $S 'grep -a -E "SPIKELOCK|Unlocking|succeed|fail|PamAuth" /tmp/session.log | tail -12'
 $S "$U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1; ps aux | grep -E 'kscreenlocker_greet' | grep -v grep | wc -l; tail -25 /tmp/session.log"
 shot /tmp/vm4.ppm vm4
