@@ -43,9 +43,10 @@ jobs:
           #!/bin/bash
           set -x
           export XDG_RUNTIME_DIR=/tmp/xdg; mkdir -p $XDG_RUNTIME_DIR; chmod 700 $XDG_RUNTIME_DIR
-          export LIBGL_ALWAYS_SOFTWARE=1 KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 QT_QPA_PLATFORM=wayland WAYLAND_DISPLAY=wayland-spike
+          export KWIN_COMPOSE=Q LIBGL_ALWAYS_SOFTWARE=1 KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 QT_QPA_PLATFORM=wayland WAYLAND_DISPLAY=wayland-spike
           cd /tmp
           kwin_wayland --virtual --width 1280 --height 720 --socket wayland-spike --no-lockscreen > /tmp/kwin.log 2>&1 &
+          alive() { pgrep -x kwin_wayland >/dev/null && echo "ALIVE-after: $1" || echo "KWIN-DEAD-after: $1"; }
           sleep 8
           echo "== kwin alive?"; pgrep -a kwin_wayland || { echo KWIN-DIED; tail -40 /tmp/kwin.log; }
           echo "== wayland globals (wayland-info)"
@@ -58,14 +59,16 @@ jobs:
           sleep 8
           pgrep -a quickshell || { echo QS-DIED; }
           cat /tmp/qs.log | head -40
+          alive quickshell-started
           echo "== start a normal Wayland app (foot)"
           foot -e sh -c 'echo hello from foot; sleep 300' > /tmp/foot.log 2>&1 &
           sleep 6
-          grep SPIKE /tmp/qs.log
+          alive foot-started; grep SPIKE /tmp/qs.log
           echo "== screenshot 1 (shell + app)"
           spectacle -b -n -f -o /tmp/shot1.png > /tmp/spectacle.log 2>&1; cat /tmp/spectacle.log | head; ls -la /tmp/shot1.png
           echo "===== BEGIN-SHOT shot1 ====="; base64 -w0 /tmp/shot1.png; echo
           echo "== KWin script bridge test: list windows through KWin scripting"
+          alive screenshot1
           cat > /tmp/list.js <<'JS'
           const ws = workspace.windowList();
           for (const w of ws) { print("KWINWIN caption=" + w.caption + " class=" + w.resourceClass + " normal=" + w.normalWindow); }
@@ -77,7 +80,7 @@ jobs:
           echo "== lock test with the stock kscreenlocker"
           dbus-send --session --print-reply --dest=org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.Lock 2>&1 | head -3
           sleep 6
-          pgrep -a kscreenlocker_greet || echo "NO-GREETER"
+          pgrep -af kscreenlocker_greet || echo "NO-GREETER"
           qdbus6 org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.GetActive 2>&1 | head -2
           spectacle -b -n -f -o /tmp/shot2.png > /tmp/spectacle2.log 2>&1; ls -la /tmp/shot2.png
           echo "===== BEGIN-SHOT shot2 ====="; base64 -w0 /tmp/shot2.png; echo
@@ -91,7 +94,7 @@ jobs:
           docker run --rm -v "$PWD/spike:/spike" archlinux:base-devel bash -c '
             pacman -Sy --noconfirm >/dev/null 2>&1
             pacman -S --noconfirm --needed kwin quickshell kscreenlocker spectacle foot wayland-utils qt6-wayland mesa dbus qt6-tools ttf-dejavu >/tmp/pacman.log 2>&1 || { tail -30 /tmp/pacman.log; exit 1; }
-            pacman -S --noconfirm --needed libcap >/dev/null 2>&1; getcap -r /usr/bin 2>/dev/null | grep -i kwin; setcap -r $(readlink -f /usr/bin/kwin_wayland) 2>&1; echo "caps after: $(getcap $(readlink -f /usr/bin/kwin_wayland))"
+            pacman -S --noconfirm --needed libcap gdb >/dev/null 2>&1; getcap -r /usr/bin 2>/dev/null | grep -i kwin; setcap -r $(readlink -f /usr/bin/kwin_wayland) 2>&1; echo "caps after: $(getcap $(readlink -f /usr/bin/kwin_wayland))"
             pacman -Q kwin quickshell qt6-base qt6-declarative
             useradd -m dev
             su dev -c "dbus-run-session -- bash /spike/run.sh" 2>&1
