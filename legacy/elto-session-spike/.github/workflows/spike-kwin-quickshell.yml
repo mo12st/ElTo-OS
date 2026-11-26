@@ -5,10 +5,10 @@ on:
       script:
         type: choice
         options: [run.sh, run2.sh, run3.sh, run4.sh]
+        default: run.sh
       ref:
         description: branch to test under /pr
         default: main
-        default: run.sh
 permissions:
   contents: read
 jobs:
