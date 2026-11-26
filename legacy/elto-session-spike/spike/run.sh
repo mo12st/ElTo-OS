@@ -3,7 +3,13 @@ set -x
 export XDG_RUNTIME_DIR=/tmp/xdg; mkdir -p $XDG_RUNTIME_DIR; chmod 700 $XDG_RUNTIME_DIR
 export KWIN_COMPOSE=Q LIBGL_ALWAYS_SOFTWARE=1 KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 QT_QPA_PLATFORM=wayland WAYLAND_DISPLAY=wayland-spike
 cd /tmp
-gdb -batch -ex 'handle SIGPIPE nostop noprint' -ex run -ex 'bt 25' --args /usr/bin/kwin_wayland --virtual --width 1280 --height 720 --socket wayland-spike --no-lockscreen > /tmp/kwin.log 2>&1 &
+# Outer compositor (labwc, headless, pixman) only exists so we can screenshot KWin; the thing under test is KWin 6.8.3 nested inside it.
+export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1
+WAYLAND_DISPLAY=wayland-outer labwc > /tmp/labwc.log 2>&1 &
+sleep 4
+ls $XDG_RUNTIME_DIR
+WAYLAND_DISPLAY=wayland-outer gdb -batch -ex 'handle SIGPIPE nostop noprint' -ex run -ex 'bt 25' --args /usr/bin/kwin_wayland --wayland-display wayland-outer --width 1280 --height 720 --socket wayland-spike --no-lockscreen > /tmp/kwin.log 2>&1 &
+sleep 8
 alive() { pgrep -f '^/usr/bin/kwin_wayland' >/dev/null && echo "ALIVE-after: $1" || echo "KWIN-DEAD-after: $1"; }
 sleep 8
 echo "== kwin alive?"; pgrep -af '^/usr/bin/kwin_wayland' || { echo KWIN-DIED; tail -40 /tmp/kwin.log; }
@@ -23,7 +29,7 @@ foot -e sh -c 'echo hello from foot; sleep 300' > /tmp/foot.log 2>&1 &
 sleep 6
 alive foot-started; grep SPIKE /tmp/qs.log
 echo "== screenshot 1 (shell + app)"
-python3 /spike/shot.py shot1 2>&1 | cut -c1-400 | head -5; ls -la /tmp/shot1.png
+WAYLAND_DISPLAY=wayland-outer grim /tmp/shot1.png; ls -la /tmp/shot1.png; echo '===== BEGIN-SHOT shot1 ====='; base64 -w0 /tmp/shot1.png; echo
 echo "== KWin script bridge test: list windows through KWin scripting"
 alive screenshot1
 cat > /tmp/list.js <<'JS'
@@ -39,6 +45,6 @@ dbus-send --session --print-reply --dest=org.freedesktop.ScreenSaver /ScreenSave
 sleep 6
 pgrep -af kscreenlocker_greet || echo "NO-GREETER"
 qdbus6 org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.GetActive 2>&1 | head -2
-python3 /spike/shot.py shot2 2>&1 | cut -c1-400 | head -5; ls -la /tmp/shot2.png
+WAYLAND_DISPLAY=wayland-outer grim /tmp/shot2.png; ls -la /tmp/shot2.png; echo '===== BEGIN-SHOT shot2 ====='; base64 -w0 /tmp/shot2.png; echo
 echo "== kwin log tail (with gdb backtrace if it crashed)"; tail -50 /tmp/kwin.log
 echo "== qs log tail"; tail -20 /tmp/qs.log
