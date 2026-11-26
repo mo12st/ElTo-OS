@@ -1,0 +1,35 @@
+name: Independent session inspection (read-only facts about Arch packages)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Query Arch repos and inspect binaries
+        run: |
+          docker run --rm archlinux:base-devel bash -c '
+            pacman -Sy --noconfirm >/dev/null 2>&1
+            for p in quickshell kwin kwin-x11 kglobalacceld kscreen libkscreen powerdevil kscreenlocker plasma-workspace plasma-desktop plasma-nm plasma-pa kio layer-shell-qt plasma-wayland-protocols wayland-protocols xdg-desktop-portal-kde xdg-desktop-portal-gtk kdeconnect baloo kactivitymanagerd kdecoration plasma-integration breeze-gtk kde-gtk-config qt6-wayland labwc wayfire; do
+              echo "=== $p"; pacman -Si $p 2>/dev/null | grep -E "^(Repository|Version|Depends On|Optional Deps|Installed Size)" | cut -c1-600 || true
+            done
+            echo "##### kwin binary checks"
+            pacman -S --noconfirm kwin kscreen powerdevil kglobalacceld quickshell layer-shell-qt >/dev/null 2>&1
+            pacman -Q kwin quickshell kglobalacceld powerdevil kscreen layer-shell-qt 2>&1
+            echo "--- does kwin pull plasma-workspace/plasma-desktop?"
+            pacman -Q plasma-workspace plasma-desktop 2>&1 | head
+            echo "--- kwin_wayland protocols (strings)"
+            strings -n 6 /usr/bin/kwin_wayland | grep -E "^(zwlr_layer_shell_v1|ext_session_lock_manager_v1|org_kde_plasma_window_management|zkde_screencast_unstable_v1|org_kde_plasma_shell|xdg_activation_v1|zwlr_foreign_toplevel|ext_foreign_toplevel_list_v1|zwp_idle_inhibit|org_kde_kwin_blur|org_kde_kwin_slide|zxdg_exporter|xdg_toplevel_drag|wp_security_context|org_kde_plasma_virtual_desktop|ext_idle_notifier)" | sort -u | head -40
+            ls /usr/lib/libkwin* /usr/lib/qt6/plugins/kwin 2>/dev/null | head -30
+            echo "--- quickshell modules"
+            ls /usr/lib/qt6/qml/Quickshell /usr/lib/qt6/qml/Quickshell/* 2>/dev/null | head -50
+            echo "--- layer-shell-qt"
+            pacman -Ql layer-shell-qt | head
+            echo "--- powerdevil binaries and dbus"
+            pacman -Ql powerdevil | grep -iE "bin|service|dbus|libexec" | head -15
+            pacman -Ql kglobalacceld | grep -iE "bin|service|libexec|dbus" | head
+            echo "--- kwin dependencies (ldd count) "
+            ldd /usr/bin/kwin_wayland | grep -iE "plasma|kscreen|libkf6|Qt6Quick" | head -30
+          '
