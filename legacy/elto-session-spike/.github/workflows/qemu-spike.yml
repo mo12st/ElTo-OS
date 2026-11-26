@@ -15,6 +15,8 @@ jobs:
           nproc; free -m | head -2
           grep -c -E 'vmx|svm' /proc/cpuinfo || true
       - name: Install QEMU tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 qemu-utils cloud-image-utils sshpass >/dev/null && qemu-system-x86_64 --version | head -1
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 qemu-utils cloud-image-utils sshpass imagemagick >/dev/null && qemu-system-x86_64 --version | head -1
+      - name: Allow KVM for the runner user
+        run: sudo chmod 666 /dev/kvm && ls -la /dev/kvm
       - name: Boot Arch cloud image and run the in-VM script
         run: bash spike/qemu/boot.sh
