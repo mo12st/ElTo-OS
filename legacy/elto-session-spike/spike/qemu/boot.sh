@@ -47,7 +47,7 @@ StandardInput=tty
 StandardOutput=journal
 TTYReset=yes
 TTYVHangup=yes
-ExecStart=/usr/bin/dbus-run-session -- /bin/bash /tmp/session.sh
+ExecStart=/bin/bash /tmp/session.sh
 UNIT
 sudo chmod +x /tmp/session.sh; sudo systemctl daemon-reload; sudo systemctl start elto-spike; sleep 25; systemctl is-active elto-spike; sudo journalctl -u elto-spike --no-pager | tail -25; sudo cat /tmp/session.log 2>&1 | tail -20; ls -la /tmp/session.sh /tmp/shell.qml; loginctl list-sessions --no-legend; cat /tmp/session.log | tail -30; cat /tmp/qs.log | tail -12; ps aux | grep -E "kwin|quickshell|foot" | grep -v grep | cut -c1-150'
 shot() { rm -f "$1"; python3 - "$1" <<'PY'

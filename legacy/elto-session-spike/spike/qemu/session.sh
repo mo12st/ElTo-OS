@@ -3,7 +3,7 @@
 exec > /tmp/session.log 2>&1
 set -x
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
-export XDG_SESSION_TYPE=wayland
+export XDG_SESSION_TYPE=wayland DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
 kwin_wayland --socket wayland-0 --no-lockscreen &
 sleep 8
 export WAYLAND_DISPLAY=wayland-0 QT_QPA_PLATFORM=wayland
