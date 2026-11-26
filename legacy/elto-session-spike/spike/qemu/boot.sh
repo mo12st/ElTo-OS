@@ -50,5 +50,29 @@ f.write(json.dumps({"execute":"screendump","arguments":{"filename":sys.argv[1]}}
 PY
 convert /tmp/$2.ppm /tmp/$2.png 2>&1; ls -la /tmp/$2.png; echo "===== BEGIN-SHOT $2 ====="; base64 -w0 /tmp/$2.png; echo; }
 shot /tmp/vm1.ppm vm1
-echo "== lock attempt: ScreenSaver service?"
-$S 'sudo -u dev XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus busctl --user list 2>&1 | head -30; true'
+qmp() { python3 - "$@" <<'PY'
+import socket,json,sys
+s=socket.socket(socket.AF_UNIX);s.connect('/tmp/qmp.sock');f=s.makefile('rw')
+f.readline();f.write(json.dumps({"execute":"qmp_capabilities"})+"\n");f.flush();f.readline()
+for a in sys.argv[1:]:
+    f.write(a+"\n");f.flush();print(f.readline().strip())
+PY
+}
+U='sudo -u dev XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus'
+echo "== lock: services, pam, themes"
+$S "$U busctl --user list 2>&1 | grep -i -E 'screensaver|kscreenlocker|ksld'; echo --; ls /etc/pam.d | grep -i -E 'kde|login|system-auth'; echo --; pacman -Ql kscreenlocker | grep -E 'greet|pam|lookandfeel' | head; ls /usr/share/plasma/look-and-feel 2>&1 | head"
+echo "== lock: trigger"
+$S "$U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock 2>&1; sleep 1; $U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1; $U loginctl lock-session 2>&1 | head -2"
+sleep 8
+$S 'ps aux | grep -E "kscreenlocker|kwin" | grep -v grep | cut -c1-160; tail -15 /tmp/session.log'
+shot /tmp/vm2.ppm vm2
+echo "== lock: wrong password"
+qmp '{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"x"},{"type":"qcode","data":"x"},{"type":"qcode","data":"x"},{"type":"qcode","data":"ret"}]}}'
+sleep 5
+$S "$U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1"
+shot /tmp/vm3.ppm vm3
+echo "== lock: right password"
+qmp '{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"d"},{"type":"qcode","data":"e"},{"type":"qcode","data":"v"},{"type":"qcode","data":"p"},{"type":"qcode","data":"a"},{"type":"qcode","data":"s"},{"type":"qcode","data":"s"},{"type":"qcode","data":"ret"}]}}'
+sleep 6
+$S "$U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1; ps aux | grep -E 'kscreenlocker_greet' | grep -v grep | wc -l; tail -25 /tmp/session.log"
+shot /tmp/vm4.ppm vm4
