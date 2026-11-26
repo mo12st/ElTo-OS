@@ -48,11 +48,11 @@ f.write(json.dumps({"execute":"screendump","arguments":{"filename":sys.argv[1]}}
 PY
 convert /tmp/$2.ppm /tmp/$2.png 2>&1; ls -la /tmp/$2.png; echo "===== BEGIN-SHOT $2 ====="; base64 -w0 /tmp/$2.png; echo; }
 echo "== provision panel"
-git fetch -q origin agent/panel-widgets && git checkout FETCH_HEAD -- panel-widgets && ls panel-widgets
+ls $REPO/pr/panel-widgets
 SC="sshpass -p devpass scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -P 2222"
-$SC -r $REPO/panel-widgets dev@127.0.0.1:/tmp/ 2>&1 | tail -2
+$SC -r $REPO/pr/panel-widgets dev@127.0.0.1:/tmp/ 2>&1 | tail -2
 $S 'sudo pacman -Syu --noconfirm --needed kwin quickshell foot qt6-wayland mesa libglvnd ttf-dejavu pipewire wireplumber pipewire-pulse libpulse upower networkmanager bluez >/tmp/pacman.log 2>&1; tail -2 /tmp/pacman.log; pacman -Q quickshell pipewire upower networkmanager bluez'
-$S 'sudo systemctl start upower NetworkManager bluetooth 2>&1 | tail -3; systemctl --user start pipewire wireplumber 2>&1 | tail -2; sleep 3; pactl load-module module-null-sink sink_name=nullsink 2>&1; sleep 2; wpctl status 2>&1 | head -12; upower -e; nmcli -t general 2>&1 | head -2; bluetoothctl list 2>&1 | head -2'
+$S 'sudo systemctl start upower NetworkManager bluetooth 2>&1 | tail -3; systemctl --user start pipewire pipewire-pulse wireplumber 2>&1 | tail -2; sleep 3; pw-cli create-node adapter '{ factory.name=support.null-audio-sink node.name=nullsink media.class=Audio/Sink object.linger=true audio.position=[FL FR] }' 2>&1 | tail -2; sleep 2; wpctl status 2>&1 | head -12; upower -e; nmcli -t general 2>&1 | head -2; bluetoothctl list 2>&1 | head -2'
 $S 'cat > /tmp/psession.sh <<EOS
 #!/bin/bash
 exec > /tmp/session.log 2>&1

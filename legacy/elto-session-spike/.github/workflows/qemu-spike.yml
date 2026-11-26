@@ -5,6 +5,9 @@ on:
       script:
         description: boot.sh or sddm-boot.sh
         default: boot.sh
+      ref:
+        description: branch mounted at ./pr (for panel-boot.sh)
+        default: main
 permissions:
   contents: read
 jobs:
@@ -13,6 +16,10 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || 'main' }}
+          path: pr
       - name: Does this runner have KVM?
         run: |
           ls -la /dev/kvm || echo "NO /dev/kvm"
