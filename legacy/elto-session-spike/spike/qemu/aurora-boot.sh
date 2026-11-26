@@ -58,7 +58,7 @@ echo "== provision aurorae"
 SC="sshpass -p devpass scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -P 2222"
 ls $REPO/pr/aurorae/ElToClassic
 $SC -r $REPO/pr/aurorae dev@127.0.0.1:/tmp/ 2>&1 | tail -2
-$S 'sudo pacman -Syu --noconfirm --needed kwin foot qt6-wayland mesa libglvnd ttf-dejavu plasma-integration breeze kcalc >/tmp/pacman.log 2>&1; tail -2 /tmp/pacman.log; pacman -Q kwin plasma-integration kcalc; pacman -Qq | grep -c plasma-workspace; ls /usr/lib/qt6/plugins/org.kde.kdecoration3/ /usr/lib/qt6/plugins/org.kde.kdecoration2 2>&1 | head'
+$S 'sudo pacman -Syu --noconfirm --needed kwin foot qt6-wayland mesa libglvnd ttf-dejavu plasma-integration breeze kcalc >/tmp/pacman.log 2>&1; tail -2 /tmp/pacman.log; pacman -Q kwin plasma-integration kcalc; pacman -Qq | grep plasma-workspace; for p in $(pacman -Qq | grep plasma-workspace); do pacman -Qi $p | grep -E "^(Name|Version|Required By)"; done; ls /usr/lib/qt6/plugins/org.kde.kdecoration3/ /usr/lib/qt6/plugins/org.kde.kdecoration2 2>&1 | head'
 $S 'mkdir -p ~/.local/share/aurorae/themes ~/.config
 cp -r /tmp/aurorae/ElToClassic ~/.local/share/aurorae/themes/
 printf "[org.kde.kdecoration2]\nlibrary=org.kde.kwin.aurorae\ntheme=__aurorae__svg__ElToClassic\n" > ~/.config/kwinrc
