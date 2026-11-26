@@ -42,10 +42,10 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.11'
 
       - name: Install aider
-        run: pipx install aider-chat
+        run: pipx install --python "$(which python)" aider-chat
 
       - name: Run aider on the instruction
         env:
