@@ -68,7 +68,7 @@ printf "[Greeter]\nTheme=org.elto.shell\n" > /home/dev/.config/kscreenlockerrc
 find $D -type f; kscreenlocker_greet --help 2>&1 | head -20'
 echo "== lock: trigger"
 $S "$U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock 2>&1; sleep 1; $U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1; $U loginctl lock-session 2>&1 | head -2"
-sleep 20
+for i in $(seq 1 30); do N=$($S "grep -a -c 'Ping received' /tmp/session.log" 2>/dev/null); echo "pings=$N"; [ "${N:-0}" -ge 2 ] && break; sleep 4; done
 $S 'ps aux | grep -E "kscreenlocker|kwin" | grep -v grep | cut -c1-160; grep -a -i -E "kscreenlocker|SPIKELOCK|Lockscreen|qrc|import" /tmp/session.log | tail -15; ps aux | grep kscreenlocker_greet | grep -v grep | cut -c1-200'
 shot /tmp/vm2.ppm vm2
 echo "== lock: wrong password"
@@ -77,7 +77,9 @@ sleep 5
 $S "$U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1"
 shot /tmp/vm3.ppm vm3
 echo "== lock: right password"
+$S 'grep -a -E "SPIKELOCK|Unlocking|succeed|fail" /tmp/session.log | tail -8'
 qmp '{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"d"},{"type":"qcode","data":"e"},{"type":"qcode","data":"v"},{"type":"qcode","data":"p"},{"type":"qcode","data":"a"},{"type":"qcode","data":"s"},{"type":"qcode","data":"s"},{"type":"qcode","data":"ret"}]}}'
-sleep 6
+sleep 8
+$S 'grep -a -E "SPIKELOCK|Unlocking|succeed|fail|PamAuth" /tmp/session.log | tail -12'
 $S "$U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1; ps aux | grep -E 'kscreenlocker_greet' | grep -v grep | wc -l; tail -25 /tmp/session.log"
 shot /tmp/vm4.ppm vm4
