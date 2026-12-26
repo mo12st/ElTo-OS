@@ -1,0 +1,92 @@
+name: AI assist (aider + Groq free)
+
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Instruction for the AI agent
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: read
+
+concurrency:
+  group: ai-assist-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  assist:
+    if: ${{ github.event_name == 'workflow_dispatch' || (startsWith(github.event.comment.body, '/aider ') && (github.event.comment.author_association == 'OWNER' || github.event.comment.author_association == 'MEMBER' || github.event.comment.author_association == 'COLLABORATOR')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract instruction
+        env:
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          DISPATCH_TASK: ${{ inputs.task }}
+        run: |
+          if [ "${{ github.event_name }}" = "issue_comment" ]; then
+            printf '%s' "$COMMENT_BODY" | sed 's|^/aider ||' > /tmp/task.txt
+          else
+            printf '%s' "$DISPATCH_TASK" > /tmp/task.txt
+          fi
+          wc -c /tmp/task.txt
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install aider
+        run: pipx install --python "$(which python)" aider-chat
+
+      - name: Run aider on the instruction
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          set -e
+          BRANCH="agent/actions-${{ github.run_id }}"
+          echo "$BRANCH" > /tmp/branch.txt
+          git checkout -b "$BRANCH"
+          # The task must list the files aider may edit: a line "ALLOW: path1 path2"
+          ALLOW="$(grep -m1 '^ALLOW:' /tmp/task.txt | sed 's/^ALLOW://')"
+          if [ -z "$ALLOW" ]; then echo "Task has no ALLOW: line, refusing."; exit 1; fi
+          for f in $ALLOW; do
+            case "$f" in /*|*..*|.github/*|.git/*) echo "Path not allowed: $f"; exit 1;; esac
+          done
+          echo "$ALLOW" > /tmp/allow.txt
+          aider --model groq/openai/gpt-oss-120b --yes-always --no-suggest-shell-commands --no-gitignore --no-auto-commits --message-file /tmp/task.txt --exit $ALLOW
+
+      - name: Commit and open pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git checkout -- .gitignore 2>/dev/null || true
+          rm -f .aider.chat.history.md .aider.input.history
+          rm -rf .aider.tags.cache.v4
+          if git status --porcelain | grep -q .; then
+            # Fail if anything outside the allowed paths changed
+            for f in $(git status --porcelain -uall | awk '{print $2}'); do
+              ok=0
+              for a in $(cat /tmp/allow.txt); do
+                case "$f" in "$a"|"$a"/*) ok=1;; esac
+              done
+              if [ "$ok" = 0 ]; then echo "Changed path outside allowlist: $f"; exit 1; fi
+            done
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "AI assist: $(head -c 60 /tmp/task.txt)"
+            BRANCH="$(cat /tmp/branch.txt)"
+            git push origin "$BRANCH"
+            gh pr create --base main --head "$BRANCH" --title "AI assist: $(head -c 50 /tmp/task.txt)" --body "Automated change by the AI assist workflow (aider + Groq free model gpt-oss-120b). Instruction: $(cat /tmp/task.txt) — Review carefully before merging."
+          else
+            echo "Aider made no changes."
+          fi
