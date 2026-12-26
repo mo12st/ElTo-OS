@@ -1,0 +1,21 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "elto@localhost",
+                "Name": "ElTo project"
+            }
+        ],
+        "Category": "Application Launchers",
+        "Description": "ElTo Classic launcher: a soft card with favorites, all applications, search and session actions.",
+        "EnabledByDefault": true,
+        "Icon": "elto",
+        "Id": "org.elto.launcher",
+        "License": "GPL-2.0-or-later",
+        "Name": "ElTo Launcher",
+        "Version": "1.0",
+        "Website": "https://localhost"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

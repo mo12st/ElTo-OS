@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "ElToTagline-flow",
+    "Name": "ElTo flow (tagline variant)",
+    "Authors": [
+      {
+        "Name": "ElTo project"
+      }
+    ],
+    "License": "See ElTo branding provenance"
+  }
+}

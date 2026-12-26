@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Create the live user once (live media only, guarded by the unit's
+# ConditionKernelCommandLine=archisobasedir).
+set -euo pipefail
+id elto &>/dev/null && exit 0
+useradd -m -G wheel,audio,video,optical,storage,network -s /bin/bash elto
+passwd -d elto >/dev/null
+echo 'Live user "elto" created (empty password).'

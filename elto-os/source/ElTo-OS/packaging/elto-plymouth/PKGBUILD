@@ -1,0 +1,17 @@
+# Maintainer: ElTo OS project
+pkgname=elto-plymouth
+pkgver=0.1.0
+pkgrel=${ELTO_PKGREL:-1}
+pkgdesc='ElTo boot splash theme (theme files only; activating it is a separate choice)'
+arch=('any')
+url='https://github.com/mo12st/ElTo-OS'
+license=('custom')
+depends=('plymouth')
+source=('elto-src.tar.gz')
+sha256sums=("${ELTO_SRC_SHA256:?run packaging/build.sh}")
+
+package() {
+  cd "$srcdir/elto-src"
+  install -Dm644 -t "$pkgdir/usr/share/plymouth/themes/elto" themes/plymouth-elto/*
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

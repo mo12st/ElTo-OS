@@ -1,0 +1,79 @@
+{
+  "tagline": "I'm El. ElTo... somewhere",
+  "spelling": "Exact user wording. ASCII apostrophe, three periods, lowercase somewhere. Do not translate or alter.",
+  "status": "Official wording; all screen treatments are design concepts.",
+  "themes": {
+    "classic": {
+      "name": "Classic",
+      "bg": "#e4efe7",
+      "ink": "#174639",
+      "accent": "#c8e1d1",
+      "font": "lora",
+      "wall": null
+    },
+    "flow": {
+      "name": "Flow",
+      "bg": "#102a20",
+      "ink": "#b7e4cc",
+      "accent": "#28513b",
+      "font": "outfit",
+      "wall": null
+    },
+    "retro95": {
+      "name": "Retro95",
+      "bg": "#bcb2d6",
+      "ink": "#34234b",
+      "accent": "#e2b9e6",
+      "font": "barlow",
+      "wall": "retro95-memphis-v5.png"
+    },
+    "faithful": {
+      "name": "Faithful95",
+      "bg": "#008080",
+      "ink": "#111111",
+      "accent": "#c6c6c6",
+      "font": "archivonarrow",
+      "wall": null
+    },
+    "aero": {
+      "name": "Aero",
+      "bg": "#c2e7f1",
+      "ink": "#14546c",
+      "accent": "#e8fbff",
+      "font": "exo2",
+      "wall": "aero-orbital-static-frost.png"
+    },
+    "retroaero": {
+      "name": "Pearl",
+      "bg": "#d7f5f8",
+      "ink": "#256e89",
+      "accent": "#a7deea",
+      "font": "comfortaa",
+      "wall": "retroaero-pearl-wallpaper.png"
+    },
+    "y2k": {
+      "name": "Y2K",
+      "bg": "#0b142a",
+      "ink": "#daebf5",
+      "accent": "#273b5e",
+      "font": "rajdhani",
+      "wall": "y2k-signal-wallpaper.png"
+    },
+    "mono": {
+      "name": "Mono",
+      "bg": "#f0f0ea",
+      "ink": "#111111",
+      "accent": "#ffffff",
+      "font": "spacegrotesk",
+      "wall": "mono-wallpaper.png"
+    },
+    "unix": {
+      "name": "Unix",
+      "bg": "#071209",
+      "ink": "#91cb9c",
+      "accent": "#142a19",
+      "font": "ibmplexmono",
+      "wall": "unix-static-v5.png"
+    }
+  }
+}

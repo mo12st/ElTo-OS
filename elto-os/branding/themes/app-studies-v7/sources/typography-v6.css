@@ -1,0 +1,38 @@
+@font-face{font-family:'Archivo';src:url('../fonts/archivo/Archivo[wdth,wght].ttf');font-weight:100 900;font-style:normal;font-display:block;}
+@font-face{font-family:'Archivo Narrow';src:url('../fonts/archivonarrow/ArchivoNarrow[wght].ttf');font-weight:400 700;font-style:normal;font-display:block;}
+@font-face{font-family:'Barlow';src:url('../fonts/barlow/Barlow-Regular.ttf');font-weight:400;font-style:normal;font-display:block;}
+@font-face{font-family:'Bungee';src:url('../fonts/bungee/Bungee-Regular.ttf');font-weight:400;font-style:normal;font-display:block;}
+@font-face{font-family:'Comfortaa';src:url('../fonts/comfortaa/Comfortaa[wght].ttf');font-weight:300 700;font-style:normal;font-display:block;}
+@font-face{font-family:'DM Mono';src:url('../fonts/dmmono/DMMono-Regular.ttf');font-weight:400;font-style:normal;font-display:block;}
+@font-face{font-family:'Exo 2';src:url('../fonts/exo2/Exo2[wght].ttf');font-weight:100 900;font-style:normal;font-display:block;}
+@font-face{font-family:'Fira Code';src:url('../fonts/firacode/FiraCode[wght].ttf');font-weight:300 700;font-style:normal;font-display:block;}
+@font-face{font-family:'IBM Plex Mono';src:url('../fonts/ibmplexmono/IBMPlexMono-Regular.ttf');font-weight:400;font-style:normal;font-display:block;}
+@font-face{font-family:'IBM Plex Sans';src:url('../fonts/ibmplexsans/IBMPlexSans[wdth,wght].ttf');font-weight:100 700;font-style:normal;font-display:block;}
+@font-face{font-family:'Inconsolata';src:url('../fonts/inconsolata/Inconsolata[wdth,wght].ttf');font-weight:200 900;font-style:normal;font-display:block;}
+@font-face{font-family:'Inter';src:url('../fonts/inter/Inter[opsz,wght].ttf');font-weight:100 900;font-style:normal;font-display:block;}
+@font-face{font-family:'JetBrains Mono';src:url('../fonts/jetbrainsmono/JetBrainsMono[wght].ttf');font-weight:100 800;font-style:normal;font-display:block;}
+@font-face{font-family:'Lora';src:url('../fonts/lora/Lora[wght].ttf');font-weight:400 700;font-style:normal;font-display:block;}
+@font-face{font-family:'Manrope';src:url('../fonts/manrope/Manrope[wght].ttf');font-weight:200 800;font-style:normal;font-display:block;}
+@font-face{font-family:'Noto Sans';src:url('../fonts/notosans/NotoSans[wdth,wght].ttf');font-weight:100 900;font-style:normal;font-display:block;}
+@font-face{font-family:'Noto Sans Arabic';src:url('../fonts/notosansarabic/NotoSansArabic[wdth,wght].ttf');font-weight:100 900;font-style:normal;font-display:block;}
+@font-face{font-family:'Nunito';src:url('../fonts/nunito/Nunito[wght].ttf');font-weight:200 1000;font-style:normal;font-display:block;}
+@font-face{font-family:'Orbitron';src:url('../fonts/orbitron/Orbitron[wght].ttf');font-weight:400 900;font-style:normal;font-display:block;}
+@font-face{font-family:'Outfit';src:url('../fonts/outfit/Outfit[wght].ttf');font-weight:100 900;font-style:normal;font-display:block;}
+@font-face{font-family:'Overpass Mono';src:url('../fonts/overpassmono/OverpassMono[wght].ttf');font-weight:300 700;font-style:normal;font-display:block;}
+@font-face{font-family:'Rajdhani';src:url('../fonts/rajdhani/Rajdhani-Regular.ttf');font-weight:400;font-style:normal;font-display:block;}
+@font-face{font-family:'Share Tech Mono';src:url('../fonts/sharetechmono/ShareTechMono-Regular.ttf');font-weight:400;font-style:normal;font-display:block;}
+@font-face{font-family:'Source Code Pro';src:url('../fonts/sourcecodepro/SourceCodePro[wght].ttf');font-weight:200 900;font-style:normal;font-display:block;}
+@font-face{font-family:'Source Sans 3';src:url('../fonts/sourcesans3/SourceSans3[wght].ttf');font-weight:200 900;font-style:normal;font-display:block;}
+@font-face{font-family:'Space Grotesk';src:url('../fonts/spacegrotesk/SpaceGrotesk[wght].ttf');font-weight:300 700;font-style:normal;font-display:block;}
+@font-face{font-family:'Space Mono';src:url('../fonts/spacemono/SpaceMono-Regular.ttf');font-weight:400;font-style:normal;font-display:block;}
+@font-face{font-family:'VT323';src:url('../fonts/vt323/VT323-Regular.ttf');font-weight:400;font-style:normal;font-display:block;}
+body.classic,body.classic p{font-family:'Source Sans 3','Noto Sans Arabic',sans-serif}body.classic h1,body.classic h2{font-family:'Lora','Noto Sans Arabic',sans-serif}body.classic pre,body.classic .code,body.classic .eyebrow{font-family:'Source Code Pro','Noto Sans Arabic',monospace}
+body.flow,body.flow p{font-family:'Manrope','Noto Sans Arabic',sans-serif}body.flow h1,body.flow h2{font-family:'Outfit','Noto Sans Arabic',sans-serif}body.flow pre,body.flow .code,body.flow .eyebrow{font-family:'JetBrains Mono','Noto Sans Arabic',monospace}
+body.retro95,body.retro95 p{font-family:'Barlow','Noto Sans Arabic',sans-serif}body.retro95 h1,body.retro95 h2{font-family:'Bungee','Noto Sans Arabic',sans-serif}body.retro95 pre,body.retro95 .code,body.retro95 .eyebrow{font-family:'Share Tech Mono','Noto Sans Arabic',monospace}
+body.faithful,body.faithful p{font-family:'Archivo','Noto Sans Arabic',sans-serif}body.faithful h1,body.faithful h2{font-family:'Archivo Narrow','Noto Sans Arabic',sans-serif}body.faithful pre,body.faithful .code,body.faithful .eyebrow{font-family:'Inconsolata','Noto Sans Arabic',monospace}
+body.aero,body.aero p{font-family:'Noto Sans','Noto Sans Arabic',sans-serif}body.aero h1,body.aero h2{font-family:'Exo 2','Noto Sans Arabic',sans-serif}body.aero pre,body.aero .code,body.aero .eyebrow{font-family:'Fira Code','Noto Sans Arabic',monospace}
+body.retroaero,body.retroaero p{font-family:'Nunito','Noto Sans Arabic',sans-serif}body.retroaero h1,body.retroaero h2{font-family:'Comfortaa','Noto Sans Arabic',sans-serif}body.retroaero pre,body.retroaero .code,body.retroaero .eyebrow{font-family:'Overpass Mono','Noto Sans Arabic',monospace}
+body.y2k,body.y2k p{font-family:'Rajdhani','Noto Sans Arabic',sans-serif}body.y2k h1,body.y2k h2{font-family:'Orbitron','Noto Sans Arabic',sans-serif}body.y2k pre,body.y2k .code,body.y2k .eyebrow{font-family:'Space Mono','Noto Sans Arabic',monospace}
+body.mono,body.mono p{font-family:'Inter','Noto Sans Arabic',sans-serif}body.mono h1,body.mono h2{font-family:'Space Grotesk','Noto Sans Arabic',sans-serif}body.mono pre,body.mono .code,body.mono .eyebrow{font-family:'DM Mono','Noto Sans Arabic',monospace}
+body.unix,body.unix p{font-family:'IBM Plex Mono','Noto Sans Arabic',sans-serif}body.unix h1,body.unix h2{font-family:'VT323','Noto Sans Arabic',sans-serif}body.unix pre,body.unix .code,body.unix .eyebrow{font-family:'IBM Plex Mono','Noto Sans Arabic',monospace}
+body.retro95 .head{font-family:Barlow,"Noto Sans Arabic",sans-serif;font-weight:800;font-style:italic}body.retro95 h1{font-size:42px}body.y2k h1{font-size:42px}body.classic .top,body.classic .bottom{font-family:"Source Sans 3",sans-serif}

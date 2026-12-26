@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ElTo Welcome
+Comment=First-boot welcome and optional setup for ElTo OS
+Exec=python3 /usr/lib/elto/elto-welcome/elto_welcome.py
+Icon=elto
+Terminal=false
+Categories=System;
+StartupNotify=true

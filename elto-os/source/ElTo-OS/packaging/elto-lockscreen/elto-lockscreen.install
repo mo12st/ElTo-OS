@@ -1,0 +1,15 @@
+post_install() {
+  [ -x usr/lib/elto/apply-lockscreen ] && usr/lib/elto/apply-lockscreen || true
+}
+post_upgrade() {
+  post_install
+}
+pre_remove() {
+  # restore the stock lock screen files saved by apply-lockscreen, if any
+  L=usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
+  for f in LockScreenUi.qml MainBlock.qml; do
+    [ -f "$L/$f.elto-stock" ] && cp -a "$L/$f.elto-stock" "$L/$f" || true
+  done
+  rm -f "$L/ElToMediaScrap.qml" "$L/assets/scrap.png"
+  rm -rf "$L/assets/paint"
+}

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ElTo Monitor
+Comment=Read-only system and process metrics
+Exec=python /usr/lib/elto/elto-monitor/elto_monitor.py
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;

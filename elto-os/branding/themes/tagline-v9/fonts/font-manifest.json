@@ -1,0 +1,359 @@
+{
+  "roles": {
+    "classic": [
+      "Lora",
+      "Source Sans 3",
+      "Source Code Pro"
+    ],
+    "flow": [
+      "Outfit",
+      "Manrope",
+      "JetBrains Mono"
+    ],
+    "retro95": [
+      "Bungee",
+      "Barlow",
+      "Share Tech Mono"
+    ],
+    "faithful": [
+      "Archivo Narrow",
+      "Archivo",
+      "Inconsolata"
+    ],
+    "aero": [
+      "Exo 2",
+      "Noto Sans",
+      "Fira Code"
+    ],
+    "retroaero": [
+      "Comfortaa",
+      "Nunito",
+      "Overpass Mono"
+    ],
+    "y2k": [
+      "Orbitron",
+      "Rajdhani",
+      "Space Mono"
+    ],
+    "mono": [
+      "Space Grotesk",
+      "Inter",
+      "DM Mono"
+    ],
+    "unix": [
+      "VT323",
+      "IBM Plex Sans",
+      "IBM Plex Mono"
+    ]
+  },
+  "families": {
+    "Archivo": {
+      "font_path": "fonts/archivo/Archivo[wdth,wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/archivo/Archivo%5Bwdth%2Cwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/archivo/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        100,
+        900
+      ],
+      "sha256": "0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053"
+    },
+    "Archivo Narrow": {
+      "font_path": "fonts/archivonarrow/ArchivoNarrow[wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/archivonarrow/ArchivoNarrow%5Bwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/archivonarrow/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        400,
+        700
+      ],
+      "sha256": "adbe027f625c8393ae0f6e174e32e233dda485bc3eda5153ce428275394ef97f"
+    },
+    "Barlow": {
+      "font_path": "fonts/barlow/Barlow-Regular.ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlow/Barlow-Regular.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlow/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        400,
+        400
+      ],
+      "sha256": "95aa02c7c43096e0dd44d787ba6216864a67157e402adab59b35572e0c1577ea"
+    },
+    "Bungee": {
+      "font_path": "fonts/bungee/Bungee-Regular.ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bungee/Bungee-Regular.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bungee/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        400,
+        400
+      ],
+      "sha256": "c4f5361ce120af3e6b9156d0bf379fa19cda2ea0cd18ac01fd99596c6bf66e3f"
+    },
+    "Comfortaa": {
+      "font_path": "fonts/comfortaa/Comfortaa[wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/comfortaa/Comfortaa%5Bwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/comfortaa/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        300,
+        700
+      ],
+      "sha256": "0fc3f45dc48b614db9c39181502544b37217ecbf8bee2fb35886992bc96c5bd3"
+    },
+    "DM Mono": {
+      "font_path": "fonts/dmmono/DMMono-Regular.ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/dmmono/DMMono-Regular.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/dmmono/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        400,
+        400
+      ],
+      "sha256": "55b4c98f123daebb3ed27947ba47b2af00554fc6284d639a540bcef5e6258ad2"
+    },
+    "Exo 2": {
+      "font_path": "fonts/exo2/Exo2[wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/exo2/Exo2%5Bwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/exo2/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        100,
+        900
+      ],
+      "sha256": "205a448676a2586f9c57c25f3d5c58ca8db7e6cf5edf7506783a010c6fe2bfb5"
+    },
+    "Fira Code": {
+      "font_path": "fonts/firacode/FiraCode[wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/firacode/FiraCode%5Bwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/firacode/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        300,
+        700
+      ],
+      "sha256": "9335b082b3c7850d98a64b584f3417f65355f3471278bb5eeb8c6c0e8657aeeb"
+    },
+    "IBM Plex Mono": {
+      "font_path": "fonts/ibmplexmono/IBMPlexMono-Regular.ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-Regular.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        400,
+        400
+      ],
+      "sha256": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"
+    },
+    "IBM Plex Sans": {
+      "font_path": "fonts/ibmplexsans/IBMPlexSans[wdth,wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/IBMPlexSans%5Bwdth%2Cwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        100,
+        700
+      ],
+      "sha256": "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3"
+    },
+    "Inconsolata": {
+      "font_path": "fonts/inconsolata/Inconsolata[wdth,wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/inconsolata/Inconsolata%5Bwdth%2Cwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/inconsolata/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        200,
+        900
+      ],
+      "sha256": "23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb"
+    },
+    "Inter": {
+      "font_path": "fonts/inter/Inter[opsz,wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        100,
+        900
+      ],
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+    },
+    "JetBrains Mono": {
+      "font_path": "fonts/jetbrainsmono/JetBrainsMono[wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        100,
+        800
+      ],
+      "sha256": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda"
+    },
+    "Lora": {
+      "font_path": "fonts/lora/Lora[wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/Lora%5Bwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        400,
+        700
+      ],
+      "sha256": "822a6621ccbe8d97d20ac88c1c41f5615c9c2c202eaa75f272cd452aac6475a7"
+    },
+    "Manrope": {
+      "font_path": "fonts/manrope/Manrope[wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/Manrope%5Bwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        200,
+        800
+      ],
+      "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6"
+    },
+    "Noto Sans": {
+      "font_path": "fonts/notosans/NotoSans[wdth,wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        100,
+        900
+      ],
+      "sha256": "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d"
+    },
+    "Noto Sans Arabic": {
+      "font_path": "fonts/notosansarabic/NotoSansArabic[wdth,wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansarabic/NotoSansArabic%5Bwdth%2Cwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansarabic/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        100,
+        900
+      ],
+      "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e"
+    },
+    "Nunito": {
+      "font_path": "fonts/nunito/Nunito[wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        200,
+        1000
+      ],
+      "sha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207"
+    },
+    "Orbitron": {
+      "font_path": "fonts/orbitron/Orbitron[wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/orbitron/Orbitron%5Bwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/orbitron/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        400,
+        900
+      ],
+      "sha256": "f42db2dd16e642258e35782916eceb1dcdbea06fb958d77ad71dc5963587e8fd"
+    },
+    "Outfit": {
+      "font_path": "fonts/outfit/Outfit[wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/outfit/Outfit%5Bwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/outfit/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        100,
+        900
+      ],
+      "sha256": "fc7287273e66929776e2ba54f144fe699080bec29f61bf649d70d871468aeade"
+    },
+    "Overpass Mono": {
+      "font_path": "fonts/overpassmono/OverpassMono[wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/overpassmono/OverpassMono%5Bwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/overpassmono/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        300,
+        700
+      ],
+      "sha256": "49f230e10251608f0ae1a2ce46be768d7b9ddcbe5cdca2e9f6b762fcbce1ae4f"
+    },
+    "Rajdhani": {
+      "font_path": "fonts/rajdhani/Rajdhani-Regular.ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/Rajdhani-Regular.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        400,
+        400
+      ],
+      "sha256": "6e1fc228a8318251a6e569502ec57bac1e4656c582f92f59ccecc4688e039b98"
+    },
+    "Share Tech Mono": {
+      "font_path": "fonts/sharetechmono/ShareTechMono-Regular.ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sharetechmono/ShareTechMono-Regular.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sharetechmono/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        400,
+        400
+      ],
+      "sha256": "9ceab1f87414829af259c0f537573ae03ef7dd3147c0b27a36a1a0beb6732677"
+    },
+    "Source Code Pro": {
+      "font_path": "fonts/sourcecodepro/SourceCodePro[wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourcecodepro/SourceCodePro%5Bwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourcecodepro/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        200,
+        900
+      ],
+      "sha256": "b400fc584e10aff25d0e775ce181b4fc1c5ea1b5dc37b81aeb2084375b945790"
+    },
+    "Source Sans 3": {
+      "font_path": "fonts/sourcesans3/SourceSans3[wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourcesans3/SourceSans3%5Bwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourcesans3/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        200,
+        900
+      ],
+      "sha256": "042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9"
+    },
+    "Space Grotesk": {
+      "font_path": "fonts/spacegrotesk/SpaceGrotesk[wght].ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        300,
+        700
+      ],
+      "sha256": "acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72"
+    },
+    "Space Mono": {
+      "font_path": "fonts/spacemono/SpaceMono-Regular.ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/spacemono/SpaceMono-Regular.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/spacemono/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        400,
+        400
+      ],
+      "sha256": "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18"
+    },
+    "VT323": {
+      "font_path": "fonts/vt323/VT323-Regular.ttf",
+      "font_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/vt323/VT323-Regular.ttf",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/vt323/OFL.txt",
+      "license": "SIL OFL 1.1",
+      "weight_range": [
+        400,
+        400
+      ],
+      "sha256": "cf4de751ada78ceac033dbe16a687742939995b77bc2a052ae17a4957958594d"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# ElTo kernel profile - I/O schedulers (active, shipped to /etc/udev/rules.d/).
+# Rotational HDDs: BFQ keeps the desktop responsive under disk load.
+ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"
+# SATA SSDs: mq-deadline gives bounded latency without BFQ's CPU cost.
+ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"
+# NVMe: the kernel default (no scheduler) is already correct; left untouched.

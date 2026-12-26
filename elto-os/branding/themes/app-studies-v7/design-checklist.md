@@ -1,0 +1,1 @@
+27 static concepts, nine themes per app. Each theme changes spatial grammar and control hierarchy, not only palette. Original assets only. Pulse is notifications; Monitor includes processes/end-task. All readings and notifications invented. Control is a launcher concept, not a new backend. No runtime/VM claims. No old files removed.

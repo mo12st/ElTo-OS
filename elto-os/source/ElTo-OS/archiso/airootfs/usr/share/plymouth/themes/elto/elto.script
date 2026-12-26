@@ -1,0 +1,55 @@
+# ElTo Calm plymouth theme: plain slate ground, one big snail crawling in
+# place (approved design, Telegram 14180733; smooth ripple per 14191971).
+# Eight pose sprites swap in the refresh callback: a wave under the foot
+# running tail to head and back (14211880, smoothed to 8 frames per
+# 14220337). The wave IS the loading indicator (14205369): no bar, no spinner.
+# Password and question prompts kept for LUKS.
+
+Window.SetBackgroundTopColor(0.118, 0.180, 0.161);
+Window.SetBackgroundBottomColor(0.157, 0.227, 0.204);
+
+pose[0] = Image("elto-1.png");
+pose[1] = Image("elto-2.png");
+pose[2] = Image("elto-3.png");
+pose[3] = Image("elto-4.png");
+pose[4] = Image("elto-5.png");
+pose[5] = Image("elto-6.png");
+pose[6] = Image("elto-7.png");
+pose[7] = Image("elto-8.png");
+
+logo.sprite = Sprite(pose[0]);
+logo.base_x = Window.GetWidth() / 2 - pose[0].GetWidth() / 2;
+logo.base_y = Window.GetHeight() / 2 - pose[0].GetHeight() / 2 - 10;
+logo.sprite.SetX(logo.base_x);
+logo.sprite.SetY(logo.base_y);
+
+wordmark.image = Image.Text("E L T O   O S", 0.62, 0.69, 0.66);
+wordmark.sprite = Sprite(wordmark.image);
+wordmark.sprite.SetX(Window.GetWidth() / 2 - wordmark.image.GetWidth() / 2);
+wordmark.sprite.SetY(Window.GetHeight() - 90);
+
+frame = 0;
+fun refresh() {
+    frame++;
+    idx = Math.int(frame / 2) % 8;   # eight frames: sole wave tail->head->tail (smoothed per 14220337)
+    logo.sprite.SetImage(pose[idx]);
+}
+Plymouth.SetRefreshFunction(refresh);
+
+fun message(text) {
+    msg.image = Image.Text(text, 0.878, 0.925, 0.898);
+    msg.sprite = Sprite(msg.image);
+    msg.sprite.SetX(Window.GetWidth() / 2 - msg.image.GetWidth() / 2);
+    msg.sprite.SetY(Window.GetHeight() / 2 + 200);
+}
+fun normal() { }
+fun password(prompt, bullets) {
+    dots = "";
+    for (i = 0; i < bullets; i++) dots += "*";
+    message(prompt + " " + dots);
+}
+fun question(prompt, entry) { message(prompt + " " + entry); }
+Plymouth.SetDisplayNormalFunction(normal);
+Plymouth.SetDisplayPasswordFunction(password);
+Plymouth.SetDisplayQuestionFunction(question);
+Plymouth.SetMessageFunction(message);

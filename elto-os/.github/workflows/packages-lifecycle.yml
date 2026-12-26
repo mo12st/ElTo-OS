@@ -1,0 +1,27 @@
+name: Phase 0 package lifecycle (welcome, branding, keyring)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the lifecycle test in a disposable Arch container
+        run: |
+          mkdir -p out
+          docker run --rm -v "$PWD:/workspace:ro" -v "$PWD/out:/out" archlinux:base-devel bash -c '
+            cp -r /workspace /tmp/repo
+            bash /tmp/repo/source/ElTo-OS/packaging/test-lifecycle.sh 2>&1 | tee /out/lifecycle.log
+            rc=${PIPESTATUS[0]}
+            cp /tmp/pkgtest/*.log /out/ 2>/dev/null
+            exit $rc
+          '
+      - name: Print evidence into the job log
+        if: always()
+        run: |
+          echo '--- build logs ---'; tail -n 25 out/build-*.log 2>/dev/null || true
+          echo '--- pacman log ---'; tail -n 40 out/pacman.log 2>/dev/null || true
+          grep -E '^(PASS|FAIL|==|PASS=)' out/lifecycle.log || true

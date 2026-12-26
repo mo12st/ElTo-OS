@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "status": "DRY-RUN DESIGN PROTOTYPE. Not an installed or validated Calamares workflow.",
+  "protected_base": ["base", "linux", "linux-firmware", "mkinitcpio", "grub", "efibootmgr", "btrfs-progs", "dosfstools", "sudo", "networkmanager", "iwd", "wireless-regdb", "plasma-desktop", "plasma-workspace", "sddm", "plasma-nm", "plasma-pa", "powerdevil", "polkit-kde-agent", "systemsettings", "breeze", "xdg-desktop-portal-kde", "xdg-user-dirs", "qt6-wayland", "xorg-xwayland", "pipewire", "pipewire-pulse", "wireplumber", "dolphin", "konsole", "kate", "ark", "noto-fonts", "noto-fonts-extra", "noto-fonts-emoji"],
+  "groups": [
+    {"id":"study", "name":"Study and documents", "name_ar":"دراسة ومستندات", "description":"Document reader and calculator. Office suite remains a later explicit choice.", "packages":["okular","kcalc"], "network_required":true},
+    {"id":"development", "name":"Development tools", "name_ar":"أدوات البرمجة", "description":"Git, Rust toolchain, compiler/build tools. No background services.", "packages":["git","rust","base-devel","cmake","clang"], "network_required":true},
+    {"id":"gaming", "name":"Gaming helpers", "name_ar":"أدوات الألعاب", "description":"GameMode and MangoHud only. Steam, Wine and multilib need separate explicit choices.", "packages":["gamemode","mangohud"], "network_required":true},
+    {"id":"media", "name":"Media playback", "name_ar":"تشغيل الوسائط", "description":"One player, VLC. No duplicate player installed by default.", "packages":["vlc"], "network_required":true},
+    {"id":"bluetooth", "name":"Bluetooth support", "name_ar":"دعم البلوتوث", "description":"Optional Bluetooth stack; enabling its service is a separate reviewed choice.", "packages":["bluez","bluez-utils","bluedevil"], "network_required":true},
+    {"id":"flatpak", "name":"Flatpak support", "name_ar":"دعم فلاتباك", "description":"Install Flatpak support only. No remote or app is added silently.", "packages":["flatpak","flatpak-kcm"], "network_required":true}
+  ],
+  "modes":["normal","low-effects"],
+  "languages":["en","ar_EG"],
+  "themes_available":["classic"],
+  "themes_planned":["flow","retro95","faithful","aero","retroaero","y2k","mono","unix"],
+  "browser_gate":"A supported default browser is mandatory for the final base, but choice is not resolved here: Firefox is current live-image fallback; Zen packaging/default-browser validation is pending. Do not advertise a completed minimal base.",
+  "accessibility_gate":"Review actual speech, screen-reader, magnifier and input requirements before freezing base. Do not let optional bundles remove required accessibility support.",
+  "live_only_excluded":["archiso","arch-install-scripts","mkinitcpio-archiso","syslinux","memtest86+","edk2-shell"],
+  "default_optional_groups":[]
+}

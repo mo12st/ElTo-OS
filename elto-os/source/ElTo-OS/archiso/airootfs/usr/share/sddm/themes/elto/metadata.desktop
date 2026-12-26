@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=ElTo
+Description=ElTo OS login screen: The Unfinished Painting, paint-digit clock, torn-scrap password
+Author=ElTo project
+License=GPL-2.0-or-later
+Type=sddm-theme
+Version=0.1
+Website=https://localhost
+Screenshot=Background.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6

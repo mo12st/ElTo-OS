@@ -1,0 +1,23 @@
+[Icon Theme]
+Name=ElTo Calm
+Comment=Calm folders, tray/status icons and app tiles for the ElTo Calm world; everything else falls back to Papirus.
+Inherits=Papirus,breeze,hicolor
+Directories=scalable/places,scalable/status,scalable/apps
+
+[scalable/places]
+Size=48
+Type=Scalable
+MinSize=16
+MaxSize=256
+
+[scalable/status]
+Size=22
+Type=Scalable
+MinSize=16
+MaxSize=48
+
+[scalable/apps]
+Size=48
+Type=Scalable
+MinSize=16
+MaxSize=256

@@ -1,0 +1,11 @@
+# Open graphics stack: Intel and AMD integrated/discrete.
+# NVIDIA proprietary driver is an optional install via ElTo Welcome.
+mesa
+vulkan-intel
+vulkan-radeon
+vulkan-icd-loader
+# libva-mesa-driver: merged into mesa (verified 2026-11: mesa provides libva-mesa-driver)
+intel-media-driver
+lib32-mesa
+lib32-vulkan-intel
+lib32-vulkan-radeon
