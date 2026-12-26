@@ -1,0 +1,29 @@
+name: Calamares VM installer build check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile pinned native modules, no disks or execution
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          docker run --rm -v "$PWD:/workspace:ro" -v "$PWD/output:/output" archlinux:base-devel bash -euxo pipefail -c '
+            pacman-key --init
+            pacman-key --populate archlinux
+            pacman -Syu --noconfirm archlinux-keyring cmake ninja curl python qt6-base qt6-svg qt6-tools qt6-translations yaml-cpp extra-cmake-modules kcoreaddons libpwquality parted kpmcore kconfig ki18n kwidgetsaddons cryptsetup
+            bash /workspace/source/ElTo-OS/installer/calamares/build-test/build-vm-installer.sh /tmp/cala
+            cp /tmp/cala/calamares-vm-installer-UNTESTED.tar.gz /output/
+            pacman -Q > /output/build-packages.txt
+          ' 2>&1 | tee output/build.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calamares-vm-installer-build
+          path: output/
+          retention-days: 3

@@ -1,0 +1,1 @@
+Exact wording verified against original user message in parent transcript, 24 November 2026 03:51:50 EET. Preserve apostrophe/case/three periods. Nine themes, five treatments each. Original themes only. Static concept labels on screens. No ISO/runtime claim. Do not overwrite prior assets.

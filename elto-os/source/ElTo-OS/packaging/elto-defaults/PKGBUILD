@@ -1,0 +1,23 @@
+# Maintainer: ElTo OS project
+pkgname=elto-defaults
+pkgver=0.1.0
+pkgrel=${ELTO_PKGREL:-1}
+pkgdesc='ElTo default settings for Plasma, Konsole and the login theme choice'
+arch=('any')
+url='https://github.com/mo12st/ElTo-OS'
+license=('custom')
+depends=('elto-theme')
+backup=('etc/xdg/kdeglobals' 'etc/xdg/kscreenlockerrc' 'etc/xdg/kwinrc' 'etc/xdg/plasmarc' 'etc/xdg/kxkbrc' 'etc/xdg/kcminputrc' 'etc/xdg/konsolerc')
+source=('elto-src.tar.gz')
+sha256sums=("${ELTO_SRC_SHA256:?run packaging/build.sh}")
+
+# Not shipped on purpose: kernel/zram/sysctl tuning (measurement-only rule), live-ISO autologin,
+# mkinitcpio and plymouthd.conf (owned or chosen elsewhere).
+package() {
+  cd "$srcdir/elto-src"
+  for f in kdeglobals kscreenlockerrc kwinrc plasmarc kxkbrc kcminputrc konsolerc; do
+    install -Dm644 "configs/$f" "$pkgdir/etc/xdg/$f"
+  done
+  install -Dm644 configs/nm-elto.conf "$pkgdir/etc/NetworkManager/conf.d/10-elto.conf"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

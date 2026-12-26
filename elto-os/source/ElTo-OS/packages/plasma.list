@@ -1,0 +1,31 @@
+# ElTo Plasma desktop (spec section 3) - curated, not plasma-meta
+plasma-desktop
+plasma-workspace
+plasma-nm
+plasma-pa
+sddm
+sddm-kcm
+kscreen
+powerdevil
+power-profiles-daemon
+polkit-kde-agent
+systemsettings
+kinfocenter
+plasma-systemmonitor
+kdeplasma-addons
+plasma-browser-integration
+breeze
+breeze-gtk
+kde-gtk-config
+xdg-desktop-portal
+xdg-desktop-portal-kde
+xdg-user-dirs
+kio-extras
+kio-admin
+kde-cli-tools
+flatpak
+flatpak-kcm
+xorg-xwayland
+qt6-wayland
+# plasma-x11-session: no longer exists in the repos (2026-11); the X11 session ships inside plasma-workspace - verify on the first VM boot
+papirus-icon-theme

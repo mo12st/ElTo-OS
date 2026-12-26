@@ -1,0 +1,30 @@
+name: Calamares visual and VM module build check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile pinned visual-only Calamares in disposable Arch container
+        run: |
+          mkdir -p output
+          docker run --rm -v "$PWD:/workspace:ro" -v "$PWD/output:/output" archlinux:base-devel bash -euxo pipefail -c '
+            pacman-key --init
+            pacman-key --populate archlinux
+            pacman -Syu --noconfirm archlinux-keyring cmake ninja curl qt6-base qt6-svg qt6-tools qt6-translations yaml-cpp extra-cmake-modules kcoreaddons libpwquality parted python kpmcore kconfig ki18n kwidgetsaddons cryptsetup
+            bash /workspace/source/ElTo-OS/installer/calamares/build-test/build-upstream.sh /tmp/cala
+            cp /tmp/cala/calamares-visual-only.tar.gz /output/
+            bash /workspace/source/ElTo-OS/installer/calamares/build-test/build-vm-installer.sh /tmp/cala-vm
+            cp /tmp/cala-vm/calamares-vm-installer-UNTESTED.tar.gz /output/
+            pacman -Q > /output/build-packages.txt
+          ' 2>&1 | tee output/build.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calamares-visual-only
+          path: output/
+          retention-days: 3

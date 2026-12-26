@@ -1,0 +1,26 @@
+[Compositing]
+Enabled=true
+LatencyPolicy=Medium
+
+[Effect-blur]
+BlurStrength=4
+NoiseStrength=0
+
+[NightColor]
+# Opt in through KDE settings. Do not tint the approved palette on first boot.
+Active=false
+Mode=Times
+NightTemperature=4500
+
+[Plugins]
+blurEnabled=true
+contrastEnabled=true
+slideEnabled=true
+
+[Windows]
+BorderlessMaximizedWindows=false
+FocusPolicy=ClickToFocus
+
+[org.kde.kdecoration3]
+library=org.kde.breeze
+theme=Breeze

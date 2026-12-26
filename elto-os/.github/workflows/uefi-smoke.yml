@@ -1,0 +1,277 @@
+name: ElTo UEFI smoke test
+on:
+  workflow_dispatch:
+    inputs:
+      iso_cache_key:
+        description: Cache key from the ISO build (iso-<run_number>-<attempt>)
+        required: true
+        default: 'iso-22-1'
+      lock_variant:
+        description: painting (default lock) or listens (switch to The Painting Listens and test it)
+        required: false
+        default: 'painting'
+      sddm_theme:
+        description: SDDM theme directory name to test (elto = painting, elto-classic = classic)
+        required: false
+        default: 'elto'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  boot-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reclaim disposable disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /opt/az
+          sudo docker image prune -af
+      - name: Fetch built ISO from the Actions cache
+        uses: actions/cache/restore@v4
+        with:
+          key: ${{ inputs.iso_cache_key }}
+          path: iso
+          fail-on-cache-miss: true
+      - name: Verify ISO checksum
+        run: cd iso && sha256sum -c SHA256SUMS
+      - name: Install VM tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf ffmpeg genisoimage
+      - name: Boot read-only ISO with UEFI and capture evidence
+        timeout-minutes: 17
+        run: |
+          rm -rf evidence
+          mkdir -p evidence testcd
+          cp source/ElTo-OS/installer/calamares/build-test/run-apps-v10.sh testcd/run.sh
+          cat > testcd/listens.sh <<'LST'
+          #!/usr/bin/env bash
+          L=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
+          elto-lock-theme listens > /dev/ttyS0 2>&1; echo LOCKTHEME-LISTENS-$? > /dev/ttyS0
+          ls -l $L > /dev/ttyS0 2>&1
+          ( sleep 20; echo LISTENS-JOURNAL > /dev/ttyS0; journalctl -b --no-pager | grep -i -E 'kscreenlocker|lockscreen|ElToMedia|qml' | tail -40 > /dev/ttyS0; echo LISTENS-JOURNAL-END > /dev/ttyS0 ) &
+          LST
+          cat > testcd/post.sh <<'POST'
+          #!/usr/bin/env bash
+          exec > /dev/ttyS0 2>&1
+          echo POST-START
+          # smoke only: a second dummy session so the session switch has something to switch to
+          printf '[Desktop Entry]\nName=ElTo Test Session\nExec=/usr/bin/true\nType=Application\n' > /usr/share/wayland-sessions/elto-test.desktop
+          ls /usr/share/wayland-sessions /usr/share/xsessions
+          sed -i 's/^Current=.*/Current=${{ inputs.sddm_theme }}/' /etc/sddm.conf.d/10-elto-theme.conf
+          cat /etc/sddm.conf.d/10-elto-theme.conf
+          grep -q QtVersion /usr/share/sddm/themes/elto/metadata.desktop || echo QtVersion=6 >> /usr/share/sddm/themes/elto/metadata.desktop
+          grep -n QtVersion /usr/share/sddm/themes/elto/metadata.desktop
+          systemctl restart sddm
+          sleep 40
+          echo POST-STATUS
+          systemctl status sddm --no-pager | tail -15
+          echo POST-JOURNAL
+          journalctl -u sddm -b --no-pager | tail -40
+          echo POST-LOGFILES
+          ls -l /var/log/sddm.log /var/lib/sddm 2>&1
+          tail -40 /var/log/sddm.log 2>&1
+          echo POST-PROCS
+          ps -eo pid,args | grep -i -E 'sddm|kwin|greeter|Xorg' | grep -v grep
+          echo POST-GREETERLOG
+          journalctl -b --no-pager -g 'greeter|elto' | tail -30
+          echo POST-END
+          POST
+          cat > testcd/forensics.sh <<'FOR'
+          #!/usr/bin/env bash
+          exec > >(sudo tee /dev/ttyS0) 2>&1
+          echo FOR-START
+          journalctl --user -b --no-pager | grep -i -E 'kscreenlocker|lockscreen|falling back|qml' | tail -30
+          echo FOR-JOURNAL-DONE
+          (sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/elto > /tmp/greeter.log 2>&1 &)
+          sleep 15
+          echo FOR-GREETER-UP
+          sleep 8
+          tail -30 /tmp/greeter.log
+          pkill sddm-greeter
+          sudo rm -f /etc/sddm.conf.d/20-elto-live-autologin.conf
+          echo FOR-RESTARTING-SDDM
+          sudo systemd-run --on-active=3 bash /mnt/post.sh
+          FOR
+          genisoimage -quiet -R -o /tmp/elto-testcd.iso testcd
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/elto-vars.fd
+          accel=tcg
+          if [ -c /dev/kvm ]; then accel=kvm; fi
+          echo "Acceleration: $accel" | tee evidence/runner.txt
+          df -h / >> evidence/runner.txt
+          sudo qemu-system-x86_64 \
+            -machine q35,accel=$accel -cpu max -smp 2 -m 4096 \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+            -drive if=pflash,format=raw,file=/tmp/elto-vars.fd \
+            -cdrom "$(find iso -name '*.iso' -print -quit)" -boot d \
+            -drive file=/tmp/elto-testcd.iso,media=cdrom,readonly=on,index=3 \
+            -nic user,model=virtio-net-pci -vga virtio \
+            -display none -serial file:evidence/serial.log \
+            -qmp unix:/tmp/elto-qmp.sock,server=on,wait=off \
+            >evidence/qemu.log 2>&1 &
+          qemu_pid=$!
+          trap 'sudo kill "$qemu_pid" 2>/dev/null || true' EXIT
+          sudo python3 - <<'PY'
+          import socket,json,time,pathlib
+          path='/tmp/elto-qmp.sock'
+          for _ in range(40):
+              if pathlib.Path(path).exists(): break
+              time.sleep(0.5)
+          s=socket.socket(socket.AF_UNIX);s.connect(path);f=s.makefile('rwb',buffering=0)
+          def receive():
+              while True:
+                  obj=json.loads(f.readline())
+                  if 'event' not in obj:return obj
+          receive()
+          def command(name,arguments=None):
+              f.write((json.dumps({'execute':name,'arguments':arguments or {}})+'\n').encode());return receive()
+          command('qmp_capabilities')
+          import threading
+          lock=threading.Lock()
+          original_command=command
+          def command(name,arguments=None):
+              with lock:return original_command(name,arguments)
+          frames=pathlib.Path('evidence/frames');frames.mkdir()
+          running=True
+          def capture():
+              i=0
+              while running:
+                  command('screendump',{'filename':str((frames/('%05d.ppm'%i)).resolve())})
+                  i+=1;time.sleep(1)
+                  if i%40==0: command('send-key',{'keys':[{'type':'qcode','data':'shift_r'}]})
+          worker=threading.Thread(target=capture);worker.start()
+          def key(*names):
+              command('send-key',{'keys':[{'type':'qcode','data':n} for n in names]})
+          CHMAP={' ':'spc','-':'minus','/':'slash','.':'dot','_':('shift','minus'),
+                 ':':('shift','semicolon'),';':'semicolon',"'":'apostrophe',
+                 '|':('shift','backslash'),'=':'equal','>':('shift','dot'),
+                 '<':('shift','comma'),'"':('shift','apostrophe'),'*':('shift','8'),
+                 '(':('shift','9'),')':('shift','0'),',':'comma','!':('shift','1'),
+                 '%':('shift','5'),'&':('shift','7'),'?':('shift','slash'),
+                 '+':('shift','equal'),'`':'grave','~':('shift','grave')}
+          def text(value):
+              for ch in value:
+                  m=CHMAP.get(ch,ch)
+                  if isinstance(m,tuple): key(*m)
+                  else: key(m)
+                  time.sleep(.1)
+          start=time.monotonic()
+          def at(when,event):
+              time.sleep(max(0,start+when-time.monotonic()))
+              return event
+          def dump(name):
+              command('screendump',{'filename':str(pathlib.Path('evidence/'+name+'.ppm').resolve())})
+          # --- original app smoke timeline ---
+          events=[(185,'terminal'),(205,'mount'),(220,'run'),(235,'welcome'),(265,'control'),(295,'monitor'),(325,'themes'),(360,'end')]
+          for when,event in events:
+              at(when,event)
+              if event=='terminal':
+                  key('alt','spc');time.sleep(2);text('konsole');key('ret')
+              elif event=='mount':
+                  text('sudo mount /dev/sr1 /mnt');key('ret')
+              elif event=='run':
+                  text('bash /mnt/run.sh');key('ret')
+              dump(event)
+          # --- painting lock + SDDM verification (real password round trip) ---
+          at(380,'setpw')
+          text("echo elto:elto123 | sudo chpasswd");key('ret')
+          at(395,'lock')
+          text('loginctl lock-session');key('ret')
+          at(408,'lockwake')
+          key('spc');time.sleep(3);dump('locked')
+          at(418,'wrongpw')
+          text('wrongpass');key('ret');time.sleep(4);dump('wrongpw-rejected')
+          at(432,'rightpw')
+          text('elto123');key('ret');time.sleep(8);dump('unlocked')
+          # --- second lock variant (only when lock_variant=listens): switch with elto-lock-theme via a script on the mounted disk ---
+          if '${{ inputs.lock_variant }}' == 'listens':
+              text('sudo bash /mnt/listens.sh');key('ret');time.sleep(5)
+              text('loginctl lock-session');key('ret');time.sleep(6)
+              key('spc');time.sleep(4);dump('listens-locked')
+              time.sleep(25)
+              text('wrongpass');key('ret');time.sleep(4);dump('listens-wrongpw')
+              text('elto123');key('ret');time.sleep(8);dump('listens-unlocked')
+          # --- forensics: one lowercase typed line, the script does the rest (QEMU drops shifted keys) ---
+          at(448,'forensics')
+          serp=pathlib.Path('evidence/serial.log')
+          serial_before=serp.stat().st_size if serp.exists() else 0
+          text('bash /mnt/forensics.sh');key('ret')
+          def wait_serial(marker,tmo):
+              end=time.monotonic()+tmo
+              while time.monotonic()<end:
+                  try:
+                      if marker in serp.read_text(errors='replace')[serial_before:]:
+                          print('marker seen:',marker,flush=True);return True
+                  except FileNotFoundError:
+                      pass
+                  time.sleep(2)
+              print('MARKER TIMEOUT:',marker,flush=True);return False
+          wait_serial('FOR-JOURNAL-DONE',60)
+          if wait_serial('FOR-GREETER-UP',60):
+              dump('sddm-testmode')
+          wait_serial('FOR-RESTARTING-SDDM',60)
+          # A live ISO re-creates its autologin config on every boot, so a reboot cannot reach the greeter.
+          # Instead the script removed the autologin file and restarted sddm: the real greeter shows on tty1.
+          time.sleep(35)
+          dump('sddm-painting')
+          wait_serial('POST-END',90)
+          time.sleep(20)
+          dump('sddm-tty1')
+          # real login at the SDDM greeter (password was set to elto123 earlier, VM only)
+          key('shift_r');time.sleep(2)
+          # wrong password at the greeter must be rejected
+          text('wrongpass');key('ret');time.sleep(6);dump('sddm-wrongpw')
+          # session switch: click the SWITCH SESSION pill (classic theme only; 1280x800 greeter)
+          if '${{ inputs.sddm_theme }}' == 'elto-classic':
+              dump('sddm-session-before')
+              ax=int(300/1280*32767);ay=int(601/800*32767)
+              command('input-send-event',{'events':[{'type':'abs','data':{'axis':'x','value':ax}},{'type':'abs','data':{'axis':'y','value':ay}}]})
+              time.sleep(1)
+              command('input-send-event',{'events':[{'type':'btn','data':{'button':'left','down':True}}]})
+              time.sleep(.2)
+              command('input-send-event',{'events':[{'type':'btn','data':{'button':'left','down':False}}]})
+              time.sleep(2);dump('sddm-session-after')
+          text('elto123');time.sleep(1);dump('sddm-typed')
+          key('ret');time.sleep(45)
+          dump('sddm-login-after')
+          time.sleep(25)
+          dump('sddm-tty2')
+          time.sleep(10)
+          running=False;worker.join()
+          command('quit')
+          PY
+          ffmpeg -hide_banner -loglevel warning -framerate 1 -i evidence/frames/%05d.ppm -vf 'scale=1280:960:force_original_aspect_ratio=decrease,pad=1280:960:(ow-iw)/2:(oh-ih)/2,setsar=1' -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p -movflags +faststart evidence/elto-current-source-real-vm.mp4
+          sudo chown -R "$(id -u):$(id -g)" evidence
+          rm -rf evidence/frames
+      - name: Print key screenshots to the log (quota-proof transport)
+        if: always()
+        run: |
+          tail -c 40000 evidence/serial.log 2>/dev/null || true
+          for name in locked wrongpw-rejected unlocked listens-locked listens-wrongpw listens-unlocked lock-journal sddm-testmode sddm-painting sddm-tty2 sddm-tty1 sddm-typed sddm-login-after sddm-wrongpw sddm-session-before sddm-session-after; do
+            if [ -f "evidence/$name.ppm" ]; then
+              ffmpeg -hide_banner -loglevel error -y -i "evidence/$name.ppm" -vf scale=900:-1 "/tmp/$name.png"
+              echo "===== BEGIN-SHOT $name ====="
+              base64 -w0 "/tmp/$name.png"; echo
+              echo "===== END-SHOT $name ====="
+            else
+              echo "===== SHOT-MISSING $name ====="
+            fi
+          done
+      - name: Cache VM evidence
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          key: evidence-${{ github.run_number }}-${{ github.run_attempt }}
+          path: evidence/
+      - name: Upload VM evidence
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: elto-uefi-evidence
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Record test boundary
+        if: always()
+        run: |
+          echo 'UEFI app smoke + painting lock/SDDM password round trip (live user elto, password set to elto123 inside the VM only, autologin conf removed before logout). ISO transported via Actions cache (artifact quota workaround). Screenshots need human inspection. A green job does not itself prove Plasma reached the desktop. No installation or physical hardware test.' >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,7 @@
+# Snapshot tooling (spec section 6). Rollback automation is Phase 5;
+# see documentation/DESIGN-snapshots.md before enabling anything else.
+snapper
+snap-pac
+grub-btrfs
+btrfs-assistant
+inotify-tools

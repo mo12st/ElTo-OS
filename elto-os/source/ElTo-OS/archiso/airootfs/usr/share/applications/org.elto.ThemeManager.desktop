@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ElTo Theme Manager
+Comment=Preview KDE palettes, full theme packs are planned
+Exec=python /usr/lib/elto/elto-theme-manager/elto_theme_manager.py
+Icon=elto
+Categories=Settings;DesktopSettings;
+Terminal=false

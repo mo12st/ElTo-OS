@@ -1,0 +1,38 @@
+---
+componentName: elto
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+
+strings:
+    productName:         ElTo OS
+    shortProductName:    ElTo
+    version:             0.1
+    shortVersion:        0.1
+    versionedName:       ElTo OS 0.1
+    shortVersionedName:  ElTo 0.1
+    bootloaderEntryName: ElTo
+    productUrl:          https://localhost
+    supportUrl:          https://localhost
+    knownIssuesUrl:      https://localhost
+    releaseNotesUrl:     https://localhost
+
+images:
+    productLogo:         "el-snail.png"
+    productIcon:         "el-snail.png"
+    productWelcome:      "el-scene-1.png"
+
+# Native navigation retained. VM visual test, not an installation test.
+windowExpanding: normal
+windowSize: 1024px,768px
+style:
+  SidebarBackground: "#e7eee5"
+  SidebarText: "#173f35"
+  SidebarTextCurrent: "#173f35"
+  SidebarBackgroundCurrent: "#d3e8d7"
+
+windowPlacement: center
+sidebar: widget,left
+navigation: widget,bottom
+slideshow: [ "el-scene-1.png" ]
+uploadServer:
+  type: none

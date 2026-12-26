@@ -1,0 +1,3 @@
+# LIVE MEDIA ONLY. Remove for any installed system; the installer config
+# handles real user setup. See installer/README.md.
+elto ALL=(ALL:ALL) NOPASSWD: ALL

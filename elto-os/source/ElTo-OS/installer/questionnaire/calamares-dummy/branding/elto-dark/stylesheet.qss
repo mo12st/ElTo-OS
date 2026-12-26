@@ -1,0 +1,7 @@
+/* UNTESTED source, not a Calamares render. Native controls/navigation. */
+QWidget {background-color:#172722;color:#deeee1;}
+#sidebarApp {background-color:#101c19;color:#deeee1;}
+QPushButton {min-height:36px;background:#b8dcc0;color:#172722;padding:4px 10px;border:1px solid #b8dcc0;}
+QPushButton:disabled {background:#294d3c;color:#afc6b7;}
+QLineEdit, QComboBox, QPlainTextEdit {background:#172722;color:#deeee1;border:1px solid #466154;}
+QPushButton:focus, QComboBox:focus, QLineEdit:focus {border:2px solid #deeee1;}

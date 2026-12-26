@@ -1,0 +1,71 @@
+{
+  "ew-resize": [
+    "h_double_arrow",
+    "sb_h_double_arrow",
+    "col-resize",
+    "size_hor"
+  ],
+  "nwse-resize": [
+    "size_fdiag",
+    "bd_double_arrow",
+    "top_left_corner",
+    "bottom_right_corner"
+  ],
+  "not-allowed": [
+    "crossed_circle",
+    "forbidden",
+    "no-drop"
+  ],
+  "default": [
+    "arrow",
+    "left_ptr",
+    "top_left_arrow"
+  ],
+  "nesw-resize": [
+    "bottom_left_corner",
+    "fd_double_arrow",
+    "size_bdiag",
+    "top_right_corner"
+  ],
+  "grab": [
+    "openhand"
+  ],
+  "move": [
+    "fleur",
+    "size_all",
+    "all-scroll"
+  ],
+  "pointer": [
+    "hand2",
+    "pointing_hand",
+    "hand1"
+  ],
+  "crosshair": [
+    "cross",
+    "cross_reverse"
+  ],
+  "wait": [
+    "watch"
+  ],
+  "grabbing": [
+    "closedhand"
+  ],
+  "help": [
+    "question_arrow",
+    "whats_this"
+  ],
+  "ns-resize": [
+    "sb_v_double_arrow",
+    "v_double_arrow",
+    "size_ver",
+    "row-resize"
+  ],
+  "progress": [
+    "left_ptr_watch",
+    "half-busy"
+  ],
+  "text": [
+    "xterm",
+    "ibeam"
+  ]
+}

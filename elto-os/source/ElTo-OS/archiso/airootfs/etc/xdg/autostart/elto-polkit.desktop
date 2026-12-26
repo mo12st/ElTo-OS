@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=PolicyKit Authentication Agent
+Exec=/usr/lib/polkit-kde-authentication-agent-1
+OnlyShowIn=KDE;
+NoDisplay=true

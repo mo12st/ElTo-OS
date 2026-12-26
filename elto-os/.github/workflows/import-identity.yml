@@ -1,0 +1,42 @@
+name: Import approved identity v2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble and verify original archive
+        run: |
+          python3 - <<'PYCODE'
+          import pathlib, base64, hashlib
+          parts=list(pathlib.Path('branding-parts').glob('*.b64'))
+          parts.sort(key=lambda p:int(p.stem.split('part')[-1]))
+          assert len(parts)==51, len(parts)
+          data=base64.b64decode(''.join(p.read_text().strip() for p in parts), validate=True)
+          assert hashlib.sha256(data).hexdigest()=='57444c44cc2647b399f603f3b310629467e5bb0df8b2509cd7c325bd81f6ee09'
+          pathlib.Path('/tmp/identity.zip').write_bytes(data)
+          PYCODE
+      - name: Import only approved artwork paths
+        run: |
+          python3 - <<'PY'
+          import pathlib, zipfile
+          z=zipfile.ZipFile('/tmp/identity.zip')
+          names=[n for n in z.namelist() if n.startswith('branding/v2/') and n.endswith('.png')]
+          assert len(names)==11
+          for name in names:
+              p=pathlib.Path(name)
+              assert '..' not in p.parts and not p.is_absolute()
+              p.parent.mkdir(parents=True,exist_ok=True)
+              p.write_bytes(z.read(name))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          rm -r branding-parts
+          git add branding/v2 branding-parts
+          git diff --cached --quiet && exit 0
+          git commit -m 'design: import approved identity v2 original artwork'
+          git push origin HEAD:main

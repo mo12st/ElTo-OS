@@ -1,0 +1,45 @@
+name: Publish ISO as a private release
+on:
+  workflow_dispatch:
+    inputs:
+      iso_cache_key:
+        description: Cache key from the ISO build (iso-<run_number>-<attempt>)
+        required: true
+      tag:
+        description: Release tag (for example iso-37-test)
+        required: true
+      notes:
+        description: Short honest note on what is and is not proven in this build
+        required: true
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch built ISO from the Actions cache
+        uses: actions/cache/restore@v4
+        with:
+          key: ${{ inputs.iso_cache_key }}
+          path: iso
+          fail-on-cache-miss: true
+      - name: Verify ISO checksum
+        run: cd iso && sha256sum -c SHA256SUMS
+      - name: Split into parts under the 2 GiB release asset limit
+        run: |
+          cd iso
+          ISO=$(ls *.iso | head -1)
+          split -b 1800M -d -a 2 "$ISO" "$ISO.part"
+          sha256sum "$ISO".part* > PARTS.sha256
+          cat SHA256SUMS
+          ls -l
+      - name: Create the release (private repo, only people with repo access can download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          cd iso
+          printf '%s\n\nThe ISO is split in parts because a release file is limited to 2 GiB.\nJoin on Linux/macOS: cat elto*.iso.part* > elto.iso\nJoin on Windows (cmd): copy /b elto*.iso.part00 + elto*.iso.part01 elto.iso   (use the real file names)\nThen compare the SHA-256 of the joined ISO with SHA256SUMS.\n' "$NOTES" > notes.md
+          gh release create "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY" --title "${{ inputs.tag }}" --notes-file notes.md --prerelease *.iso.part* SHA256SUMS PARTS.sha256

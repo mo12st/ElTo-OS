@@ -1,0 +1,23 @@
+# Maintainer: ElTo OS project
+# PUBLIC keys only. The keyring files come from a directory holding elto.gpg,
+# elto-trusted and elto-revoked (ELTO_KEYRING_DIR, see packaging/README.md).
+# No private key is ever read, stored or packaged here.
+pkgname=elto-keyring
+pkgver=0.1.0
+pkgrel=${ELTO_PKGREL:-1}
+pkgdesc='ElTo OS package signing keyring (public keys only)'
+arch=('any')
+url='https://github.com/mo12st/ElTo-OS'
+license=('custom')
+depends=('pacman')
+install=elto-keyring.install
+source=('elto-src.tar.gz')
+sha256sums=("${ELTO_SRC_SHA256:?run packaging/build.sh}")
+
+package() {
+  cd "$srcdir/elto-src"
+  for f in elto.gpg elto-trusted elto-revoked; do
+    install -Dm644 "keyring/$f" "$pkgdir/usr/share/pacman/keyrings/$f"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

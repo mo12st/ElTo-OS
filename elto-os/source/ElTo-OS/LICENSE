@@ -1,0 +1,10 @@
+Elto original scripts, documentation and artwork: MIT License, 2026 Elto contributors.
+Permission is granted free of charge to use, copy, modify, merge, publish,
+distribute, sublicense and/or sell this software, provided this notice is kept.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL AUTHORS BE LIABLE FOR ANY CLAIM OR DAMAGES.
+
+Upstream Archiso bootloader templates and pacman.conf retain the license in
+LICENSE.archiso. Packages downloaded at build time retain their own licenses.
+Elto is an independent project, not an official Arch Linux release.

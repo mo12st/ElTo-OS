@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ElTo Update Manager
+Comment=Check for system updates (scaffold)
+Exec=python3 /usr/lib/elto/elto-updater/elto_updater.py
+Icon=elto
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true

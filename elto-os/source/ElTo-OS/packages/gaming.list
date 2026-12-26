@@ -1,0 +1,13 @@
+# Compatibility and gaming (spec section 5). Steam is an optional
+# install offered by ElTo Welcome, not preinstalled.
+wine
+wine-mono
+wine-gecko
+winetricks
+gamemode
+lib32-gamemode
+gamescope
+mangohud
+lib32-mangohud
+lutris
+# bottles: not in official repos (2026-11). Route: Flatpak from Flathub, offered in ElTo Welcome docs. Not preinstalled.

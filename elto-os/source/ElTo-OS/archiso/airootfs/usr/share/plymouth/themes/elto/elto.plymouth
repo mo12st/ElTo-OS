@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=ElTo
+Description=ElTo OS boot splash: snail mark on charcoal
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/elto
+ScriptFile=/usr/share/plymouth/themes/elto/elto.script

@@ -1,0 +1,19 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "elto@localhost",
+                "Name": "ElTo project"
+            }
+        ],
+        "Category": "",
+        "Description": "ElTo Classic plasma theme: soft mint cards with rounded corners, from the Classic design boards.",
+        "EnabledByDefault": true,
+        "Id": "org.elto.classic",
+        "License": "GPL-2.0-or-later",
+        "Name": "ElTo Classic",
+        "Version": "1.0",
+        "Website": "https://localhost"
+    },
+    "KPackageStructure": "Plasma/Theme"
+}

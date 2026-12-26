@@ -1,0 +1,20 @@
+---
+componentName: elto-dark
+strings:
+  productName: ElTo questionnaire dummy preview
+  shortProductName: ElTo dummy preview
+  version: prototype
+  versionedName: ElTo questionnaire, NO INSTALLATION
+images:
+  productLogo: el-snail.png
+  productIcon: el-snail.png
+  productWelcome: el-scene-1.png
+
+# Source schema checked, runtime UNTESTED. Native navigation retained.
+windowExpanding: normal
+windowSize: 1024px,768px
+style:
+  SidebarBackground: "#101c19"
+  SidebarText: "#deeee1"
+  SidebarTextCurrent: "#deeee1"
+  SidebarBackgroundCurrent: "#294d3c"

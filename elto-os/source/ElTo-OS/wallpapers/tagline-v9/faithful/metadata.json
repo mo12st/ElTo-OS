@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "ElToTagline-faithful",
+    "Name": "ElTo faithful (tagline variant)",
+    "Authors": [
+      {
+        "Name": "ElTo project"
+      }
+    ],
+    "License": "See ElTo branding provenance"
+  }
+}

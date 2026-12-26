@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ElTo Control Center
+Comment=Unified configuration for ElTo OS
+Exec=python3 /usr/lib/elto/elto-control-center/elto_control_center.py
+Icon=elto
+Terminal=false
+Categories=Settings;System;
+StartupNotify=true

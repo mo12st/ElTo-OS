@@ -1,0 +1,15 @@
+[package]
+name = "elto-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Experimental read-only ElTo metrics and CLI core"
+
+[[bin]]
+name = "elto-native"
+path = "src/main.rs"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

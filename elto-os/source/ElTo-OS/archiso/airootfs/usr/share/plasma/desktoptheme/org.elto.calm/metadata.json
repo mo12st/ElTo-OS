@@ -1,0 +1,19 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "elto@localhost",
+                "Name": "ElTo project"
+            }
+        ],
+        "Category": "",
+        "Description": "ElTo Calm plasma theme: quiet paper cards, hairline outlines, one turquoise accent.",
+        "EnabledByDefault": true,
+        "Id": "org.elto.calm",
+        "License": "GPL-2.0-or-later",
+        "Name": "ElTo Calm",
+        "Version": "1.0",
+        "Website": "https://localhost"
+    },
+    "KPackageStructure": "Plasma/Theme"
+}

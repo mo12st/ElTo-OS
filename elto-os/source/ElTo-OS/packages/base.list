@@ -1,0 +1,47 @@
+# ElTo OS - base system and live-ISO tooling
+base
+base-devel
+linux
+linux-firmware
+mkinitcpio
+amd-ucode
+intel-ucode
+grub
+efibootmgr
+syslinux
+memtest86+
+edk2-shell
+btrfs-progs
+dosfstools
+ntfs-3g
+exfatprogs
+man-db
+man-pages
+sudo
+bash-completion
+less
+nano
+curl
+wget
+git
+openssh
+usbutils
+pciutils
+lsof
+jq
+unzip
+zip
+7zip
+unrar
+rsync
+reflector
+zram-generator
+arch-install-scripts
+pacman-contrib
+plymouth
+
+# Required live-image initramfs hooks, proven by build5.
+mkinitcpio-archiso
+
+# Fallback for explicitly selectable ElTo cursor packs.
+adwaita-cursors

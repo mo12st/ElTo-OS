@@ -1,0 +1,122 @@
+name: Build ElTo OS ISO
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: elto-iso-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Reclaim disposable runner disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /opt/az
+          sudo docker image prune -af
+          df -h /
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Validate editable source boundary
+        run: |
+          test -f source/ElTo-OS/archiso/profiledef.sh
+          test -f source/ElTo-OS/scripts/build.sh
+          test -f source/ElTo-OS/SOURCE-PROVENANCE.md
+      - name: Build in a privileged Arch Linux container
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          docker run --rm --privileged \
+            -v "$PWD:/workspace" \
+            -w /workspace \
+            archlinux:base-devel \
+            bash -euxo pipefail -c '
+              pacman-key --init
+              pacman-key --populate archlinux
+              pacman -Syu --noconfirm archlinux-keyring archiso grub python
+              cp -a /workspace/source/ElTo-OS /tmp/elto-source
+              cd /tmp/elto-source
+              # CI compatibility patch for the preserved 0.1 source drop.
+              # Live images need the archiso initramfs hooks inside airootfs.
+              grep -qxF mkinitcpio-archiso packages/base.list || echo mkinitcpio-archiso >> packages/base.list
+              sed -i "s/ modconf kms / modconf /" configs/mkinitcpio-archiso*.conf
+              # Complete the live profile without prompting on tty1.
+              live=archiso/airootfs/etc
+              mkdir -p "$live/systemd/system/multi-user.target.wants"
+              ln -sfn /usr/lib/systemd/system/graphical.target "$live/systemd/system/default.target"
+              ln -sfn /usr/lib/systemd/system/sddm.service "$live/systemd/system/display-manager.service"
+              ln -sfn /etc/systemd/system/elto-liveuser.service "$live/systemd/system/multi-user.target.wants/elto-liveuser.service"
+              ln -sfn /usr/lib/systemd/system/NetworkManager.service "$live/systemd/system/multi-user.target.wants/NetworkManager.service"
+              ln -sfn /dev/null "$live/systemd/system/systemd-firstboot.service"
+              ln -sfn /usr/share/zoneinfo/UTC "$live/localtime"
+              test -L "$live/systemd/system/display-manager.service"
+              test -L "$live/systemd/system/multi-user.target.wants/elto-liveuser.service"
+              chmod +x scripts/*.sh
+              bash scripts/make-packages.sh
+              bash scripts/sync-assets.sh
+              python scripts/test-source.py
+              python scripts/validate-source.py
+              python scripts/check-packages-offline.py
+              bash scripts/build.sh 2>&1 | tee /workspace/output/build.log
+              if grep -Eq "ERROR: Hook.*cannot be found|WARNING: errors were encountered during the build" /workspace/output/build.log; then
+                echo "Initramfs generation failed; refusing to publish ISO"
+                exit 1
+              fi
+              # Gate: the painting lock and SDDM theme must be IN the image,
+              # not assumed. Mount the ISO and read them out of the squashfs.
+              mkdir -p /tmp/isomnt /tmp/lockverify
+              mount -o loop,ro out/*.iso /tmp/isomnt
+              unsquashfs -q -f -d /tmp/lockverify /tmp/isomnt/elto/x86_64/airootfs.sfs \
+                usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen \
+                usr/share/sddm/themes/elto
+              L=/tmp/lockverify/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
+              grep -q paintClockRow "$L/LockScreenUi.qml" || { echo "FATAL: painting lock UI missing from the image"; exit 1; }
+              test -f "$L/LockScreenUi.qml.elto-stock" || { echo "FATAL: stock lock backup missing from the image"; exit 1; }
+              test -f /tmp/lockverify/usr/share/sddm/themes/elto/Main.qml || { echo "FATAL: SDDM theme missing from the image"; exit 1; }
+              echo "Image gate passed: painting lock, stock backup and SDDM theme are in the image."
+              cp out/*.iso out/SHA256SUMS /workspace/output/
+              pacman -Q > /workspace/output/build-packages.txt
+              chown -R '"$(id -u):$(id -g)"' /workspace/output
+            '
+      # Reliable transport: Actions cache (10GB, free, unaffected by the
+      # artifact storage quota that failed uploads at run 45530528414).
+      # The save path list must EXACTLY match the restore side (smoke/bench
+      # restore `path: iso`): the cache version hashes the path list, so a
+      # different list makes the entry invisible to the restore step.
+      - name: Stage ISO for cache transport
+        run: |
+          mkdir -p iso
+          cp output/*.iso output/SHA256SUMS iso/
+      - name: Cache ISO and checksums for the smoke test
+        uses: actions/cache/save@v4
+        with:
+          key: iso-${{ github.run_number }}-${{ github.run_attempt }}
+          path: iso
+      # Best-effort artifact copy (nice once quota recovers); never fails the run.
+      - name: Upload ISO and checksums
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: elto-os-iso-${{ github.run_number }}
+          path: |
+            output/*.iso
+            output/SHA256SUMS
+            output/build-packages.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - name: Upload build log
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: elto-build-log-${{ github.run_number }}
+          path: output/build.log
+          if-no-files-found: ignore
+          retention-days: 3
